@@ -2,141 +2,238 @@ from kit import *
 
 BLUE, SKY, RUBBER, NAVY = 0x5f93c4, 0xa9cfe2, 0xfff3dc, 0x3b4a63
 PEACH, CORAL, SOLE = 0xffd2a0, 0xe8735a, 0xd85f4e
-VIEW = dict(aim=(0, .03, 0), eye=(.18, .74, .90), lens=46)
-SPREAD = [(-.19, 0, -.17), (.19, 0, -.17), (-.17, 0, .15), (.17, 0, .15)]
+VIEW = dict(aim=(0, .02, -.01), eye=(.10, .66, .95), lens=62, size=1000)
+SPREAD = [(-.17, 0, .06), (.17, 0, .06), (-.17, 0, -.26), (.17, 0, -.26)]
 
 
-def footprint(a, k, w=.060, l=.150, grow=0, round_=.86):
-    """The outline of a child's shoe. a = PI/2 is the toe, toward the player. k tells left from right."""
-    c, s = math.cos(a), math.sin(a)
-    z = (l + grow) * power(s, round_)
-    v = z / l
-    wide = w * (1 + .10 * math.sin((v + .15) * PI * .55) - .15 * max(0, -v) ** 1.5) + grow
-    # The inside edge runs straighter than the outside.
-    return Vector((wide * power(c, .80) + k * .010 * v * v * (1 if v > 0 else .2), 0, z))
+# A real shoe sole, measured along its length from heel (0) to toe (1).
+# Each row is (along, reach toward the other foot, reach away from it), as parts of the length.
+SOLE_ROWS = [(0, 0, 0), (.012, .045, .045), (.045, .082, .082), (.11, .108, .110), (.20, .115, .120), (.32, .106, .128), (.44, .104, .142),
+             (.56, .128, .160), (.68, .158, .168), (.79, .164, .150), (.88, .148, .112), (.945, .116, .064), (.985, .078, .018), (1, .038, -.038)]
+
+
+def _edge(column):
+    """One side of the sole as evenly spaced points, heel to toe."""
+    path = curve([(row[column], 0, row[0]) for row in SOLE_ROWS], 8)
+    far = [0]
+    for p, q in zip(path, path[1:]):
+        far.append(far[-1] + (q - p).length)
+    out, i = [], 0
+    for j in range(129):
+        want = far[-1] * j / 128
+        while i < len(path) - 2 and far[i + 1] < want:
+            i += 1
+        out.append(path[i].lerp(path[i + 1], (want - far[i]) / max(1e-9, far[i + 1] - far[i])))
+    return out
+
+
+INNER, OUTER = _edge(1), _edge(2)
+
+
+def footprint(a, k, length=.290, wide=1.10, grow=0):
+    """The outline at angle a: PI/2 is the toe, toward the player, and -PI/2 the heel.
+    k says which foot. The big toe lies on the side facing the other shoe, so the two are mirror images."""
+    def spot(a):
+        a = (a + PI / 2) % (2 * PI)
+        right = a <= PI
+        f = (a if right else 2 * PI - a) / PI * 128
+        i = min(127, int(f))
+        table = OUTER if right == (k > 0) else INNER
+        p = table[i].lerp(table[i + 1], f - i)
+        return Vector((p.x * (1 if right else -1) * wide * length, 0, (p.z - .5) * length))
+    p = spot(a)
+    if grow:
+        d = spot(a + .05) - spot(a - .05)
+        p += Vector((d.z, 0, -d.x)).normalized() * grow
+    return p
+
+
+def follow(table, t):
+    """Smooth reading of a list of (t, a, b) rows."""
+    for (t0, a0, b0), (t1, a1, b1) in zip(table, table[1:]):
+        if t <= t1:
+            f = (t - t0) / (t1 - t0)
+            return a0 + (a1 - a0) * f, b0 + (b1 - b0) * f
+    return table[-1][1:]
+
+
+def smooth_table(rows, steps=8):
+    return [tuple(p) for p in curve(rows, steps)]
+
+
+# How the canvas climbs from the sole to the ankle: (t, how far in, how far up).
+OVER_TOE = smooth_table([(0, 0, 0), (.14, .010, .20), (.28, .060, .36), (.42, .180, .455), (.58, .360, .550), (.76, .610, .730), (.90, .850, .905), (1, 1, 1)])
+UP_SIDE = smooth_table([(0, 0, 0), (.18, -.04, .24), (.38, .06, .50), (.60, .30, .74), (.80, .64, .90), (1, 1, 1)])
+UP_HEEL = smooth_table([(0, 0, 0), (.18, -.10, .22), (.38, -.06, .46), (.60, .14, .68), (.80, .52, .87), (1, 1, 1)])
+TOP = .025
+
+
+def mouth(a):
+    s, c = math.sin(a), math.cos(a)
+    return Vector((.0295 * c, .0840 + .0065 * s * s + (.006 * -s if s < 0 else 0), -.074 + .0475 * s))
+
+
+def upper(a, t, k, out=0):
+    """The canvas: a goes around the foot, t from the sole up to the ankle."""
+    s = math.sin(a)
+    low, high = footprint(a, k, grow=-.0010), mouth(a)
+    toe = min(1, max(0, (s + .15) / .95))
+    toe = toe * toe * (3 - 2 * toe)
+    heel = max(0, -s) ** 2
+    (it, ut), (i1, u1), (ih, uh) = follow(OVER_TOE, t), follow(UP_SIDE, t), follow(UP_HEEL, t)
+    side_in, side_up = i1 + (ih - i1) * heel, u1 + (uh - u1) * heel
+    inward, up = side_in + (it - side_in) * toe, side_up + (ut - side_up) * toe
+    p = low.lerp(high, inward)
+    p.y = TOP + (high.y - TOP) * up
+    if out:
+        e = .012
+        da = upper(a + .06, t, k) - upper(a - .06, t, k)
+        dt = upper(a, min(1, t + e), k) - upper(a, max(0, t - e), k)
+        n = dt.cross(da).normalized()
+        if n.dot(p - Vector((0, .02, p.z * .55))) < 0:
+            n = -n
+        p += n * out
+    return p
 
 
 def sneaker(place, k):
     canvas, rubber, sky = paint(BLUE, 'cloth'), paint(RUBBER, finish=.25), paint(SKY, 'cloth')
-    # Rubber sole with a stripe around it.
-    def sole(a, t):
-        y = [0, .003, .010, .020, .0270, .0290][round(t * 5)]
-        return footprint(a, k, grow=[-.004, .0035, .0060, .0055, .0040, .0005][round(t * 5)]) + Vector((0, y, 0))
-    bag(44, 5, sole, rubber, place, smooth=50)
-    bag(44, 1, lambda a, t: footprint(a, k, grow=.0066) + Vector((0, .0130 + .0052 * t, 0)), paint(0xd8574b), place, cap=False)
+    # Rubber sole: straight walls, rounded edges, a red line around it.
+    rows = [(-.0040, 0), (.0015, .0008), (.0030, .0040), (.0032, .0140), (.0030, .0235), (.0016, .0262), (-.0030, .0268)]
+    bag(56, 6, lambda a, t: footprint(a, k, grow=rows[round(t * 6)][0]) + Vector((0, rows[round(t * 6)][1], 0)), rubber, place, smooth=50)
+    bag(56, 1, lambda a, t: footprint(a, k, grow=.0039) + Vector((0, .0085 + .0042 * t, 0)), paint(0xd8574b), place, cap=False)
+    crease = lambda p, t: .0016 * noise.noise(Vector((p.x * 34, p.y * 30, p.z * 30 + k))) * math.sin(PI * t)
+    def skin(a, t):
+        p = upper(a, t, k)
+        return p + Vector((0, crease(p, t), 0))
+    bag(56, 16, skin, canvas, place, cap=False)
 
-    def mouth(a):
-        s = math.sin(a)
-        return Vector((.0335 * math.cos(a) + k * .002, .1010 - .0045 * s + .009 * max(0, -s) ** 3, -.058 + .050 * s))
+    def find(x, z, out=0):
+        """The point on top of the foot at a given x and z."""
+        a, t = PI / 2 - x * 9, .62
+        for _ in range(26):
+            p = upper(a, t, k)
+            a += max(-.12, min(.12, (p.x - x) * 9))
+            t = min(1, max(.02, t + max(-.05, min(.05, (p.z - z) * 5))))
+        return upper(a, t, k, out)
 
-    def upper(a, t, out=0):
-        """From the sole up over the foot to the ankle."""
-        low, high = footprint(a, k, grow=-.0015), mouth(a)
-        toe = max(0, math.sin(a))
-        rise = math.sin(t * PI / 2) ** (.80 - .12 * toe)
-        inward = (1 - math.cos(t * PI / 2)) ** (.86 + .10 * toe)
-        p = low.lerp(high, inward)
-        p.y = .024 + (high.y - .024) * rise * (1 - .30 * toe ** 2 * math.sin(t * PI) ** 1.2)
-        n = Vector((math.cos(a), .35 + .9 * t, math.sin(a))).normalized()
-        crease = .0022 * noise.noise(Vector((p.x * 30, p.y * 30, p.z * 26 + k))) * math.sin(PI * t)
-        return p + n * (out + crease)
-    bag(44, 14, lambda a, t: upper(a, t), canvas, place, cap=False)
-    # Toe cap and heel patch.
-    def patch(mid, half, high, mat, out, cols=16, rows=7, point=2.2):
+    # Rubber toe cap, cut straight across the toes the way real ones are.
+    def cap(u, t):
+        a = PI / 2 + (u - .5) * 2.30
+        line = lambda p: .091 + 9 * (p.x + k * .006) ** 2
+        lo, hi = 0, .9
+        if upper(a, 0, k).z <= line(upper(a, 0, k)):
+            hi = 0
+        else:
+            for _ in range(16):
+                m = (lo + hi) / 2
+                p = upper(a, m, k)
+                lo, hi = (m, hi) if p.z > line(p) else (lo, m)
+        return upper(a, hi * t, k, -.0008 if t == 1 or u in (0, 1) else .0019)
+    sheet(24, 8, cap, rubber, place, smooth=60)
+    # Heel strip with a little loop.
+    def back(u, t):
+        q = 2 * u - 1
+        return upper(-PI / 2 + q * (.34 - .10 * t), .02 + .96 * t, k, -.0008 if u in (0, 1) else .0020)
+    sheet(6, 10, back, sky, place, smooth=60)
+    # The tongue shows between two stitched strips that carry the eyelets.
+    def strip(x0, x1, z0, z1, mat, out, n=12):
         def fn(u, t):
-            q = 2 * u - 1
-            edge = u in (0, 1) or t == 1
-            return upper(mid + q * half, high * t * (1 - .55 * abs(q) ** point), -.001 if edge else out)
-        sheet(cols, rows, fn, mat, place, smooth=60)
-    patch(PI / 2, .84, .50, rubber, .0030)
-    patch(-PI / 2, .50, .93, sky, .0026, cols=10)
+            edge = u in (0, 1) or t in (0, 1)
+            z = z0 + (z1 - z0) * t
+            return find(x0 + (x1 - x0) * u, z, -.0008 if edge else out)
+        sheet(4, n, fn, mat, place, smooth=60)
+    strip(-.0105, .0105, .046, -.0285, sky, .0012)
+    for s in (-1, 1):
+        strip(s * .0095, s * .0205, .050, -.0265, paint(0x4d80b2, 'cloth'), .0026)
+        for i in range(13):
+            z = .046 - i * .0056
+            tube([find(s * .0190, z, .0032), find(s * .0190, z - .0034, .0032)], .0006, paint(0xdfeaf2, 'cloth'), place, n=4)
+    tongue = curve([find(0, -.012, .0014), find(0, -.024, .0020), Vector((0, .0985, -.0335)), Vector((0, .1085, -.0420))], 4)
+    m = len(tongue) - 1
+    def flap(u, t):
+        q = 2 * u - 1
+        round_ = max(0, t - .72) / .28
+        return tongue[round(t * m)] + Vector((q * .0165 * (1 - .22 * round_ ** 2), -.0065 * q * q - .003 * round_ * q * q, -.003 * q * q))
+    sheet(8, m, flap, sky, place, thick=.0034, smooth=70)
     # Padded edge around the ankle, and the dark inside.
-    tube([upper(i / 30 * 2 * PI, 1) + Vector((0, .0005, 0)) for i in range(30)], .0050, sky, place, n=8, closed=True)
-    bag(26, 4, lambda a, t: mouth(a).lerp(Vector((k * .002, .034, -.050)) + Vector((.040 * math.cos(a), 0, .070 * math.sin(a))), t) - Vector((0, .002, 0)), paint(NAVY, 'cloth'), place, cap=False)
-    sheet(12, 1, lambda u, t: (k * .002 + .040 * math.cos(u * 2 * PI) * t, .0345, -.050 + .070 * math.sin(u * 2 * PI) * t), paint(0x6f7f96, 'cloth'), place)
-    # Tongue, eyelets and laces.
-    def vamp(x, z, out=0):
-        """The top of the foot between the toe cap and the ankle."""
-        best = None
-        for i in range(15):
-            t = .5 + i / 28
-            a = math.atan2(1, x / .034 * (1.4 - .5 * t))
-            for _ in range(5):
-                p = upper(a, t)
-                a += (p.x - x) * 11
-            if best is None or abs(p.z - z) < abs(best[0].z - z):
-                best = (p, a, t)
-        return upper(best[1], best[2], out)
-    tongue = [vamp(0, .030, .0010), vamp(0, .010, .0020), Vector((k * .002, .1080, -.016)), Vector((k * .002, .1270, -.030))]
-    tongue = curve(tongue, 5)
-    sheet(6, len(tongue) - 1, lambda u, t: tongue[round(t * (len(tongue) - 1))] + Vector(((u - .5) * (.034 + .010 * t), -.0085 * (2 * u - 1) ** 2, 0)), sky, place, thick=.0035, smooth=70)
+    tube([mouth(i / 32 * 2 * PI) for i in range(32)], .0044, sky, place, n=8, closed=True)
+    floor = lambda a: footprint(a, k, grow=-.012) * 1 + Vector((0, .031, 0))
+    bag(28, 5, lambda a, t: mouth(a).lerp(Vector((.034 * math.cos(a), .031, -.062 + .070 * math.sin(a))), t) - Vector((0, .001, 0)), paint(NAVY, 'cloth'), place, cap=False)
+    sheet(14, 2, lambda u, t: (.036 * math.cos(u * 2 * PI) * t, .0318, -.062 + .072 * math.sin(u * 2 * PI) * t), paint(0x7c8ba1, 'cloth'), place)
+    # Laces: one straight bar at the bottom, then crossed up to a bow.
     lace = paint(0xfffaf0, 'cloth')
-    rows_ = [.046, .029, .012, -.004]
-    left, right = [vamp(-.0190, z, .0022) for z in rows_], [vamp(.0190, z, .0022) for z in rows_]
+    rows_ = [.038, .021, .004, -.013]
+    left, right = [find(-.0150, z, .0032) for z in rows_], [find(.0150, z, .0032) for z in rows_]
     for a, b in zip(left, right):
         for p in (a, b):
-            loop(.0036, .0011, paint(0xd9a552, 'metal'), place @ Matrix.Translation(p) @ Matrix.Rotation(.75, 4, 'X'), n=9, m=4)
-    def cord(a, b):
-        mid = (a + b) / 2 + Vector((0, .0065, .0028))
-        tube(curve([a + Vector((0, .0008, 0)), mid, b + Vector((0, .0008, 0))], 4), .0025, lace, place, n=5)
+            loop(.0032, .0010, paint(0xd9a552, 'metal'), place @ Matrix.Translation(p) @ Matrix.Rotation(.42, 4, 'X'), n=9, m=4)
+    def cord(a, b, lift=.0040):
+        tube(curve([a, (a + b) / 2 + Vector((0, lift, .0010)), b], 5), .0022, lace, place, n=6)
     cord(left[0], right[0])
     for i in range(3):
-        cord(left[i], right[i + 1])
-        cord(right[i], left[i + 1])
-    knot = (left[3] + right[3]) / 2 + Vector((0, .0095, .004))
-    blob(.0052, .0042, .0046, lace, place @ Matrix.Translation(knot), n=10)
+        cord(left[i], right[i + 1], .0046)
+        cord(right[i], left[i + 1], .0056)
+    knot = (left[3] + right[3]) / 2 + Vector((0, .0072, .001))
+    blob(.0046, .0036, .0040, lace, place @ Matrix.Translation(knot), n=10)
     for s in (-1, 1):
-        tube(curve([knot, knot + Vector((s * .014, .008, .005)), knot + Vector((s * .031, .001, .011)), knot + Vector((s * .024, -.004, .019)), knot], 4), .0023, lace, place, n=5)
-        tube(curve([knot, knot + Vector((s * .010, .001, .013)), knot + Vector((s * .017, -.010, .027))], 4), .0021, lace, place, n=5)
+        tube(curve([knot, knot + Vector((s * .010, .007, .004)), knot + Vector((s * .024, .002, .009)), knot + Vector((s * .020, -.003, .015)), knot + Vector((s * .008, .001, .007)), knot], 4), .0020, lace, place, n=6)
+        tube(curve([knot, knot + Vector((s * .007, .000, .010)), knot + Vector((s * .013, -.009, .022))], 4), .0019, lace, place, n=6)
 
 
 def sneakers():
     for k in (-1, 1):
-        sneaker(at(k * .0790, 0, 0, ry=-k * .055), k)
-    return finish('sneakers', 768, tris=9000)
+        sneaker(at(k * .0660, 0, 0, ry=k * .035), k)
+    return finish('sneakers', 768, tris=11000)
 
 
 def sandals():
     """Rubber flip-flops, the pair every house keeps by the door."""
     for k in (-1, 1):
-        place = at(k * .0745, 0, 0, ry=-k * .057)
-        for lo, hi, grow, color in ((0, .0125, .0010, SOLE), (.0125, .0215, 0, PEACH)):
-            def layer(a, t):
-                j = round(t * 5)
-                p = footprint(a, k, w=.0565, l=.150, round_=.72, grow=grow + [-.0025, 0, 0, 0, -.0022, -.008][j])
-                p.y = [lo, lo + .002, (lo + hi) / 2, hi - .002, hi, hi - (.006 if color == PEACH else 0)][j]
-                # The rubber has taken the shape of a foot.
-                dent = .0024 * math.exp(-((p.z + .075) / .05) ** 2) + .0018 * math.exp(-((p.z - .055) / .05) ** 2)
-                p.y -= dent * (j / 5) if color == PEACH else 0
-                p.y += .0045 * max(0, p.z / .150) ** 3
+        place = at(k * .0680, 0, 0, ry=k * .035)
+        shape = lambda a, grow=0: footprint(a, k, length=.285, wide=1.16, grow=grow)
+        middle = Vector((-k * .006, 0, .008))
+        def body(rows, inside, mat, high):
+            """One closed skin from the ground, up the edge, and across the top to its middle."""
+            n = len(rows) + len(inside) - 1
+            def fn(a, t):
+                j = round(t * n)
+                if j < len(rows):
+                    return shape(a, rows[j][0]) + Vector((0, rows[j][1], 0))
+                f = inside[j - len(rows)]
+                p = middle.lerp(shape(a, rows[-1][0]), f)
+                # The foam has taken the shape of a heel and the ball of a foot.
+                p.y = high - (1 - f ** 3) * (.0022 * math.exp(-((p.z + .085) / .045) ** 2) + .0018 * math.exp(-((p.z - .045) / .045) ** 2))
                 return p
-            bag(44, 5, layer, paint(color, 'plain', finish=.12), place, smooth=50)
-        def dish(u, t):
-            p = footprint(u * 2 * PI, k, w=.0565, l=.150, round_=.72, grow=-.0060) * t
-            return p.x, .0217 - .0030 * math.exp(-((p.z + .075) / .05) ** 2) * (1 - t * t) - .0022 * math.exp(-((p.z - .055) / .05) ** 2) * (1 - t * t) + .0045 * max(0, p.z / .150) ** 3, p.z
-        sheet(40, 7, dish, paint(0xffdcb0, 'rib', repeat=.62, finish=.05), place, smooth=180, face=(0, 1, 0))
+            bag(52, n, fn, mat, place, smooth=55)
+        body([(-.0030, 0), (.0010, .0012), (.0018, .0050), (.0014, .0092), (-.0010, .0098)], [.5, .05], paint(SOLE, finish=.12), .0098)
+        body([(-.0030, .0092), (0, .0098), (.0008, .0130), (0, .0168), (-.0022, .0186), (-.0050, .0190)], [.93, .84, .72, .58, .42, .24, .06], paint(PEACH, finish=.08), .0190)
+        # A moulded line just inside the edge.
+        tube([shape(i / 60 * 2 * PI, -.0095) + Vector((0, .0186, 0)) for i in range(60)], .0011, paint(0xe9ac74), place, n=5, closed=True)
+        # Straps: from between the first two toes, over the foot, down into the sides.
         coral = paint(CORAL, finish=.55)
-        post = Vector((k * .006, .0400, .0700))
-        lathe([(.0042, .016), (.0042, .038), (.0066, .0415), (0, .0440)], coral, place @ at(post.x, 0, post.z), n=10)
+        post = Vector((-k * .0150, .0330, .0760))
+        lathe([(.0036, .014), (.0036, .032), (.0060, .0350), (0, .0372)], coral, place @ at(post.x, 0, post.z), n=10)
         for s in (-1, 1):
-            path = curve([post, post + Vector((s * .012, .0085, -.020)), Vector((s * .0420 + k * .002, .0410, .0060)), Vector((s * .0520, .0290, -.0220)), Vector((s * .0505, .0170, -.0360))], 5)
+            foot = Vector((s * (.0400 if s == k else .0315), .0160, -.0130))
+            path = curve([post, post.lerp(foot, .25) + Vector((s * .002, .0085, 0)), post.lerp(foot, .60) + Vector((s * .008, .0165, 0)), foot + Vector((s * .0035, .0120, .006)), foot], 6)
             m = len(path) - 1
             def strap(a, t):
                 i = round(t * m)
                 p, d = path[i], (path[min(m, i + 1)] - path[max(0, i - 1)]).normalized()
-                up = Vector((s * .62, .78, .10)).normalized()
+                up = Vector((s * (.10 + .75 * t), 1 - .35 * t, .12)).normalized()
                 side = d.cross(up).normalized()
-                up = side.cross(d).normalized() * (1 if side.cross(d).y > 0 else -1)
-                w = .0052 + .0048 * math.sin(PI * min(1, t * 1.02)) ** .8
-                return p + side * w * power(math.cos(a), .8) + up * .0030 * power(math.sin(a), .8)
+                up = side.cross(d).normalized()
+                up = up if up.y > 0 else -up
+                w = .0040 + .0042 * math.sin(PI * min(1, .12 + t * .80)) ** .7
+                return p + side * w * power(math.cos(a), .8) + up * .0024 * power(math.sin(a), .8)
             bag(12, m, strap, coral, place, smooth=70)
-        # A small daisy where the straps meet.
-        f = place @ at(post.x, post.y + .0068, post.z + .001, rx=.30)
+        f = place @ at(post.x, post.y + .0058, post.z, rx=.25)
         for i in range(6):
             a = i / 6 * 2 * PI
-            blob(.0090, .0022, .0056, paint(0xfff6e2, finish=.4), f @ at(.0100 * math.cos(a), 0, .0100 * math.sin(a), ry=-a), n=10)
-        blob(.0062, .0042, .0062, paint(0xf2ab3c, finish=.5), f @ at(0, .0018, 0), n=12)
-    return finish('sandals', 512, tris=5000)
+            blob(.0074, .0020, .0047, paint(0xfff6e2, finish=.4), f @ at(.0082 * math.cos(a), 0, .0082 * math.sin(a), ry=-a), n=10)
+        blob(.0050, .0036, .0050, paint(0xf2ab3c, finish=.5), f @ at(0, .0016, 0), n=12)
+    return finish('sandals', 512, tris=7000)
 
 
 def socks(name, color, stripe, toe, seed):
@@ -165,7 +262,7 @@ def socks(name, color, stripe, toe, seed):
         sheet(28, 2, lambda u, t: point(u * 2 * PI, 0, -.0006 - .0085 * t) + Vector((0, 0, .010 * t)), paint(tuple_dark(color), 'cloth'), place, smooth=180)
         for a in (10, 14):
             cut(a, a + 2, band, .0010)
-        cut(m - 10, m, tip, .0011)
+        cut(m - 10, m, tip, .0011, True)
         # Turned heel, on the outside of the bend.
         def heel(u, t):
             i, a = 20 + round(u * 12), PI * (-.36 + .72 * t)

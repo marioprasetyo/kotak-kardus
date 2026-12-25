@@ -40,7 +40,7 @@ _paints = {}
 
 # How each surface takes light in the game. Above zero is polish, below zero is soft fibre.
 # At -1 cloth is thin enough for daylight to glow through it.
-FINISH = {'plain': .30, 'wood': .42, 'glaze': 1, 'cloth': -.55, 'print': -.55, 'plush': -.8, 'paper': 0, 'metal': .85, 'leather': .5, 'check': -.55, 'rib': -.55, 'floral': -.55}
+FINISH = {'plain': .30, 'wood': .42, 'glaze': 1, 'cloth': -.55, 'print': -.55, 'plush': -.8, 'paper': 0, 'metal': .85, 'leather': .5, 'check': -.55, 'rib': -.55, 'floral': -.55, 'picture': -.55, 'card': 0}
 
 
 def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1):
@@ -93,6 +93,11 @@ def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1)
                 s.default_value = (*v, 1)
         return q.outputs[2]
 
+    if kind == 'picture':
+        # A drawn pattern repeated across cloth. second is its file, repeat is how many fit in a metre.
+        pic = n('ShaderNodeTexImage')
+        pic.image = bpy.data.images.load(os.path.join(HERE, 'pictures', second), check_existing=True)
+        link(scaled(repeat, repeat, 0), pic.inputs['Vector'])
     k = strength
     deep = tuple(c * f for c, f in zip(base, (.74, .64, .62)))
     pale = tuple(min(1, c * 1.10 + .035) for c in base)
@@ -183,6 +188,26 @@ def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1)
             c = mix(remap(w.outputs[1], .30, .95, 0, .24 * k), c, pale if axis == 'X' else deep)
         # Slubs: the thicker threads you see in cheap cotton.
         c = mix(remap(cloud(scaled(3, 90, 3), 3.0, 2), .60, .74, 0, .30 * k), c, pale)
+    elif kind == 'picture':
+        thread = lambda axis: remap(waves(axis, .0062), .3, .95, 0, .16 * k)
+        def waves(axis, period):
+            w = n('ShaderNodeTexWave', wave_type='BANDS', bands_direction=axis)
+            link(scaled(1, 1, 1), w.inputs['Vector'])
+            w.inputs['Scale'].default_value = 2 * PI / 20 / period
+            w.inputs['Distortion'].default_value = 1.2
+            return w.outputs[1]
+        c = pic.outputs[0]
+        c = mix(remap(cloud(scaled(1, 1, 1), 5, 3), .36, .72, 0, .26 * k), c, (.80, .76, .84), 'MULTIPLY')
+        c = mix(thread('X'), c, (.78, .76, .82), 'MULTIPLY')
+        c = mix(thread('Y'), c, pale)
+    elif kind == 'card':
+        # Kraft board: faint flutes running through it, fibres, and a few rubbed places.
+        w = n('ShaderNodeTexWave', wave_type='BANDS', bands_direction='Y')
+        link(scaled(1, 1, 1), w.inputs['Vector'])
+        w.inputs['Scale'].default_value = 2 * PI / 20 / .0085
+        c = mix(remap(w.outputs[1], .2, .9, 0, .15 * k), c, deep)
+        c = mix(remap(cloud(scaled(1, 7, 7), 60, 3, .7), .58, .72, 0, .30 * k), c, deep)
+        c = mix(remap(cloud(scaled(1, 5, 5), 42, 3, .7), .60, .74, 0, .40 * k), c, pale)
     elif kind == 'glaze':
         c = mix(remap(cloud(scaled(1, 1, 1), 130, 1), .69, .75, 0, .32 * k), c, deep)
     elif kind == 'leather':
@@ -235,7 +260,7 @@ _parts = []
 _seed = random.Random(1995)
 
 
-def add(bm, mat, place=Matrix(), grain='x', smooth=40, soft=0, face=None, flat=None):
+def add(bm, mat, place=Matrix(), grain='x', smooth=40, soft=0, face=None, flat=None, hide=None):
     """Turn a bmesh written in game space into a part. grain is the direction strokes follow."""
     me = bpy.data.meshes.new('part')
     if soft:
@@ -255,6 +280,18 @@ def add(bm, mat, place=Matrix(), grain='x', smooth=40, soft=0, face=None, flat=N
         want = g(*face)
         if sum(f.normal.dot(want) * f.calc_area() for f in bm.faces) < 0:
             bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    kept = range(len(co))
+    if hide:
+        # Leave out what nobody can ever see, so the picture spends its space on the rest.
+        gone = [f for f in bm.faces if hide(Vector((f.calc_center_median().x, f.calc_center_median().z, -f.calc_center_median().y)), Vector((f.normal.x, f.normal.z, -f.normal.y)))]
+        bm.verts.index_update()
+        tag = bm.verts.layers.int.new('was')
+        for i, v in enumerate(bm.verts):
+            v[tag] = i
+        bmesh.ops.delete(bm, geom=gone, context='FACES')
+        kept = [v[tag] for v in bm.verts]
+        bm.verts.layers.int.remove(tag)
+    co = [co[i] for i in kept]
     bm.to_mesh(me)
     bm.free()
     at = me.attributes.new('co', 'FLOAT_VECTOR', 'POINT')
@@ -372,6 +409,26 @@ def slab(w, d, h, mat, place=Matrix(), seed=0, wrinkle=.0022, n=44, **k):
         side = 1 + .012 * math.sin(a * 3 + seed * 2)
         return x * side, h / 2 + h / 2 * power(math.sin(phi), .75) + (wrinkle * crease if t > .5 else 0), z * side
     return bag(n, 14, skin, mat, place, **{'grain': 'z', **k})
+
+
+def beam(points, h, d, mat, place=Matrix(), depth=(0, 0, 1), **k):
+    """A plank with softened edges that follows a path. h is across the bend, d is along depth."""
+    p = [Vector(q) for q in points]
+    m, side = len(p) - 1, Vector(depth)
+    def skin(a, t):
+        i = round(t * m)
+        run = (p[min(m, i + 1)] - p[max(0, i - 1)]).normalized()
+        up = side.cross(run).normalized()
+        return p[i] + up * h / 2 * power(math.sin(a), .34) + side * d / 2 * power(math.cos(a), .34)
+    return bag(20, m, skin, mat, place, **{'smooth': 50, 'grain': 'x', **k})
+
+
+def flower(place, r, petal, heart, n=6, h=.30):
+    """A small carved flower lying on its own flat ground, facing up along Y."""
+    for i in range(n):
+        a = i / n * 2 * PI
+        blob(r * .46, r * h, r * .29, petal, place @ at(r * .56 * math.cos(a), 0, r * .56 * math.sin(a), ry=-a), n=10)
+    blob(r * .27, r * h * 1.5, r * .27, heart, place, n=10)
 
 
 def tube(points, r, mat, place=Matrix(), n=8, closed=False, **k):
@@ -528,6 +585,85 @@ def finish(name, size=512, pivot=(0, 0, 0), keep_uv=False, tris=0):
     me.calc_loop_triangles()
     print(f'MADE {name}: {len(me.loop_triangles)} triangles, {size}px')
     return o
+
+
+_pieces = []
+
+
+def piece(name, pivot=(0, 0, 0), tris=0):
+    """Close off the parts made so far as one object that can move on its own. finish_pieces paints them all."""
+    global _parts
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in _parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = _parts[0]
+    if len(_parts) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    _parts = []
+    o.name = o.data.name = name
+    o.data.calc_loop_triangles()
+    if tris and tris < len(o.data.loop_triangles):
+        q = o.modifiers.new('slim', 'DECIMATE')
+        q.ratio = tris / len(o.data.loop_triangles)
+        bpy.ops.object.modifier_apply(modifier='slim')
+    _pieces.append((o, pivot))
+
+
+def finish_pieces(name, size=1024, together=False):
+    """Paint every piece into one shared picture. together lets them shade each other, for things that never move apart."""
+    global _pieces
+    objects = [o for o, _ in _pieces]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:
+        while o.data.uv_layers:
+            o.data.uv_layers.remove(o.data.uv_layers[0])
+        o.data.uv_layers.new(name='UVMap')
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    gap = 6 / size
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=gap)
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(margin=gap, rotate=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    img = bpy.data.images.new(name, size, size)
+    for m in {slot.material for o in objects for slot in o.material_slots}:
+        q = m.node_tree.nodes.new('ShaderNodeTexImage')
+        q.image = img
+        q.name = 'target'
+        m.node_tree.nodes.active = q
+    everything = [x for x in bpy.data.objects]
+    for o in objects:
+        bpy.ops.object.select_all(action='DESELECT')
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        for x in everything:
+            x.hide_render = not (x is o or (together and x in objects))
+        bpy.ops.object.bake(type='EMIT', margin=4, use_clear=False)
+    for x in everything:
+        x.hide_render = False
+    img.pack()
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    q = m.node_tree.nodes.new('ShaderNodeTexImage')
+    q.image = img
+    m.node_tree.links.new(q.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .9
+    for o, pivot in _pieces:
+        me = o.data
+        me.materials.clear()
+        me.materials.append(m)
+        me.polygons.foreach_set('material_index', [0] * len(me.polygons))
+        if 'co' in me.attributes:
+            me.attributes.remove(me.attributes['co'])
+        p = g(*pivot)
+        me.transform(Matrix.Translation(-p))
+        o.location = p
+        me.calc_loop_triangles()
+        print(f'MADE {o.name}: {len(me.loop_triangles)} triangles, shares {size}px')
+    _pieces = []
 
 
 def export(name, objects=None):
