@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { group, box, label, batch, shade, ball, cyl, ring, rod, PI } from './mesh.js'
 import { paint } from './art.js'
 import { garment, folded, shoes } from './fabric.js'
@@ -121,6 +122,14 @@ function footwear(scene,sandals){
  batch(obj)
  return {obj,kind:'shoes',name:sandals?'Sandals':'Sneakers',size:[.16,.157,sandals?.04:.075,31],boxId:2}
 }
+// A pair is one item, so the gap between its halves must be clickable too. Never drawn.
+const untouched=new T.MeshBasicMaterial({visible:false})
+function pairTarget(t){
+ const bounds=new T.Box3().setFromObject(t.obj),size=bounds.getSize(new T.Vector3())
+ const m=new T.Mesh(new T.BoxGeometry(size.x,size.y,size.z),untouched)
+ bounds.getCenter(m.position)
+ t.obj.add(m)
+}
 export function belongings(scene){
  const things=[
   clothing(scene,'School uniform',0xfffbf4,true),
@@ -133,6 +142,7 @@ export function belongings(scene){
  ]
  for(const t of things){
   t.slot=-1;t.shadow=shade(scene,0,0,0,.5,.4)
+  if(t.kind==='shoes'||t.kind==='socks')pairTarget(t)
  }
  return things
 }
