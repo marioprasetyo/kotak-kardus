@@ -1,6 +1,13 @@
 # Kotak Kardus: refinement plan
 
-Status: **proposed, waiting for your yes.** Written 25 December 2026. Nothing in the game has changed yet.
+Status: **Stage 1 in progress.** Written 25 December 2026, updated 26 December 2026.
+
+| Stage | State |
+| --- | --- |
+| 0. Safety net | Done. The original is saved as `v1-prototype` |
+| 1. Look test, part 1: softer light, no outlines | Done, waiting for your opinion. See [before and after](previews/stage1-before-after.jpg) |
+| 1. Look test, part 2: Blender objects | Next. Blender 5.3.1 is installed |
+| 2 to 5 | Not started |
 
 ## The goal
 
@@ -10,7 +17,7 @@ We borrow the **feeling**, not the content. Every model, pattern, icon and chara
 
 **We finish one room to a high standard before making a second one.** Game makers call this a *vertical slice*: one thin piece of the game, complete from top to bottom. It shows us what "good" costs before we multiply it.
 
-## Where the game is today
+## Where the game was on 25 December
 
 I opened all four boxes, put five things away and looked around the room up close.
 
@@ -33,7 +40,7 @@ Two more things you would only notice later: **refreshing the page loses everyth
 
 ### The first win is almost free
 
-The game already has a "Soft outlines" switch in its `?` menu. Compare the same room with it on and off:
+The first version had a "Soft outlines" switch in its `?` menu. Compare the same room with it on and off:
 
 - With outlines: [look-now-outlines-on.jpg](previews/look-now-outlines-on.jpg)
 - Without: [look-outlines-off.jpg](previews/look-outlines-off.jpg)
@@ -48,15 +55,17 @@ I read the Steam page, two full reviews and part of a third. I have not played i
 
 ## How we make the art
 
-This is the biggest choice in the plan. I recommend **B**.
+This was the biggest choice in the plan. **Decided: B, Blender.**
 
 | Way | Good | Not so good |
 | --- | --- | --- |
 | **A. Keep drawing everything in code** (today's way) | Free, tiny download | Soft shapes like cushions and folded cloth stay stiff. The soft corner shadows are very hard to get |
-| **B. Blender, which I operate for you** | Free. Rounder shapes, painted surfaces, and light calculated in advance, so it looks soft *and* runs fast | You need to install Blender. Each object takes more care |
+| **B. Blender, which I operate for you** | Free. Rounder shapes, painted surfaces, and light calculated in advance, so it looks soft *and* runs fast | Each object takes more care |
 | **C. Paid AI model generator** | Many objects quickly | Costs money, and styles often don't match each other. Could help later with background things |
 
 You don't need to learn Blender. You look at pictures and tell me what feels wrong.
+
+**Why not Unity?** They do different jobs. Blender is the *workshop* where objects are made. Unity is a *stage* where a game runs, and we already have a stage that works in the browser. Moving to Unity would mean rebuilding everything that already works, a bigger download for players, and we would still need Blender for the objects.
 
 ## The stages
 
@@ -160,7 +169,7 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 - More rooms, a story map or multiplayer.
 - Moving the big furniture. The soft light is calculated for where it stands.
 - Phones. We design for laptops first.
-- Moving to Unity. You have it installed, but the browser version already runs well and downloads fast.
+- Moving to Unity (see "Why not Unity?" above).
 
 ---
 
@@ -182,12 +191,14 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 - Save to `localStorage` with a version number, so old saves survive updates.
 
 **Look:**
-- Replace the outline pass in `ink.js`. Turning it off today also removes its corner shading and vignette, so the new look needs its own.
+- Done in Stage 1 part 1: `look.js` replaces `ink.js`. All its settings are in the `LOOK` table at the top. Outlines are now off by default and still available in the `?` menu as "Drawn outlines".
+- The light curve runs inside each surface's shader (`softLight` in `look.js`, used by `mesh.js`), so the frame stays in an ordinary 8-bit picture. The corner shadow runs at half size.
+- Cost, measured on the M4 at 1920×1080 with the frame limit off and the camera moving: median 2.7 to 2.8 ms before, 3.8 ms after. It still holds 60 FPS normally. **Not tested on a weak laptop.** If it struggles there, turn off the corner shadow first (`corner`), then lower the resolution. Baked light in part 2 should let us remove most of this cost.
 - Bake the fixed room in Blender for day and evening, and blend between the two. Doors and drawers move, so bake them separately. Movable things get baked corner shading of their own, plus light sampled from where they stand. Keep one live shadow for the thing in your hand.
 - Wall, curtain and cover colours are multiplied with the baked light, so changing them needs no new bake.
-- Small flaws seen: the curtain hem cuts into the window sill, and the bed cover cuts into the bed frame.
+- Fixed: the curtain hem cut into the window sill, the bed cover cut into the bed frame, and the gap between a pair of shoes or socks could not be clicked.
 - Zoom currently narrows the lens (21° to 62°) instead of moving closer. Replace it with a real camera move that stops at walls and furniture.
 
-**Assets:** prove one object all the way from Blender to the game before making the rest. Use CC0 textures only, and record the source of each. Blender is not installed on this Mac yet; ask before downloading it.
+**Assets:** prove one object all the way from Blender to the game before making the rest. Use CC0 textures only, and record the source of each. Blender 5.3.1 is at `/Applications/Blender.app`.
 
 **Sources:** [Steam page](https://store.steampowered.com/app/2843190/Camper_Van_Make_it_Home/) · [GamesCreed review](https://www.gamescreed.com/reviews/camper-van-make-it-home-review) · [Phenixx Gaming review](https://web.phenixxgaming.com/2025/06/20/camper-van-make-it-home-pc-review) · [PC Gamer on the demo](https://pcgamer.com/games/sim/this-van-life-themed-unpacking-game-promised-me-pure-relaxation-but-i-got-so-angry-about-a-paella-pan-it-kept-me-up-at-night) (partly readable) · [OpenGame limits](https://docs.opengame.io/reference/limits)

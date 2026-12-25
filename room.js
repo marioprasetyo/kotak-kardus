@@ -70,7 +70,7 @@ export function makeRoom(scene) {
     const width = (t) => 0.443 + 0.096 * t - 0.32 * Math.exp(-(((t - 0.65) * 5.3) ** 2))
     cloth(room, 0xffac92, 45, 24, (u, t) => [
       edge + (u - 0.5) * width(t) + k * 0.07 * Math.sin(PI * t),
-      2.69 - 1.76 * t + 0.024 * Math.cos(u * 31.4) * t ** 8,
+      2.69 - 1.665 * t + 0.024 * Math.cos(u * 31.4) * t ** 8,
       0.232 + (0.024 + width(t) * 0.047) * Math.cos(u * 31.4) + 0.056 * Math.sin(t * 4.85),
     ])
     ball(room, 0xffd393, edge + k * 0.064, 1.547, 0.232, 0.115, 0.047, 0.064)
@@ -112,7 +112,7 @@ export function makeRoom(scene) {
     return [
       Math.sign(a) *
         (Math.min(0.515, Math.abs(a)) +
-          0.104 * Math.sin(f) +
+          0.138 * Math.sin(f) +
           0.022 * Math.sin(t * 19) +
           0.01 * Math.sin(t * 33)),
       0.595 -

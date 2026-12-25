@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { makeRoom } from './room.js'
-const r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+const r = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
 const canvas = r.domElement
 document.body.prepend(canvas)
 const scene = new T.Scene(),
@@ -18,10 +18,10 @@ addEventListener('resize', resize)
 cam.position.set(0.38, 2.086, 5.19)
 cam.lookAt(0.116, 0.839, 0.6)
 scene.background = new T.Color(0xffefdc)
-const hemi = new T.HemisphereLight(0xfff8ee, 0xe2c0bb, 1.49)
-const fill = new T.DirectionalLight(0xfff5ec, 1.52)
+const hemi = new T.HemisphereLight(0xfffbf7, 0xecd0ca, 1.36)
+const fill = new T.DirectionalLight(0xfff4ec, 1.3)
 fill.position.set(-1.8, 6, 3.6)
-const sun = new T.DirectionalLight(0xffeabe, 3.78)
+const sun = new T.DirectionalLight(0xffeccd, 4.6)
 sun.position.set(-1.87, 5.45, -5)
 sun.target.position.set(0.66, 0, 1.54)
 scene.add(sun.target, sun, hemi, fill)
@@ -37,23 +37,23 @@ Object.assign(fill.shadow.camera, { left: -3.7, right: 3.7, top: 3.7, bottom: -3
 fill.shadow.camera.updateProjectionMatrix()
 fill.shadow.normalBias = 0.012
 fill.shadow.bias = -0.00045
-fill.shadow.radius = 4
+fill.shadow.radius = 5
 fill.shadow.intensity = 0.8
 sun.castShadow = true
-sun.shadow.mapSize.set(1536, 1536)
+sun.shadow.mapSize.set(2048, 2048)
 Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 0.1, far: 16 })
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.normalBias = 0.009
 sun.shadow.bias = -0.00024
-sun.shadow.radius = 2
+sun.shadow.radius = 7
 import {pack, resetPacked, animateBox,resetBox,startPour,pour} from './unbox.js'
 import {cartons, belongings, poseBox} from "./packing.js"
 const { fan, drawer, door, rightDoor, study } = makeRoom(scene)
 door.rotation.y=0
 const OPEN=1.192,CLOSED=.696
 drawer.position.z=CLOSED
-import { ink } from './ink.js'
-const draw = ink(r, scene, cam)
+import { look } from './look.js'
+const draw = look(r, scene, cam)
 import { toys } from './toys.js'
 const boxes=cartons(scene)
 const items=[...toys(scene),...belongings(scene),...study]

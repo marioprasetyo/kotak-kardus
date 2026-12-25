@@ -2,6 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { soft, timber } from './art.js'
+import { softLight } from './look.js'
 export const PI = Math.PI
 export const v = (...a) => new T.Vector3(...a)
 export function group(p, x = 0, y = 0, z = 0) {
@@ -25,6 +26,8 @@ function mat(tex) {
       )
     shader.fragmentShader =
       'varying vec3 roomPos;\n' +
+      softLight +
+      '\n' +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -33,6 +36,7 @@ function mat(tex) {
     float rim=1.-max(dot(normal,normalize(vViewPosition)),0.);
     float ao=.70+.30*smoothstep(.0,.55,roomPos.y+.15*roomPos.z);
     outgoingLight=outgoingLight*vec3(.98,1.04,1.13)*ao + diffuseColor.rgb*(.1+.60*bounce)+vec3(1.,.83,.56)*(.045*bounce+.063*rim*rim*rim);
+    outgoingLight=softLight(outgoingLight);
     #include <opaque_fragment>`,
       )
   }
