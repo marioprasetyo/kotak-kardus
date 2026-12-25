@@ -1,0 +1,26 @@
+{
+  "name": "kotak-kardus",
+  "version": "1.0.0",
+  "description": "Kotak Kardus — Yogyakarta room prototype",
+  "scripts": {
+    "test": "node verify.mjs",
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "preview": "vite preview",
+    "bench": "node verify.mjs bench"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/fraunces": "^6.0.0",
+    "@fontsource/kalam": "^6.0.0",
+    "@fontsource/nunito": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}

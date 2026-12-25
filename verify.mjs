@@ -1,0 +1,123 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
+  const errors = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' || msg.type() === 'warning') console.log(msg.text().slice(0, 200))
+  })
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(process.env.URL || 'http://127.0.0.1:5173/')
+  await page.waitForFunction(() => window.roomStats?.().samples.length > 5)
+  console.log(
+    await page.evaluate(() => {
+      const gl = document.querySelector('canvas').getContext('webgl2')
+      return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
+    }),
+  )
+  const wait = (t) => page.waitForTimeout(t),
+    click = (x, y) => page.mouse.click(x, y),
+    key = (k) => page.keyboard.press(k)
+  const stats = () => page.evaluate(() => window.roomStats())
+ const bench=process.argv[2]==='bench'
+ const action=id=>page.locator('#'+id).click()
+ const snap=async name=>{if(!bench){await page.mouse.move(4,745);await wait(110);await page.screenshot({path:'/tmp/kk-'+name+'.png'})}}
+ const drag=async(x,y,X,Y)=>{
+   await page.mouse.move(x,y);await page.mouse.down()
+   await page.mouse.move(X,Y,{steps:17});await page.mouse.up()
+ }
+ const pick=async id=>{
+   const [x,y]=(await stats()).screen[id]
+   await click(x,y)
+   assert.equal((await stats()).selected,id,'pick '+id)
+ }
+ const gone=async i=>{
+   await page.waitForFunction(i=>roomStats().cartons[i]==='gone',i)
+   await wait(320)
+ }
+ page.setDefaultTimeout(5500)
+ try{
+ await wait(810)
+ await snap('bedroom')
+ assert(!(await stats()).visible.some(Boolean))
+ for (const x of [618,652,681])for(const y of [550,565,580,595]){
+   await page.mouse.move(x,y)
+   assert.equal(await page.locator('#hover').innerText(),'Open box')
+ }
+ await click(658,563);await wait(810)
+ assert.equal((await stats()).selected,undefined)
+ await drag(392,340,978,340)
+ await page.waitForSelector('#letter[open]')
+ await wait(445);await snap('letter');await action('saveLetter')
+ await gone(0)
+ await pick(1)
+ await wait(210);await key('Escape');await wait(580)
+ assert((await stats()).loose[1])
+ if(bench){
+   for(let i=0;i<6;i++){await key('c');await wait(770)}
+   for(const [x,y] of [[917,261],[1110,264],[978,479]]){await click(x,y);await wait(765)}
+   await pick(0);await wait(210)
+   await page.mouse.move(248,447,{steps:30});await click(248,447);await wait(700)
+   const {samples,width,height,draws,triangles,placed}=await stats()
+   const v=samples.slice(60).sort((a,b)=>a-b)
+   console.log({width,height,draws,triangles,count:v.length,avgFPS:1000*v.length/v.reduce((a,b)=>a+b,0),p95ms:v[Math.floor(v.length*.95)],p99ms:v[Math.floor(v.length*.99)],over25ms:v.filter(t=>t>25).length})
+   assert.equal(placed[0],0)
+ }else{
+ for(let i=1;i<4;i++){
+   await click([0,399,895,1140][i],572);await wait(795)
+   await action('cut')
+   if(i===1){
+    await page.waitForFunction(()=>roomStats().cartons[1]==='open')
+    await snap('inside')
+   }
+   await gone(i)
+ }
+ assert((await stats()).loose.every(Boolean))
+ assert.equal(await page.locator('#count').innerText(),'0 / 17')
+ assert.equal((await stats()).stars,0)
+ await snap('spilled')
+ const play=async list=>{
+   for(let [id,to] of list){
+    await pick(id);await wait(180)
+    if(typeof to==='string')await action(to)
+    else await click(...to)
+    await wait(675)
+    const q=await stats()
+    console.log(id,'placed on',q.placed[id])
+    assert(!q.loose[id],'place '+id)
+   }
+ }
+ await play([[5,'hang'],[6,[911,270]],[7,'fold'],[8,[1024,481]]])
+ assert.deepEqual((await stats()).placed.slice(5,9),[6,6,7,7])
+ await pick(5);await key('f');await wait(670)
+ assert.equal((await stats()).placed[5],7)
+ await key('c');await key('c');await key('c');await key('c');await key('c');await wait(820)
+ await pick(5);await key('h');await wait(665)
+ assert((await stats()).forms[5])
+ await key('r');await wait(775)
+ await play([[9,'shelve'],[10,'shelve'],[11,'fold'],[12,'fold']])
+ await key('c');await key('c');await wait(805);await snap('wardrobe')
+ await key('r');await wait(760)
+ const [x,y]=(await stats()).screen[0]
+ await drag(x,y,248,447);await wait(675)
+ assert.equal((await stats()).placed[0],0)
+ await play([[1,[403,626]],[2,[496,388]],[3,[900,641]],[4,[907,427]]])
+ await play([[13,[637,381]],[14,[982,427]],[15,[1056,264]],[16,[560,380]]])
+ await page.waitForSelector('#finish[open]');await wait(480);await snap('completion')
+ assert((await stats()).placed.every(x=>x>=0))
+ await action('keep');await wait(260);await snap('decorated')
+ await action('memory');await action('repack');await wait(750)
+ const repacked=await stats()
+ assert(repacked.cartons.every(x=>x==='sealed'))
+ assert(!repacked.visible.some(Boolean))
+ assert.equal(repacked.stars,0)
+ }
+ assert.deepEqual(errors,[])
+ }catch(e){
+ const {samples,positions,...state}=await stats()
+ console.error(state,errors)
+ await page.screenshot({path:'/tmp/kk-failed.png'})
+ throw e
+ }
+}finally{await browser.close()}
