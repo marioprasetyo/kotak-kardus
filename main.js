@@ -1,5 +1,20 @@
 import * as T from 'three'
 import { makeRoom } from './room.js'
+import { loadModels } from './models.js'
+import { quality } from './quality.js'
+const loading = document.querySelector('#loading')
+const cannotPlay = (text) => {
+  loading.classList.add('stuck')
+  loading.querySelector('p').textContent = text
+}
+if (!document.createElement('canvas').getContext('webgl2')) {
+  cannotPlay('This browser cannot show 3D games. Try the newest Chrome, Safari or Firefox.')
+  throw new Error('WebGL 2 is not available')
+}
+await loadModels().catch((e) => {
+  cannotPlay('Some boxes got lost on the way. Check your connection, then reload the page.')
+  throw e
+})
 const r = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
 const canvas = r.domElement
 document.body.prepend(canvas)
@@ -8,11 +23,18 @@ const scene = new T.Scene(),
 function resize() {
   let w = innerWidth,
     h = innerHeight
-  r.setPixelRatio(Math.min(Math.max(1.28, devicePixelRatio), 1.6, Math.sqrt(2073600 / (w * h))))
+  r.setPixelRatio(Math.min(Math.max(1.28, devicePixelRatio), quality.sharpest, Math.sqrt(2073600 / (w * h))) * quality.scale)
   r.setSize(w, h)
   cam.aspect = w / h
   cam.updateProjectionMatrix()
+  wake()
 }
+// Nothing is redrawn while the room sits still, which keeps phones cool and saves battery.
+let awakeUntil = Infinity
+function wake() {
+  awakeUntil = performance.now() + 1500
+}
+for (const e of ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'click', 'wheel', 'change']) addEventListener(e, wake, { capture: true, passive: true })
 resize()
 addEventListener('resize', resize)
 cam.position.set(0.38, 2.086, 5.19)
@@ -40,7 +62,7 @@ fill.shadow.bias = -0.00045
 fill.shadow.radius = 5
 fill.shadow.intensity = 0.8
 sun.castShadow = true
-sun.shadow.mapSize.set(2048, 2048)
+sun.shadow.mapSize.set(quality.shadow, quality.shadow)
 Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 0.1, far: 16 })
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.normalBias = 0.009
@@ -48,12 +70,35 @@ sun.shadow.bias = -0.00024
 sun.shadow.radius = 7
 import {pack, resetPacked, animateBox,resetBox,startPour,pour} from './unbox.js'
 import {cartons, belongings, poseBox} from "./packing.js"
-const { fan, drawer, door, rightDoor, study } = makeRoom(scene)
+const { fan, drawer, door, rightDoor, study, lamp } = makeRoom(scene)
 door.rotation.y=0
 const OPEN=1.192,CLOSED=.696
 drawer.position.z=CLOSED
 import { look } from './look.js'
+import { mood, LAMP } from './mesh.js'
 const draw = look(r, scene, cam)
+// Morning and evening. Only colours change, so switching costs nothing while you play.
+const morning = [hemi.color.clone(), hemi.groundColor.clone(), hemi.intensity, fill.color.clone(), fill.intensity, sun.color.clone(), sun.intensity, scene.background.clone()]
+const evening = [new T.Color(0x8e8cd0), new T.Color(0x7a5a78), 0.62, new T.Color(0xa9a0ea), 0.42, new T.Color(0x9fa4ff), 0.95, new T.Color(0x4a3c5c)]
+let isEvening = false
+function setEvening(on) {
+  isEvening = on
+  const b = $('#time')
+  b.setAttribute('aria-pressed', on)
+  b.title = b.ariaLabel = on ? 'Back to morning (T)' : 'Evening light (T)'
+}
+function tickLight(dt) {
+  const want = isEvening ? 1 : 0
+  if (mood.dusk.value === want) return
+  mood.dusk.value = reduced ? want : clamp(mood.dusk.value + Math.sign(want - mood.dusk.value) * dt * 0.75, 0, 1)
+  const k = mood.dusk.value * mood.dusk.value * (3 - 2 * mood.dusk.value)
+  const tint = (c, i) => c.lerpColors(morning[i], evening[i], k)
+  const level = (light, i) => (light.intensity = morning[i] + (evening[i] - morning[i]) * k)
+  tint(hemi.color, 0); tint(hemi.groundColor, 1); level(hemi, 2)
+  tint(fill.color, 3); level(fill, 4)
+  tint(sun.color, 5); level(sun, 6)
+  tint(scene.background, 7)
+}
 import { toys } from './toys.js'
 const boxes=cartons(scene)
 const items=[...toys(scene),...belongings(scene),...study]
@@ -74,8 +119,15 @@ const views = [
 let view = 0,
   desiredFov = 46,
   yaw = 0,
-  pitch = 0
+  pitch = 0,
+  pan = 0
+// On an upright screen the room is wider than the view, so dragging slides along it.
+const upright = () => cam.aspect < 0.85 && view === 0
+const slideTo = (x) => {
+  if (upright()) pan = T.MathUtils.clamp(x - views[0][0], -1.6, 1.55)
+}
 const desiredPos = new T.Vector3(),
+  eye = new T.Vector3(),
   base = new T.Euler(0, 0, 0, 'YXZ'),
   destQ = new T.Quaternion()
 function focus(i) {
@@ -86,7 +138,7 @@ function focus(i) {
   desiredPos.set(x, y, z)
   base.setFromRotationMatrix(new T.Matrix4().lookAt(desiredPos, new T.Vector3(a, b, c), cam.up))
   desiredFov = f
-  yaw = pitch = 0
+  yaw = pitch = pan = 0
 }
 let closeBox=null,opening=null,read=false
 const cutBtn=$('#cut'),note=$('#letter')
@@ -102,7 +154,7 @@ function inspectBox(b){
  desiredPos.copy(eye)
  base.setFromRotationMatrix(new T.Matrix4().lookAt(eye,new T.Vector3(b.x,.21,b.z),cam.up))
  view=-1
- yaw=pitch=0;desiredFov=48
+ yaw=pitch=pan=0;desiredFov=48
  cutBtn.hidden=b.state!=='sealed'
  say('Swipe across the tape',6000)
 }
@@ -119,6 +171,7 @@ note.onclose=()=>{if(opening?.state==='open')tipBox(opening)}
 cutBtn.onclick=()=>{if(closeBox)cutTape(closeBox)}
 function tipBox(b){
  roomView()
+ slideTo(b.x)
  startPour(b,items)
  r.shadowMap.needsUpdate=true
  sound(true,31,true)
@@ -201,6 +254,7 @@ const obstacles = [
 
 
   [0, -2.307, 1.231, 0.179, 0.419],
+  [1, LAMP[0], LAMP[2], 0.1, 0.1],
 ]
 let active = null,
   drag = null,
@@ -340,7 +394,7 @@ function cast(x, y) {
   ndc.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2)
   ray.setFromCamera(ndc, cam)
 }
-const clickable = [door,rightDoor,drawer,...boxes.map(b=>b.root)]
+const clickable = [door,rightDoor,drawer,lamp,...boxes.map(b=>b.root)]
 const owner=new Map(items.map(t=>[t.obj,t]))
 function visibleHit(h){
  if(h.object.material.transparent)return false
@@ -363,7 +417,7 @@ function hit(x, y) {
   if (!found) return
   let root = found.object
   while (root.parent !== scene) root = root.parent
-  if(root===door||root===rightDoor||root===drawer)return root
+  if(root===door||root===rightDoor||root===drawer||root===lamp)return root
  const boxId=boxes.findIndex(b=>b.root===root)
  if(boxId>=0)return boxes[boxId]
  const toy=owner.get(root)
@@ -443,9 +497,9 @@ function landAt(t, x, y) {
 function select(t, x, y) {
   active = t
 
-  actions.hidden=!t.kind||t.kind==='study'
+  actions.hidden=false
   $('#hang').hidden=!t.hung
-  $('#fold').hidden=t.kind==='shoes'
+  $('#fold').hidden=!t.kind||t.kind==='study'||t.kind==='shoes'
   $('#fold').textContent=t.hung?'Fold into drawer':'Put in drawer'
   $('#shelve').hidden=t.kind!=='shoes'
   t.savedTurn = t.turn
@@ -603,10 +657,12 @@ function quickStore(id){
   else if(i===DRAWER)drawerOpen=true
   else rightOpen=true
   drop(i)
+  slideTo(1.75)
   return
  }
  say('No space here yet. Try another shelf.',2600)
 }
+$('#turn').onclick=()=>rotateToy()
 $('#hang').onclick=()=>quickStore(RAIL)
 $('#fold').onclick=()=>quickStore(DRAWER)
 $('#shelve').onclick=()=>quickStore(SHELF)
@@ -708,10 +764,31 @@ function abortGesture(){
  drop(-1)
  canvas.style.cursor='grab'
 }
-addEventListener('blur', () => {
+const letGo = () => {
   fingers.clear()
   abortGesture()
-})
+}
+addEventListener('blur', letGo)
+// Fingers are wider than a mouse pointer, so a near miss still finds the item beside it.
+function touchHit(x, y) {
+  const found = hit(x, y)
+  if (found?.obj || found?.root) return found
+  for (const reach of [11, 21])
+    for (let i = 0; i < 8; i++) {
+      const near = hit(x + reach * Math.cos((i * Math.PI) / 4), y + reach * Math.sin((i * Math.PI) / 4))
+      if (near?.obj) return near
+    }
+  return found && hit(x, y)
+}
+// A held item floats above the fingertip, where you can see it.
+const lift = (e) => (e.pointerType === 'touch' && drag?.moved ? 58 : 0)
+function wakeSound() {
+  if (!$('#foley').checked || !window.AudioContext) return
+  // Lets sounds play on an iPhone even when its side switch is on silent.
+  if (!context && navigator.audioSession) navigator.audioSession.type = 'playback'
+  context ||= new AudioContext()
+  if (context.state !== 'running') context.resume()
+}
 const fingers = new Map()
 let span = 0
 function gap() {
@@ -728,20 +805,21 @@ canvas.oncontextmenu = (e) => {
   rotateToy()
 }
 canvas.onpointerdown = (e) => {
+  wakeSound()
   if (e.button !== 0||opening) return
   const { clientX: x, clientY: y } = e
   fingers.set(e.pointerId, { x, y })
   canvas.setPointerCapture(e.pointerId)
   if (fingers.size > 1) {
+    // A second finger turns whatever the first one is holding.
+    if (active && drag?.target?.obj) return rotateToy()
     abortGesture()
     span = gap()
     return
   }
   hover.hidden = true
-  if (!context && $('#foley').checked && window.AudioContext) context = new AudioContext()
-  if (context?.state === 'suspended') context.resume()
-  let target = active || hit(x, y)
-  drag = { x, y, yaw, pitch, target, moved: false, prior: !!active }
+  let target = active || (e.pointerType === 'touch' ? touchHit(x, y) : hit(x, y))
+  drag = { x, y, yaw, pitch, pan, target, moved: false, prior: !!active, id: e.pointerId }
   if(target?.root&&closeBox===target&&target.state==='sealed')drag.cutting=true
   if (target?.obj && !active) select(target, x, y)
   canvas.style.cursor = 'grabbing'
@@ -750,7 +828,8 @@ canvas.onpointermove = (e) => {
   const x = e.clientX,
     y = e.clientY
   if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x, y })
-  if (fingers.size >= 2) {
+  if (drag && e.pointerId !== drag.id) return
+  if (fingers.size >= 2 && !active) {
     let d = gap()
     desiredFov = T.MathUtils.clamp((desiredFov * span) / Math.max(1, d), 21, 62)
     span = d
@@ -767,7 +846,7 @@ canvas.onpointermove = (e) => {
     if (t) {
       hover.textContent =
         t.root?(closeBox===t?'Cut tape':'Open box'):
-        t===rightDoor?(rightOpen?'Close shelves':'Open shelves'):t === door
+        t===lamp?(isEvening?'Turn lamp off':'Turn lamp on'):t===rightDoor?(rightOpen?'Close shelves':'Open shelves'):t === door
           ? (doorOpen ? 'Close' : 'Open') + ' wardrobe'
           : t === drawer
             ? (drawerOpen ? 'Close' : 'Open') + ' drawer'
@@ -780,7 +859,7 @@ canvas.onpointermove = (e) => {
   }
   const dx = x - drag.x,
     dy = y - drag.y
-  if (!drag.moved && Math.hypot(dx, dy) < 5) return
+  if (!drag.moved && Math.hypot(dx, dy) < (e.pointerType === 'touch' ? 9 : 5)) return
   drag.moved = true
   if(drag.target?.root){
    const b=drag.target
@@ -790,9 +869,10 @@ canvas.onpointermove = (e) => {
     if(b.cut>.87)cutTape(b)
    }
   }else if (drag.target?.obj) {
-    follow(x, y)
+    follow(x, y - lift(e))
   } else {
-    yaw = T.MathUtils.clamp(drag.yaw + (dx * cam.fov * 0.01745) / innerHeight, -0.57, 0.57)
+    if (upright()) slideTo(views[0][0] + drag.pan - (dx * 8.6 * Math.tan(cam.fov * 0.00873)) / innerHeight)
+    else yaw = T.MathUtils.clamp(drag.yaw + (dx * cam.fov * 0.01745) / innerHeight, -0.57, 0.57)
     pitch = T.MathUtils.clamp(drag.pitch - (dy * cam.fov * 0.01745) / innerHeight, -0.48, 0.278)
     hint.style.opacity = 0
   }
@@ -800,19 +880,21 @@ canvas.onpointermove = (e) => {
 canvas.onpointerup = (e) => {
   fingers.delete(e.pointerId)
   canvas.style.cursor = 'grab'
-  if (!drag) return
+  if (!drag || e.pointerId !== drag.id) return
+  const above = lift(e)
   const { target, moved, prior } = drag
   drag = null
   if(target?.root){
    if(!moved)handleBox(target)
    else if(target.state==='sealed'){target.cut=0;poseBox(target);inspectBox(target)}
   }else if (target?.obj) {
-    if (moved || prior) drop(landAt(target, e.clientX, e.clientY))
+    if (moved || prior) drop(landAt(target, e.clientX, e.clientY - above))
   } else if (!moved) {
     if(!target&&closeBox)roomView()
     if (target === door) doorOpen = !doorOpen
     if(target===rightDoor)rightOpen=!rightOpen
     if (target === drawer) drawerOpen = !drawerOpen
+    if (target === lamp) setEvening(!isEvening)
   }
 }
 canvas.onpointerleave = () => (hover.hidden = true)
@@ -820,6 +902,12 @@ canvas.onpointercancel = (e) => {
   fingers.delete(e.pointerId)
   abortGesture()
 }
+canvas.onlostpointercapture = (e) => {
+  fingers.delete(e.pointerId)
+  if (drag?.id === e.pointerId) abortGesture()
+}
+// Stops Safari from zooming the whole page when two fingers pinch the room.
+addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false })
 canvas.addEventListener(
   'wheel',
   (e) => {
@@ -828,6 +916,7 @@ canvas.addEventListener(
   },
   { passive: false },
 )
+$('#time').onclick = () => setEvening(!isEvening)
 $('#home').onclick = ()=>{if(!opening)roomView()}
 $('#view').onclick = () => {if(!opening)focus((view+1)%views.length)}
 $('#wide').onclick = () =>
@@ -868,6 +957,7 @@ window.onkeydown = (e) => {
     abortGesture()
   }
   if (e.key.toLowerCase() === 'c') $('#view').click()
+  if (e.key.toLowerCase() === 't') $('#time').click()
   if (e.key.toLowerCase() === 'r') $('#home').click()
 }
 const meter = $('#fps'),
@@ -888,6 +978,8 @@ window.roomStats = () => ({
   stars: items.filter(matched).length,
   positions: items.map((t) => t.obj.position.toArray()),
   placed: items.map((t) => t.slot),
+  turns: items.map((t) => t.turn),
+  quality: quality.step,
   selected:active?.index, loose:items.map(t=>!!t.loose),
   screen:items.map(t=>{const pt=t.obj.position.clone();pt.y+=t.hung?.visible?-.18:t.height;pt.project(cam);return [Math.round((pt.x+1)*innerWidth/2),Math.round((1-pt.y)*innerHeight/2)]}), visible:items.map(t=>t.obj.visible),
   cartons:boxes.map(b=>b.state),door: door.rotation.y,rightDoor:rightDoor.rotation.y,forms:items.map(t=>t.hung?.visible),
@@ -901,6 +993,7 @@ function loop(t) {
     requestAnimationFrame(loop)
     return
   }
+  const ms = last > 0 ? t - last : 0
   const dt = Math.min(0.05, (t - last) * 0.001),
     a = 1 - Math.exp(-11 * dt)
   if (last > 0) samples[total++ % samples.length] = t - last
@@ -918,13 +1011,22 @@ function loop(t) {
   }
   if (!reduced&&study[0].slot>=0) fan.rotateZ(-dt * 2.83)
   destQ.setFromEuler(euler.set(base.x + pitch, base.y + yaw, 0))
-  const fov = Math.max(desiredFov, Math.min(72, (desiredFov * 1.42) / cam.aspect))
+  // Narrow screens see more from top to bottom, and pinching still zooms from there.
+  const fov = Math.min(76, desiredFov * Math.max(1, Math.min(1.565, 1.42 / cam.aspect)))
+  // Carrying something to the edge of an upright screen slides the room along.
+  if (active && drag?.moved && upright()) {
+    const edge = motion.pointerX / innerWidth
+    const push = edge < 0.16 ? edge / 0.16 - 1 : edge > 0.84 ? (edge - 0.84) / 0.16 : 0
+    if (push) slideTo(views[0][0] + pan + push * dt * 2.1)
+  }
+  eye.copy(desiredPos)
+  eye.x += pan
   const changed =
-    cam.position.distanceToSquared(desiredPos) > 1e-9 ||
+    cam.position.distanceToSquared(eye) > 1e-9 ||
     cam.quaternion.angleTo(destQ) > 0.00002 ||
     cam.fov !== fov
   if (changed) {
-    cam.position.lerp(desiredPos, a)
+    cam.position.lerp(eye, a)
     cam.quaternion.slerp(destQ, a)
     cam.fov = ease(cam.fov, fov, a)
     cam.updateProjectionMatrix()
@@ -934,10 +1036,18 @@ function loop(t) {
     hint.style.opacity = 0
     hideAt = Infinity
   }
+  tickLight(dt)
   tickBoxes(dt)
   tickToys(dt, changed)
-  r.info.reset()
-  draw(lines.checked)
+  const busy = changed || moving || active || drag || opening || mood.dusk.value !== +isEvening || r.shadowMap.needsUpdate ||
+    items.some((i) => i.flight || i.transforming) || (!reduced && study[0].slot >= 0) || t >= openAt
+  if (busy) wake()
+  if (t < awakeUntil) {
+    r.info.reset()
+    draw(lines.checked, quality.corners)
+    if (quality.watch(ms, t)) resize()
+    if (loading.isConnected) loading.remove()
+  }
   if (t >= openAt && !active && !drag && !modal.open && !finish.open && !items.some((t) => t.flight))
     showMemory()
   frames++
@@ -949,6 +1059,11 @@ function loop(t) {
   requestAnimationFrame(loop)
 }
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) letGo()
+  else {
+    context?.resume()
+    wake()
+  }
   last = 0
   sampleStart = performance.now()
   frames = 0

@@ -2,3 +2,4 @@ node_modules
 dist
 .opengame
 .DS_Store
+__pycache__

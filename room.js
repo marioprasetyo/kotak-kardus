@@ -1,6 +1,6 @@
 import { pillow } from './fabric.js'
 import * as T from 'three'
-import { group, PI, box, wood, ball, cyl, rod, ring, cloth, label, shade, batch } from './mesh.js'
+import { group, PI, box, wood, ball, cyl, rod, ring, cloth, label, shade, batch, model, mood, LAMP } from './mesh.js'
 import { rand, pick, mat, batik, bloom, calendar, sky, cane } from './art.js'
 const cream = 0xfff1d0,
   oak = 0xd49665,
@@ -10,12 +10,39 @@ const cream = 0xfff1d0,
   green = 0x72b998,
   brass = 0xe79e46,
   ink = 0x442934
+// The painted view turns to dusk: a peach horizon, violet above, a moon and a few stars.
+function duskSky(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.dusk = mood.dusk
+    shader.fragmentShader =
+      'uniform float dusk;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        if(dusk>0.){
+          vec3 c=diffuseColor.rgb;
+          float bright=max(c.r,max(c.g,c.b)),h=vMapUv.y;
+          float open=smoothstep(.66,.82,bright)*smoothstep(.34,.39,h);
+          vec3 air=mix(vec3(.92,.47,.37),vec3(.20,.19,.44),smoothstep(.38,.74,h));
+          vec2 m=(vMapUv-vec2(.553,.532))*vec2(2.,1.);
+          float r=length(m);
+          air+=vec3(1.,.86,.62)*(smoothstep(.0235,.0215,r)+.16*exp(-r*22.));
+          vec2 cell=floor(vMapUv*vec2(120.,60.)),f=fract(vMapUv*vec2(120.,60.))-.5;
+          float dice=fract(sin(dot(cell,vec2(12.99,78.23)))*43758.5);
+          air+=step(.955,dice)*smoothstep(.13,.02,length(f))*smoothstep(.46,.62,h)*.7;
+          vec3 land=c*vec3(.30,.27,.46)+vec3(.045,.022,.05);
+          diffuseColor.rgb=mix(c,mix(land,air,open),dusk);
+        }`,
+      )
+  }
+  return material
+}
 export function makeRoom(scene) {
   const room = group(scene),
     door = group(scene, 0.81, 0, 0.713),
     rightDoor = group(scene,2.561,0,.713),
     drawer = group(scene, 1.68, 0.405, 0.696),
-    study = [], fanBase=group(scene), fan = group(fanBase, 0,.274,0)
+    study = [], fanBase=group(scene), fan = group(fanBase, 0, 0.274, 0)
   const bed = group(room, -1.96, 0, 1.33)
   const floor = 0xefe0c6
   box(room, 0xb29e82, 0, -0.055, 2.5, 5.6, 0.08, 5.2)
@@ -30,6 +57,9 @@ export function makeRoom(scene) {
         0.473,
         0.028,
         0.473,
+        0.004,
+        null,
+        'tile',
       )
   // Walls frame a genuine opening. Daylight enters through the mullions.
   for (let [x, y, w, h] of [
@@ -47,11 +77,14 @@ export function makeRoom(scene) {
     wood(room, oak, k * 2.75, 2.99, 2.5, 0.12, 0.18, 5)
   }
   box(room, 0xaac7af, 0, 0.44, 0.012, 5.6, 0.88, 0.025)
+  // The ceiling shows on upright phones. It throws no shadow, so the room keeps its daylight.
+  const ceiling = box(scene, 0xfff6e2, 0, 3.42, 2.5, 5.72, 0.04, 5.1)
+  ceiling.castShadow = ceiling.receiveShadow = false
   wood(room, 0x73a48b, 0, 0.88, 0.03, 5.6, 0.041, 0.04)
   wood(room, dark, 0, 0.054, 0.03, 5.6, 0.108, 0.06)
   wood(room, oak, 0, 2.99, 0.04, 5.6, 0.18, 0.12)
 
-  const vista = new T.Mesh(new T.PlaneGeometry(8, 4), new T.MeshBasicMaterial({ map: sky }))
+  const vista = new T.Mesh(new T.PlaneGeometry(8, 4), duskSky(new T.MeshBasicMaterial({ map: sky })))
   vista.position.set(-0.58, 2.03, -2.45)
   scene.add(vista)
   for (let x of [-1.51, -0.46, 0.59]) wood(room, green, x, 1.76, 0.03, 0.068, 1.69, 0.148)
@@ -61,20 +94,7 @@ export function makeRoom(scene) {
     let x = -1.356 + i * 0.36
     box(room, 0x76b098, x, 2.39, 0, 0.17, 0.17, 0.045).rotation.z = PI / 4
   }
-  rod(room, dark, 0.021, [-1.82, 2.708, 0.2], [0.9, 2.708, 0.2])
-  for (let k of [-1, 1]) {
-    ball(room, oak, -0.46 + k * 1.38, 2.708, 0.2, 0.057, 0.052, 0.052)
-    const edge = k > 0 ? 0.417 : -1.545
-    for (let i = -2; i <= 2; i++)
-      ring(room, brass, edge + i * 0.086, 2.692, 0.2, 0.038, 0.007, 12).rotation.y = PI / 2
-    const width = (t) => 0.443 + 0.096 * t - 0.32 * Math.exp(-(((t - 0.65) * 5.3) ** 2))
-    cloth(room, 0xffac92, 45, 24, (u, t) => [
-      edge + (u - 0.5) * width(t) + k * 0.07 * Math.sin(PI * t),
-      2.69 - 1.665 * t + 0.024 * Math.cos(u * 31.4) * t ** 8,
-      0.232 + (0.024 + width(t) * 0.047) * Math.cos(u * 31.4) + 0.056 * Math.sin(t * 4.85),
-    ])
-    ball(room, 0xffd393, edge + k * 0.064, 1.547, 0.232, 0.115, 0.047, 0.064)
-  }
+  model(room, 'curtains')
   // Two broad leaves outside the window frame the view.
   for (let k of [-1, 1])
     for (let j = 0; j < 7; j++) {
@@ -146,7 +166,7 @@ export function makeRoom(scene) {
     ring(bolster, 0xd07952, 0, 0, z, 0.107, 0.006)
   }
   shade(room, -1.92, 0.003, 1.3, 2.14, 3.4, 0.52)
-  shade(bed, 0, 0.57, -0.71, 1.2, 0.73)
+  shade(bed, 0, 0.576, -0.71, 1.2, 0.73)
   // A paper kite, its knotted tail and a satchel.
   const kite = group(room, -2.18, 2.056, 0.084)
   kite.rotation.z = -0.27
@@ -187,93 +207,25 @@ export function makeRoom(scene) {
   label(cal, calendar, 0, 0, 0, 0.47, 0.63)
   wood(cal, oak, 0, 0.318, 0, 0.487, 0.023, 0.023)
   for (let i of [-1, 1]) rod(cal, dark, 0.003, [0.174 * i, 0.319, 0], [0, 0.452, 0])
-  // Writing desk
-  for (let x of [-1.09, 0.19])
-    for (let z of [0.132, 0.612]) {
-      cyl(room, oak, x, 0.381, z, 0.047, 0.75, 0.027, 12)
-      cyl(room, honey, x, 0.499, z, 0.054, 0.031)
-      ball(room, honey, x, 0.566, z, 0.062, 0.06, 0.062)
-      shade(room, x, 0.003, z, 0.32, 0.34)
-    }
-  wood(room, honey, -0.45, 0.759, 0.381, 1.48, 0.067, 0.687, 0.031)
-  wood(room, oak, -0.45, 0.723, 0.381, 1.442, 0.028, 0.648, 0.013)
-  wood(room, oak, -0.45, 0.676, 0.389, 1.371, 0.117, 0.584)
-  for (let x of [-0.793, -0.108]) {
-    wood(room, honey, x, 0.663, 0.684, 0.65, 0.109, 0.045)
-    wood(room, oak, x, 0.663, 0.707, 0.577, 0.075, 0.014)
-    wood(room, 0xf7c48b, x, 0.663, 0.716, 0.56, 0.063, 0.014)
-    ball(room, dark, x, 0.663, 0.738, 0.033, 0.032, 0.014)
-    ball(room, brass, x, 0.663, 0.756, 0.027, 0.027, 0.026)
-  }
+  // Writing desk, with a lamp that lights the evening.
+  model(room, 'desk', -0.45, 0, 0.381)
+  for (let x of [-1.09, 0.19]) for (let z of [0.132, 0.612]) shade(room, x, 0.003, z, 0.32, 0.34)
+  const lamp = group(scene, LAMP[0], 0.7935, LAMP[2])
+  model(lamp, 'lamp')
+  model(lamp, 'lampShade')
+  batch(lamp)
+  shade(lamp, 0, 0.004, 0, 0.36, 0.32, 0.5)
   const stool = group(room, -0.499, 0, 0.93)
   stool.rotation.y = 0.15
-  for (let x of [-0.156, 0.156])
-    for (let z of [-0.144, 0.144]) rod(stool, oak, 0.029, [x, 0, z], [x * 0.8, 0.428, z * 0.8])
-  cyl(stool, oak, 0, 0.423, 0, 0.231, 0.056, 0.21, 36)
-  ball(stool, 0x91bba3, 0, 0.456, 0, 0.231, 0.054, 0.231, 32)
-  ring(stool, cream, 0, 0.46, 0, 0.231, 0.005).rotation.x = PI / 2
+  model(stool, 'stool')
   shade(stool, 0, 0.003, 0, 0.784, 0.784)
   shade(room, -0.46, 0.002, 0.28, 2.48, 1.68)
-  // Fan with wire guard
-  const body = group(fanBase,0,.274,0)
-  
-  cyl(body, green, 0, -0.254, 0, 0.119, 0.042, 0.149)
-  cyl(body, 0x97ceaf, 0, -0.148, 0, 0.027, 0.176, 0.043)
-  cyl(body, green, 0, 0, -0.069, 0.069, 0.147).rotation.x = PI / 2
-  for (let j = 0; j < 4; j++) {
-    const blade = group(fan)
-    blade.rotation.z = j * PI * 0.5
-    ball(blade, 0x8ad1b6, 0, 0.089, 0, 0.046, 0.088, 0.01).rotation.z = 0.41
-  }
-  for (let j = 0; j < 4; j++)
-    ring(body, j ? cream : green, 0, 0, 0.042 + j * 0.009, 0.188 - 0.041 * j, 0.004)
-  for (let j = 0; j < 24; j++)
-    rod(
-      body,
-      cream,
-      0.0033,
-      [0, 0, 0.08],
-      [0.187 * Math.cos((PI * j) / 12), 0.187 * Math.sin((PI * j) / 12), 0.042],
-      6,
-    )
-  ball(body, green, 0, 0, 0.082, 0.044, 0.044, 0.019)
-  const books=group(scene), stack=group(books,.067,-.791,-.282), cup=group(scene),pencils=group(cup,-.172,-.794,-.533)
-  let x = -0.248
-  for (let i = 0; i < 7; i++) {
-    const color = [red, cream, 0x5b89b0, 0xfab148, 0x789588, 0xc17860, cream][i],
-      h = 0.196 + 0.083 * rand()
-    box(stack, color, x, 0.791 + h / 2, 0.28, 0.051, h, 0.174, 0.004)
-    for (let y of [0.83, 0.842, 0.784 + h - 0.044]) box(stack, cream, x, y, 0.368, 0.046, 0.005, 0.003)
-    x += 0.053
-  }
-  cyl(pencils, 0xffc26a, 0.172, 0.86, 0.533, 0.056, 0.133, 0.05)
-  for (let i = 0; i < 9; i++)
-    rod(
-      pencils,
-      pick([red, cream, ink, green, oak]),
-      0.006,
-      [0.17, 0.818, 0.53],
-      [0.169 + rand() * 0.12 - 0.06, 0.996 + rand() * 0.062, 0.49 + rand() * 0.088],
-    )
-
-  for (let i = 0; i < 8; i++) {
-    let a = PI * i * 0.25
-    ball(
-      pencils,
-      cream,
-      0.172 + 0.016 * Math.cos(a),
-      0.86 + 0.016 * Math.sin(a),
-      0.586,
-      0.009,
-      0.01,
-      0.004,
-      9,
-    )
-  }
-  ball(pencils, 0xb25e34, 0.172, 0.86, 0.589, 0.01, 0.01, 0.005)
-
-
-  batch(body)
+  model(fanBase, 'fan')
+  model(fan, 'fanBlades')
+  const books = group(scene),
+    cup = group(scene)
+  model(books, 'schoolbooks')
+  model(cup, 'cup')
   batch(fan)
   for(const [obj,name,size] of [
     [fanBase,'Desk fan',[.196,.149,.207,28]],
@@ -282,6 +234,7 @@ export function makeRoom(scene) {
     [cup,'Pencils',[.06,.06,.11,37]],
   ]){
    if(obj!==fanBase)batch(obj)
+   else obj.children.forEach(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
    study.push({obj,name,kind:'study',size,boxId:3,slot:-1,shadow:shade(scene,0,0,0,.5,.4)})
   }
   // Wardrobe with an opening woven door, hanging uniforms and shelves
@@ -336,5 +289,5 @@ export function makeRoom(scene) {
 
   box(room, 0xffffff, 0.06, 0.006, 1.925, 2.027, 0.009, 1.53, 0, mat)
   for (const part of [room,drawer,door,rightDoor]) batch(part)
-  return {fan,drawer,door,rightDoor,study}
+  return {fan,drawer,door,rightDoor,study,lamp,vista}
 }

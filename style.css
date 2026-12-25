@@ -16,6 +16,11 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+html,
+body {
+  overscroll-behavior: none;
+  touch-action: none;
+}
 body {
   margin: 0;
   background: #f8e3c0;
@@ -327,8 +332,7 @@ em,
   gap: 36px;
 }
 #finish::backdrop {
-  background: rgba(56, 35, 37, 0.51);
-  backdrop-filter: blur(5px);
+  background: rgba(56, 35, 37, 0.62);
 }
 .print {
   transform: rotate(-4deg);
@@ -445,3 +449,51 @@ em,
 #cut:hover,#saveLetter:hover{background:#235346;box-shadow:0 0 0 4px #ffdf96}
 #rating{font:800 16px Nunito}
 @media(max-width:700px){#cut{bottom:18%}#actions{top:72px}}
+
+/* Phones and tablets: thumb-sized buttons, clear of the notch and rounded corners. */
+:root {
+  --top: max(var(--pad), env(safe-area-inset-top));
+  --side: max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right));
+  --low: max(var(--pad), env(safe-area-inset-bottom));
+}
+header, footer { left: var(--side); right: var(--side); }
+header { top: var(--top); }
+footer { bottom: var(--low); }
+button { touch-action: manipulation; }
+dialog { overscroll-behavior: contain; touch-action: pan-y; }
+.touch { display: none; }
+@media (pointer: coarse) {
+  .touch { display: grid; }
+  .mouse { display: none; }
+  button { width: 44px; height: 44px; }
+  #actions button { height: 46px; }
+  #close { width: 44px; height: 44px; right: 8px; top: 8px; }
+  label { padding: 9px 0; }
+  span { font-size: max(10px, 0.72rem); }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  /* Buttons move to the bottom, where thumbs already are. */
+  nav { position: fixed; right: var(--side); bottom: var(--low); }
+  #wide { position: fixed; right: var(--side); top: var(--top); }
+  #hint { bottom: calc(var(--low) + 60px); max-width: 84vw; }
+  #memory { position: fixed; left: 50%; bottom: calc(var(--low) + 112px); margin: 0; transform: translateX(-50%); }
+  #actions { top: auto; bottom: calc(var(--low) + 112px); }
+}
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 30px;
+  text-align: center;
+  background: #f8e3c0;
+}
+#loading img { width: 84px; }
+#loading.stuck p { max-width: 300px; }
+@media (prefers-reduced-motion: no-preference) {
+  #loading:not(.stuck) img { animation: carry 0.9s ease-in-out infinite alternate; }
+  @keyframes carry { from { transform: rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
+}

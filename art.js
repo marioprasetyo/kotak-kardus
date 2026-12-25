@@ -1,5 +1,7 @@
 import * as T from 'three'
 let seed = 34
+// A separate dice roll for new artwork, so it never reshuffles the room's layout.
+const generator = (n) => () => (n = (Math.imul(1664525, n) + 1013904223) >>> 0) / 4294967296
 export const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
 export const pick = (a) => a[Math.floor(rand() * a.length)]
 export function paint(w, h, fn, rx = 1, ry = 1) {
@@ -57,7 +59,48 @@ export const timber = paint(512, 256, (g, r, o, l) => {
     g.lineWidth = rand() * 4
     g.stroke()
   }
+  // Painted grain on top: long bending lines, a few knots, then dry-brush highlights.
+  const own = generator(77)
+  for (let i = 0; i < 30; i++) {
+    const y = i * 8.6 + own() * 5
+    g.beginPath()
+    for (let x = 0; x <= 512; x += 16) g.lineTo(x, y + 5 * Math.sin((x / 512) * 6.283 + i * 0.45) + 2.4 * Math.sin((x / 512) * 12.566 + i))
+    g.strokeStyle = ['#8a452a26', '#a05a3420', '#fffdf348'][i % 3]
+    g.lineWidth = 0.8 + own() * 2.6
+    g.stroke()
+  }
+  for (const [x, y] of [[148, 74], [391, 183]])
+    for (let k = 1; k < 5; k++) {
+      g.beginPath()
+      g.ellipse(x, y, k * 9, k * 3.6, 0, 0, 7)
+      g.strokeStyle = '#8a452a22'
+      g.lineWidth = 2
+      g.stroke()
+    }
+  for (let i = 0; i < 90; i++) {
+    const x = own() * 512, y = own() * 256, w = 30 + own() * 90
+    l([x, y, x + w, y + own() * 2 - 1], own() > 0.45 ? '#fffdf52e' : '#96503118', 1 + own() * 3)
+  }
 })
+// Loose brushwork for plain painted surfaces. Red is light and dark, green is a warm wash.
+export const strokes = paint(512, 512, (g, r) => {
+  const own = generator(1995)
+  r(0, 0, 512, 512, 'rgb(150,90,0)')
+  for (let i = 0; i < 620; i++) {
+    const x = own() * 512, y = own() * 512, w = 34 + own() * 120, h = 5 + own() * 17, tilt = own() * 0.7 - 0.35
+    g.strokeStyle = `rgba(${own() > 0.46 ? 225 : 70},${Math.floor(own() * 255)},0,${0.05 + own() * 0.11})`
+    g.lineWidth = h
+    // Drawn again past each edge, so the picture repeats without a seam.
+    for (const ox of [-512, 0, 512])
+      for (const oy of [-512, 0, 512]) {
+        g.beginPath()
+        g.moveTo(x + ox, y + oy)
+        g.quadraticCurveTo(x + ox + w / 2, y + oy + tilt * w * 0.5 + 6, x + ox + w, y + oy + tilt * w)
+        g.stroke()
+      }
+  }
+})
+strokes.colorSpace = T.NoColorSpace
 export const cane = paint(
   128,
   128,

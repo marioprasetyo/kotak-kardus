@@ -122,7 +122,7 @@ export function look(r, scene, cam) {
     r.setRenderTarget(to)
     r.render(quad, flat)
   }
-  return (outlines) => {
+  return (outlines, corners = true) => {
     r.getDrawingBufferSize(size)
     if (room.width !== size.x || room.height !== size.y) {
       room.setSize(size.x, size.y)
@@ -134,7 +134,8 @@ export function look(r, scene, cam) {
     finish.uniforms.lines.value = outlines ? LOOK.outline : 0
     r.setRenderTarget(room)
     r.render(scene, cam)
-    run(cornerPass, corner)
+    finish.uniforms.strength.value = corners ? LOOK.corner : 0
+    if (corners) run(cornerPass, corner)
     run(finish, null)
   }
 }

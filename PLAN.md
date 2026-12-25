@@ -5,8 +5,10 @@ Status: **Stage 1 in progress.** Written 25 December 2026, updated 26 December 2
 | Stage | State |
 | --- | --- |
 | 0. Safety net | Done. The original is saved as `v1-prototype` |
-| 1. Look test, part 1: softer light, no outlines | Done, waiting for your opinion. See [before and after](previews/stage1-before-after.jpg) |
-| 1. Look test, part 2: Blender objects | Next. Blender 5.3.1 is installed |
+| 1. Look test, part 1: softer light, no outlines | Done, you approved it. See [before and after](previews/stage1-before-after.jpg) |
+| 1. Look test, part 2: Blender objects, painted textures, light on cloth and wood | Done, waiting for your opinion. See [the desk before, in the morning and in the evening](previews/stage1-desk-before-morning-evening.jpg) |
+| 1. Look test, part 3: morning and evening | Done, waiting for your opinion. See [the room](previews/stage1-room-morning-evening.jpg) |
+| Phone and tablet, in the browser | Done on simulated screens. **Not tried on a real phone yet.** See [the pictures](previews/stage1-phone-tablet.jpg) |
 | 2 to 5 | Not started |
 
 ## The goal
@@ -16,6 +18,8 @@ Give Kotak Kardus the soft, cosy look of *Camper Van: Make it Home* and the same
 We borrow the **feeling**, not the content. Every model, pattern, icon and character stays our own.
 
 **We finish one room to a high standard before making a second one.** Game makers call this a *vertical slice*: one thin piece of the game, complete from top to bottom. It shows us what "good" costs before we multiply it.
+
+**It must play well on phones, tablets and computers** *(added 26 December)*. One link, the same room, controls that fit a finger as well as a mouse.
 
 ## Where the game was on 25 December
 
@@ -96,7 +100,7 @@ Make placing things as satisfying as it looks.
 - Put things **in** things: pencils in the cup, socks in the basket, letters in the desk drawer.
 - Hang things on the wall: the kite, the calendar, a photo.
 - Every drawer and basket that looks like it opens, opens.
-- Move the camera freely, and double-click anything to go close.
+- Move the camera freely, and double-click (or double-tap) anything to go close.
 - Turn things one clear step at a time. Undo the last move.
 - When something doesn't fit, it turns a soft red *before* you let go.
 - The room saves by itself.
@@ -134,7 +138,7 @@ You can also change the wall colour, the curtains and the bed cover.
 ### Stage 5 · Test with people *(small)*
 
 - Watch three to five people play without helping them. Write down where they stop.
-- Try it on an ordinary laptop, not only your M4 MacBook Pro.
+- Try it on an ordinary laptop, a real phone and a real tablet, not only your M4 MacBook Pro.
 - Put a private preview on OpenGame. Publish only when you say so.
 
 **After this** we make a second room. Only then can we say honestly how many rooms the full game should have.
@@ -151,13 +155,15 @@ You never need the technical word. Say what you see, what you want instead, and 
 
 Photos of real objects from the 1990s would help more than anything else.
 
-## Six new words
+## Eight new words
 
 | Word | Meaning |
 | --- | --- |
 | **Vertical slice** | One small part of the game, finished completely |
 | **Baked light** | Light and shadow calculated once in advance and painted onto the room. Soft and fast |
 | **Draw call** | One "please draw this" order to the graphics chip. Fewer is smoother |
+| **Texture** | The painted picture on an object's surface, such as wood grain or cloth |
+| **Shader** | The rule for how light behaves on a surface: cloth glows, glaze shines |
 | **Asset** | Anything we make for the game: a model, a sound, a picture |
 | **Container** | An object that can hold other objects, like a basket |
 | **Playtest** | Watching someone else play, without helping |
@@ -168,7 +174,7 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 
 - More rooms, a story map or multiplayer.
 - Moving the big furniture. The soft light is calculated for where it stands.
-- Phones. We design for laptops first.
+- A separate app for the App Store or Play Store. Phones and tablets play in their browser.
 - Moving to Unity (see "Why not Unity?" above).
 
 ---
@@ -181,7 +187,7 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 
 **OpenGame thresholds that produce warnings:** under 45 FPS median at 1080p on its test GPU, over 50 MiB before the first playable frame, over 10 s to playable, over 1.2 GiB peak memory. A game with no frame after 30 s fails.
 
-**Our starting budgets (my call, revisit after Stage 1):** first download 25 MB, 150 draw calls, 400k triangles, 60 FPS on an integrated-graphics laptop at 1080p.
+**Our starting budgets (my call, revisit after Stage 1):** first download 10 MB, 100 draw calls, 200k triangles. 60 FPS on an integrated-graphics laptop at 1080p, 60 FPS on a recent phone and never under 30 on an older one. Lowered on 26 December, when phones and tablets joined the goal.
 
 **Before Stage 2 adds items:**
 - `main.js` holds input, camera, placement, sound, scoring and the frame loop in 956 lines. Split it along those lines.
@@ -193,12 +199,28 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 **Look:**
 - Done in Stage 1 part 1: `look.js` replaces `ink.js`. All its settings are in the `LOOK` table at the top. Outlines are now off by default and still available in the `?` menu as "Drawn outlines".
 - The light curve runs inside each surface's shader (`softLight` in `look.js`, used by `mesh.js`), so the frame stays in an ordinary 8-bit picture. The corner shadow runs at half size.
-- Cost, measured on the M4 at 1920×1080 with the frame limit off and the camera moving: median 2.7 to 2.8 ms before, 3.8 ms after. It still holds 60 FPS normally. **Not tested on a weak laptop.** If it struggles there, turn off the corner shadow first (`corner`), then lower the resolution. Baked light in part 2 should let us remove most of this cost.
-- Bake the fixed room in Blender for day and evening, and blend between the two. Doors and drawers move, so bake them separately. Movable things get baked corner shading of their own, plus light sampled from where they stand. Keep one live shadow for the thing in your hand.
+- Cost, measured on the M4 at 1920×1080 with the frame limit off and the camera moving: median 2.7 to 2.8 ms before, 3.8 ms after. It still holds 60 FPS normally. **Not tested on a weak laptop.** If it struggles there, turn off the corner shadow first (`corner`), then lower the resolution. 
+- Still an option if weak devices need it: bake the fixed room in Blender for day and evening, and blend between the two. Doors and drawers move, so bake them separately. Movable things get baked corner shading of their own, plus light sampled from where they stand. Keep one live shadow for the thing in your hand.
 - Wall, curtain and cover colours are multiplied with the baked light, so changing them needs no new bake.
 - Fixed: the curtain hem cut into the window sill, the bed cover cut into the bed frame, and the gap between a pair of shoes or socks could not be clicked.
 - Zoom currently narrows the lens (21° to 62°) instead of moving closer. Replace it with a real camera move that stops at walls and furniture.
 
-**Assets:** prove one object all the way from Blender to the game before making the rest. Use CC0 textures only, and record the source of each. Blender 5.3.1 is at `/Applications/Blender.app`.
+**Assets:**
+- Objects are written as Python in `blender/` and built with `sh blender/all.sh`, or `sh blender/all.sh desk fan` for a few. Blender 5.3.1 is at `/Applications/Blender.app`. Set `KK_PORTRAIT=<folder>` to also get a picture of each.
+- `blender/kit.py` holds the shapes and the paint. Each object becomes one mesh with one painted picture that already contains its corner shade. No outside textures are used.
+- Each point carries `_finish`: above 0 is polish, below 0 is fibre, and -1 is cloth thin enough for daylight. `mesh.js` reads it for the window reflection, the fuzz and the glow. Objects drawn in code get brush strokes there too.
+- Made in Blender so far: stool, desk, curtains, lamp, bunny, clock, pencil cup, schoolbooks, diary, fan. Still drawn in code: bed, pillow, wardrobe, boxes, duck, bus, clothes, shoes, socks, school bag.
+- Blender's graphics-chip mode spent minutes on setup, so baking uses the processor.
+
+**Morning and evening:** one number, `mood.dusk` in `mesh.js`, blends everything. The lamp's light is worked out in the surface shader and throws no shadow.
+
+**Phone, tablet and weak devices:**
+- `quality.js` picks the starting level before the first frame. If a device stays above 21 ms a frame, it first drops the corner shadow, then the resolution, and goes back up if that did not help.
+- Nothing is redrawn while the room sits still, to save battery.
+- On an upright screen the main view slides sideways instead of turning, and carrying an item to the edge slides it too.
+- A held item floats 58 px above the finger. A second finger, or the Turn button, turns it.
+- Not checked: real Safari on an iPhone (memory, sound, speed) and a real Android phone. Chrome's phone mode does not show those problems.
+
+**Measured 26 December 2026** on the M4 at 1920×1080 with the frame limit off: median 2.4 to 2.5 ms for version 1, 3.4 to 3.5 ms now, 3.6 ms in the evening. 60 FPS with the normal limit. 87,000 triangles in a furnished room. The whole download is 3.7 MB.
 
 **Sources:** [Steam page](https://store.steampowered.com/app/2843190/Camper_Van_Make_it_Home/) · [GamesCreed review](https://www.gamescreed.com/reviews/camper-van-make-it-home-review) · [Phenixx Gaming review](https://web.phenixxgaming.com/2025/06/20/camper-van-make-it-home-pc-review) · [PC Gamer on the demo](https://pcgamer.com/games/sim/this-van-life-themed-unpacking-game-promised-me-pure-relaxation-but-i-got-so-angry-about-a-paella-pan-it-kept-me-up-at-night) (partly readable) · [OpenGame limits](https://docs.opengame.io/reference/limits)
