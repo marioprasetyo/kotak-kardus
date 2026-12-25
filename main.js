@@ -766,6 +766,7 @@ function abortGesture(){
 }
 const letGo = () => {
   fingers.clear()
+  steer = second = null
   abortGesture()
 }
 addEventListener('blur', letGo)
@@ -790,10 +791,18 @@ function wakeSound() {
   if (context.state !== 'running') context.resume()
 }
 const fingers = new Map()
-let span = 0
-function gap() {
-  let [a, b] = fingers.values()
-  return Math.hypot(a.x - b.x, a.y - b.y)
+// Two fingers move the camera: slide them together to look around, spread them to zoom.
+let steer = null,
+  second = null
+function pair() {
+  const [a, b] = fingers.values()
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
+}
+const steerFrom = (from) => ({ ...from, yaw, pitch, pan, fov: desiredFov })
+function lookBy(from, dx, dy) {
+  if (upright()) slideTo(views[0][0] + from.pan - (dx * 8.6 * Math.tan(cam.fov * 0.00873)) / innerHeight)
+  else yaw = clamp(from.yaw + (dx * cam.fov * 0.01745) / innerHeight, -0.57, 0.57)
+  pitch = clamp(from.pitch - (dy * cam.fov * 0.01745) / innerHeight, -0.48, 0.278)
 }
 function rotateToy() {
   if (!active||motion.zone===RAIL) return
@@ -811,15 +820,23 @@ canvas.onpointerdown = (e) => {
   fingers.set(e.pointerId, { x, y })
   canvas.setPointerCapture(e.pointerId)
   if (fingers.size > 1) {
-    // A second finger turns whatever the first one is holding.
-    if (active && drag?.target?.obj) return rotateToy()
-    abortGesture()
-    span = gap()
+    if (fingers.size > 2) return
+    // While one finger carries something, a second one taps to turn it or slides to look around.
+    const carrying = active && drag?.target?.obj && !drag.prior && (drag.moved || performance.now() - drag.since > 180)
+    if (carrying) {
+      second = { ...steerFrom({ x, y }), id: e.pointerId, moved: false }
+      return
+    }
+    // An item picked up with a tap stays in hand while you look around.
+    if (active && drag?.prior && !drag.moved) drag = null
+    else abortGesture()
+    steer = steerFrom(pair())
+    hint.style.opacity = active ? 1 : 0
     return
   }
   hover.hidden = true
   let target = active || (e.pointerType === 'touch' ? touchHit(x, y) : hit(x, y))
-  drag = { x, y, yaw, pitch, pan, target, moved: false, prior: !!active, id: e.pointerId }
+  drag = { x, y, yaw, pitch, pan, target, moved: false, prior: !!active, id: e.pointerId, since: performance.now() }
   if(target?.root&&closeBox===target&&target.state==='sealed')drag.cutting=true
   if (target?.obj && !active) select(target, x, y)
   canvas.style.cursor = 'grabbing'
@@ -828,19 +845,26 @@ canvas.onpointermove = (e) => {
   const x = e.clientX,
     y = e.clientY
   if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x, y })
-  if (drag && e.pointerId !== drag.id) return
-  if (fingers.size >= 2 && !active) {
-    let d = gap()
-    desiredFov = T.MathUtils.clamp((desiredFov * span) / Math.max(1, d), 21, 62)
-    span = d
+  if (second?.id === e.pointerId) {
+    if (!second.moved && Math.hypot(x - second.x, y - second.y) < 11) return
+    second.moved = true
+    lookBy(second, x - second.x, y - second.y)
     return
   }
+  if (steer) {
+    if (fingers.size < 2) return
+    const now = pair()
+    desiredFov = clamp((steer.fov * steer.span) / now.span, 21, 62)
+    lookBy(steer, now.x - steer.x, now.y - steer.y)
+    return
+  }
+  if (drag && e.pointerId !== drag.id) return
   if (!drag) {
+    if (e.pointerType === 'touch') return
     if (active) {
       follow(x, y)
       return
     }
-    if (e.pointerType === 'touch') return
     const t = hit(x, y)
     hover.hidden = !t
     if (t) {
@@ -871,14 +895,23 @@ canvas.onpointermove = (e) => {
   }else if (drag.target?.obj) {
     follow(x, y - lift(e))
   } else {
-    if (upright()) slideTo(views[0][0] + drag.pan - (dx * 8.6 * Math.tan(cam.fov * 0.00873)) / innerHeight)
-    else yaw = T.MathUtils.clamp(drag.yaw + (dx * cam.fov * 0.01745) / innerHeight, -0.57, 0.57)
-    pitch = T.MathUtils.clamp(drag.pitch - (dy * cam.fov * 0.01745) / innerHeight, -0.48, 0.278)
+    // One finger is for things. Moving the camera takes two, so it never slips by accident.
+    if (e.pointerType === 'touch') return say('Use two fingers to look around', 2200)
+    lookBy(drag, dx, dy)
     hint.style.opacity = 0
   }
 }
 canvas.onpointerup = (e) => {
   fingers.delete(e.pointerId)
+  if (second?.id === e.pointerId) {
+    if (!second.moved) rotateToy()
+    second = null
+    return
+  }
+  if (steer) {
+    if (!fingers.size) steer = null
+    return
+  }
   canvas.style.cursor = 'grab'
   if (!drag || e.pointerId !== drag.id) return
   const above = lift(e)
@@ -900,10 +933,13 @@ canvas.onpointerup = (e) => {
 canvas.onpointerleave = () => (hover.hidden = true)
 canvas.onpointercancel = (e) => {
   fingers.delete(e.pointerId)
+  steer = second = null
   abortGesture()
 }
 canvas.onlostpointercapture = (e) => {
   fingers.delete(e.pointerId)
+  if (second?.id === e.pointerId) second = null
+  if (!fingers.size) steer = null
   if (drag?.id === e.pointerId) abortGesture()
 }
 // Stops Safari from zooming the whole page when two fingers pinch the room.
@@ -919,8 +955,14 @@ canvas.addEventListener(
 $('#time').onclick = () => setEvening(!isEvening)
 $('#home').onclick = ()=>{if(!opening)roomView()}
 $('#view').onclick = () => {if(!opening)focus((view+1)%views.length)}
-$('#wide').onclick = () =>
-  document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+// Android can also hold the screen sideways once the game is full screen. iPhones cannot.
+async function fillScreen() {
+  await document.documentElement.requestFullscreen()
+  await screen.orientation?.lock?.('landscape').catch(() => {})
+}
+$('#wide').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : fillScreen())
+$('#sideways button').onclick = fillScreen
+$('#sideways button').hidden = !document.fullscreenEnabled
 if (!document.fullscreenEnabled) $('#wide').style.display = 'none'
 $('#close').onclick = () => modal.close()
 $('#info').onclick = () => {

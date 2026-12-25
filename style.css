@@ -428,8 +428,8 @@ em,
     font-size: 15px;
   }
 }
-#actions{position:fixed;left:50%;top:var(--pad);transform:translateX(-50%);display:flex;gap:8px}
-#actions button{display:flex;gap:6px;width:auto;white-space:nowrap;border-radius:24px;padding:0 18px;background:#376e60;color:#fff8e8;border-color:#466556}
+#actions{position:fixed;left:50%;top:var(--pad);transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
+#actions button{pointer-events:auto;display:flex;gap:6px;width:auto;white-space:nowrap;border-radius:24px;padding:0 18px;background:#376e60;color:#fff8e8;border-color:#466556}
 #actions button:hover{background:#235245}
 #actions button svg{height:21px}
 #rating{display:flex;align-items:center;gap:5px}
@@ -496,4 +496,33 @@ dialog { overscroll-behavior: contain; touch-action: pan-y; }
 @media (prefers-reduced-motion: no-preference) {
   #loading:not(.stuck) img { animation: carry 0.9s ease-in-out infinite alternate; }
   @keyframes carry { from { transform: rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
+}
+
+/* Phones play sideways. Tablets have room either way. */
+#sideways { display: none; }
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 599px) {
+  #sideways {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    padding: 34px;
+    text-align: center;
+    background: #f8e3c0;
+  }
+  #sideways svg { width: 104px; stroke-width: 2.6; margin-bottom: 10px; }
+  #sideways p { max-width: 280px; margin: 4px 0 14px; }
+  #sideways button { width: auto; height: 48px; padding: 0 24px; border-radius: 26px; background: #387464; color: #fffbe9; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sideways svg { animation: tip 2.6s ease-in-out infinite; }
+  @keyframes tip { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(90deg); } 100% { transform: rotate(0); } }
+}
+
+/* On a sideways phone the Turn button waits beside the right thumb, clear of the room. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  #actions { left: auto; right: max(var(--pad), env(safe-area-inset-right)); top: auto; bottom: calc(var(--pad) + 58px); transform: none; flex-direction: column; align-items: flex-end; }
 }
