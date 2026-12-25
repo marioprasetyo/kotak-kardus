@@ -8,7 +8,8 @@ Status: **Stage 1 in progress.** Written 25 December 2026, updated 26 December 2
 | 1. Look test, part 1: softer light, no outlines | Done, you approved it. See [before and after](previews/stage1-before-after.jpg) |
 | 1. Look test, part 2: Blender objects, painted textures, light on cloth and wood | Done, waiting for your opinion. See [the desk before, in the morning and in the evening](previews/stage1-desk-before-morning-evening.jpg) |
 | 1. Look test, part 3: morning and evening | Done, waiting for your opinion. See [the room](previews/stage1-room-morning-evening.jpg) |
-| Phone and tablet, in the browser | Done on simulated screens. **Not tried on a real phone yet.** See [the pictures](previews/stage1-phone-tablet.jpg) |
+| 1. Look test, part 4: every item on the floor, and the clothes | Done, waiting for your opinion. See [the floor before and after](previews/stage1-items-before-after.jpg) and [the clothes](previews/stage1-clothes-before-after.jpg) |
+| Phone and tablet, in the browser: phones sideways, two fingers for the camera | Done on simulated screens. **Not tried on a real phone yet.** See [the pictures](previews/stage1-phone-tablet.jpg) |
 | 2 to 5 | Not started |
 
 ## The goal
@@ -209,7 +210,8 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 - Objects are written as Python in `blender/` and built with `sh blender/all.sh`, or `sh blender/all.sh desk fan` for a few. Blender 5.3.1 is at `/Applications/Blender.app`. Set `KK_PORTRAIT=<folder>` to also get a picture of each.
 - `blender/kit.py` holds the shapes and the paint. Each object becomes one mesh with one painted picture that already contains its corner shade. No outside textures are used.
 - Each point carries `_finish`: above 0 is polish, below 0 is fibre, and -1 is cloth thin enough for daylight. `mesh.js` reads it for the window reflection, the fuzz and the glow. Objects drawn in code get brush strokes there too.
-- Made in Blender so far: stool, desk, curtains, lamp, bunny, clock, pencil cup, schoolbooks, diary, fan. Still drawn in code: bed, pillow, wardrobe, boxes, duck, bus, clothes, shoes, socks, school bag.
+- Made in Blender so far: stool, desk, curtains, lamp, bunny, clock, pencil cup, schoolbooks, diary, fan, duck, bus, school bag, sneakers, sandals, both socks, and the four garments folded (`clothes.py`) and hanging (`hanging.py`). Still drawn in code: bed, pillow, bolster, wardrobe, cardboard boxes, kite, calendar.
+- `blender/pack.py` runs last and stores points with fewer digits, which saves about 30%. `models.js` turns them back into metres.
 - Blender's graphics-chip mode spent minutes on setup, so baking uses the processor.
 
 **Morning and evening:** one number, `mood.dusk` in `mesh.js`, blends everything. The lamp's light is worked out in the surface shader and throws no shadow.
@@ -217,10 +219,11 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 **Phone, tablet and weak devices:**
 - `quality.js` picks the starting level before the first frame. If a device stays above 21 ms a frame, it first drops the corner shadow, then the resolution, and goes back up if that did not help.
 - Nothing is redrawn while the room sits still, to save battery.
-- On an upright screen the main view slides sideways instead of turning, and carrying an item to the edge slides it too.
-- A held item floats 58 px above the finger. A second finger, or the Turn button, turns it.
+- Phones play sideways. Held upright, a phone shows a card asking to be turned. Tablets work either way, and upright the main view slides sideways instead of turning.
+- One finger moves things and never moves the camera. Two fingers look around and pinch to zoom, also with an item in hand.
+- A held item floats 58 px above the finger. A tap with a second finger, or the Turn button, turns it.
 - Not checked: real Safari on an iPhone (memory, sound, speed) and a real Android phone. Chrome's phone mode does not show those problems.
 
-**Measured 26 December 2026** on the M4 at 1920×1080 with the frame limit off: median 2.4 to 2.5 ms for version 1, 3.4 to 3.5 ms now, 3.6 ms in the evening. 60 FPS with the normal limit. 87,000 triangles in a furnished room. The whole download is 3.7 MB.
+**Measured 26 December 2026** on the M4 at 1920×1080. With the boxes closed and no frame limit: median 2.7 to 2.9 ms for version 1 and 3.7 to 3.8 ms now. With everything on the floor and the camera moving: 6.4 ms with no limit, and a steady 60 FPS with the normal limit, also with the processor slowed 4 times. That view uses 68 draw calls and 170,000 triangles, close to the budget of 200,000, so Stage 3 needs lighter versions of small objects before it adds many more. The whole download is 6.4 MB.
 
 **Sources:** [Steam page](https://store.steampowered.com/app/2843190/Camper_Van_Make_it_Home/) · [GamesCreed review](https://www.gamescreed.com/reviews/camper-van-make-it-home-review) · [Phenixx Gaming review](https://web.phenixxgaming.com/2025/06/20/camper-van-make-it-home-pc-review) · [PC Gamer on the demo](https://pcgamer.com/games/sim/this-van-life-themed-unpacking-game-promised-me-pure-relaxation-but-i-got-so-angry-about-a-paella-pan-it-kept-me-up-at-night) (partly readable) · [OpenGame limits](https://docs.opengame.io/reference/limits)

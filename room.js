@@ -193,15 +193,8 @@ export function makeRoom(scene) {
       -0.47 - t * (0.49 + i * 0.066),
       0.013,
     ])
-  const bag = group(scene,0,0,0)
-  const satchel=group(scene);satchel.add(bag);bag.position.y=.175;bag.scale.setScalar(.87)
-  ring(bag, dark, 0, 0.204, 0, 0.081, 0.015)
-  box(bag, 0xb72e25, 0, 0, 0, 0.418, 0.345, 0.145, 0.04)
-  box(bag, red, 0, 0.071, 0.057, 0.433, 0.192, 0.077, 0.038)
-  for (let i of [-0.124, 0.124]) {
-    box(bag, dark, i, -0.039, 0.101, 0.047, 0.166, 0.019, 0.006)
-    box(bag, brass, i, -0.04, 0.112, 0.063, 0.049, 0.019, 0.005)
-  }
+  const satchel = group(scene)
+  model(satchel, 'satchel')
   const cal = group(room, -2.746, 1.806, 1.11)
   cal.rotation.y = PI / 2
   label(cal, calendar, 0, 0, 0, 0.47, 0.63)

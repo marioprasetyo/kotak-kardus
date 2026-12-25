@@ -1,7 +1,6 @@
 import * as T from 'three'
-import { group, box, label, batch, shade, ball, cyl, ring, rod, PI } from './mesh.js'
+import { group, box, label, batch, shade, model, PI } from './mesh.js'
 import { paint } from './art.js'
-import { garment, folded, shoes } from './fabric.js'
 
 const boxes=[
  [.045,1.81,-.13],
@@ -69,58 +68,18 @@ export function poseBox(b){
  b.lids[1].scale.z=1-.59*a
  b.root.visible=b.state!=='gone'
 }
-// Each garment has a pressed and a hanging shape with the same colors and details.
-// Both are batched at startup so no geometry is built under the pointer.
-function clothing(scene,name,color,school=false){
+// Each garment has a folded and a hanging shape, both made in Blender.
+// Both are ready at startup so nothing is built under the pointer.
+function clothing(scene,name,part){
  const obj=group(scene),flat=group(obj),hung=group(obj)
- const fold=group(flat)
- fold.scale.set(.699,.79,.68)
- folded(fold,0,.041,0,3,color===0xffcccc?0xffffff:color,color===0xffcccc)
- if(school){
-  box(flat,0xbe3945,0,.012,.012,.308,.024,.25,.011)
-  fold.position.y=.021
-  box(flat,0xda5847,.077,.084,.043,.037,.006,.04)
- }
- const pivot=group(hung,0,-1.947,0)
- garment(pivot,0,.37,color,0,school)
- pivot.position.z=-.37
+ model(flat,part+'Flat');model(hung,part+'Hung')
  batch(flat);batch(hung);hung.visible=false
  return {obj,name,flat,hung,kind:'clothes',size:[.166,.14,.04,36],boxId:1}
 }
-function socks(scene,name,color,edge){
+function pair(scene,name,part,kind,size){
  const obj=group(scene)
- for(const k of [-1,1]){
-  const roll=group(obj,k*.041,.04,0)
-  cyl(roll,color,0,0,0,.041,.168,.041,16).rotation.x=PI/2
-  for(let z of [.03,.054])cyl(roll,edge,0,0,z,.042,.013,.042,16).rotation.x=PI/2
-  ring(roll,edge,0,0,.084,.035,.007,18)
-  ball(roll,color,0,0,-.077,.04,.04,.028)
-  ball(roll,0x995e52,0,0,.085,.024,.024,.003,12)
- }
- batch(obj)
- return {obj,name,kind:'socks',size:[.085,.102,.044,43],boxId:2}
-}
-function footwear(scene,sandals){
- const obj=group(scene)
- if(sandals){
-  for(let k of [-1,1]){
-   const sole=group(obj,k*.076,0,0)
-   sole.rotation.y=-.057*k
-   ball(sole,0xcd6354,0,.015,0,.065,.015,.153)
-   ball(sole,0xffd4a4,0,.022,0,.064,.012,.149)
-   for(let j of [-1,1]){
-    rod(sole,0xed8362,.012,[0,.061,.088],[.057*j,.029,-.026])
-   }
-   ball(sole,0xfff3db,0,.061,.088,.028,.012,.025)
-   ball(sole,0xfca436,0,.073,.088,.012,.005,.012)
-  }
- }else{
-  const pair=group(obj,0,-.98*.866,-.434*.866)
-  pair.scale.setScalar(.866)
-  for(let k of [-1,1])shoes(pair,k*.094,-k*.065)
- }
- batch(obj)
- return {obj,kind:'shoes',name:sandals?'Sandals':'Sneakers',size:[.16,.157,sandals?.04:.075,31],boxId:2}
+ model(obj,part);batch(obj)
+ return {obj,name,kind,size,boxId:2}
 }
 // A pair is one item, so the gap between its halves must be clickable too. Never drawn.
 const untouched=new T.MeshBasicMaterial({visible:false})
@@ -132,13 +91,14 @@ function pairTarget(t){
 }
 export function belongings(scene){
  const things=[
-  clothing(scene,'School uniform',0xfffbf4,true),
-  clothing(scene,'Floral dress',0xffcccc),
-  clothing(scene,'Mint shirt',0x8fbbaa),
-  clothing(scene,'Honey shirt',0xeab878),
-  footwear(scene,false),footwear(scene,true),
-  socks(scene,'Peach socks',0xffad9c,0xfff2d6),
-  socks(scene,'Sage socks',0x74b79d,0xfff3d6)
+  clothing(scene,'School uniform','uniform'),
+  clothing(scene,'Floral dress','dress'),
+  clothing(scene,'Mint shirt','mint'),
+  clothing(scene,'Honey shirt','honey'),
+  pair(scene,'Sneakers','sneakers','shoes',[.16,.157,.075,31]),
+  pair(scene,'Sandals','sandals','shoes',[.16,.157,.04,31]),
+  pair(scene,'Peach socks','peachSocks','socks',[.09,.107,.044,43]),
+  pair(scene,'Sage socks','sageSocks','socks',[.09,.107,.044,43])
  ]
  for(const t of things){
   t.slot=-1;t.shadow=shade(scene,0,0,0,.5,.4)

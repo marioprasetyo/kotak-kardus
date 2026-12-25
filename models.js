@@ -1,14 +1,27 @@
+import { BufferAttribute } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 // Objects made in Blender. Each file holds one painted mesh, or a few when parts must move.
-const names = ['stool', 'desk', 'curtains', 'lamp', 'toys', 'clock', 'desktop', 'fan']
+const names = ['stool', 'desk', 'curtains', 'lamp', 'toys', 'clock', 'desktop', 'fan', 'duck', 'bus', 'satchel', 'clothes', 'hanging', 'footwear']
 const parts = new Map()
+// The files store points in small whole numbers to download faster. Turn them back into metres.
+function unpack(m) {
+  const g = m.geometry
+  for (const [name, a] of Object.entries(g.attributes)) {
+    const wide = new Float32Array(a.count * a.itemSize)
+    for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) wide[i * a.itemSize + k] = a.getComponent(i, k)
+    g.setAttribute(name, new BufferAttribute(wide, a.itemSize))
+  }
+  m.updateMatrix()
+  g.applyMatrix4(m.matrix)
+  return m
+}
 export async function loadModels() {
   const loader = new GLTFLoader().setPath(import.meta.env.BASE_URL + 'models/')
   await Promise.all(
     names.map(async (name) => {
       const { scene } = await loader.loadAsync(name + '.glb')
       scene.traverse((m) => {
-        if (m.isMesh) parts.set(m.name, m)
+        if (m.isMesh) parts.set(m.name, unpack(m))
       })
     }),
   )

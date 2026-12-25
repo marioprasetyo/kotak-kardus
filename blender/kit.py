@@ -40,12 +40,12 @@ _paints = {}
 
 # How each surface takes light in the game. Above zero is polish, below zero is soft fibre.
 # At -1 cloth is thin enough for daylight to glow through it.
-FINISH = {'plain': .30, 'wood': .42, 'glaze': 1, 'cloth': -.55, 'print': -.55, 'plush': -.8, 'paper': 0, 'metal': .85}
+FINISH = {'plain': .30, 'wood': .42, 'glaze': 1, 'cloth': -.55, 'print': -.55, 'plush': -.8, 'paper': 0, 'metal': .85, 'leather': .5, 'check': -.55, 'rib': -.55, 'floral': -.55}
 
 
-def paint(color, kind='plain', second=None, strength=1.0, finish=None):
+def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1):
     """A hand-painted surface. kind: plain, wood, cloth, print, glaze, metal, plush or paper."""
-    key = (color, kind, second, strength, finish)
+    key = (color, kind, second, strength, finish, repeat)
     if key in _paints:
         return _paints[key]
     m = bpy.data.materials.new(f'{kind}-{color:06x}')
@@ -122,17 +122,33 @@ def paint(color, kind='plain', second=None, strength=1.0, finish=None):
         lines = cloud(scaled(1, 21, 21), 4.2, 4, .66, .8)
         c = mix(remap(lines, .55, .70, 0, .42 * k), c, deep)
         c = mix(remap(cloud(scaled(1, 34, 34), 5.6, 2), .57, .72, 0, .42 * k), c, tuple(min(1, v * 1.24 + .05) for v in base))
-    elif kind in ('cloth', 'print'):
-        if kind == 'print':
+    elif kind in ('cloth', 'print', 'check', 'rib', 'floral'):
+        def bands(axis, period, a, b, amount):
+            w = n('ShaderNodeTexWave', wave_type='BANDS', bands_direction=axis)
+            link(scaled(1, 1, 1), w.inputs['Vector'])
+            w.inputs['Scale'].default_value = 2 * PI / 20 / period
+            return remap(w.outputs[1], a, b, 0, amount)
+        if kind == 'check':
+            # Woven gingham: where two stripes cross, the colour is stronger.
+            for axis in ('X', 'Y'):
+                c = mix(bands(axis, .026 / repeat, .46, .54, .46), c, rgb(second or 0xfff0d2))
+        if kind == 'rib':
+            c = mix(bands('X', .0052 / repeat, .35, .75, .55), c, deep)
+        if kind in ('print', 'floral'):
             # Small five-petalled blossoms with a dot of colour, scattered like a 1990s curtain print.
             v = n('ShaderNodeTexVoronoi', feature='F1')
-            link(scaled(1, 1, 1), v.inputs['Vector'])
+            link(scaled(repeat, repeat, repeat), v.inputs['Vector'])
             v.inputs['Scale'].default_value = 9.5
             v.inputs['Randomness'].default_value = .62
             away = n('ShaderNodeVectorMath', operation='SUBTRACT')
             grid = n('ShaderNodeVectorMath', operation='SCALE')
-            link(co, grid.inputs[0])
-            grid.inputs[3].default_value = 1
+            if kind == 'floral':
+                # Cloth laid flat has no depth, so every blossom shows whole.
+                v.voronoi_dimensions = '2D'
+                link(scaled(1, 1, 0), grid.inputs[0])
+            else:
+                link(co, grid.inputs[0])
+            grid.inputs[3].default_value = repeat
             link(grid.outputs[0], away.inputs[0])
             link(v.outputs['Position'], away.inputs[1])
             xy = n('ShaderNodeSeparateXYZ')
@@ -169,6 +185,10 @@ def paint(color, kind='plain', second=None, strength=1.0, finish=None):
         c = mix(remap(cloud(scaled(3, 90, 3), 3.0, 2), .60, .74, 0, .30 * k), c, pale)
     elif kind == 'glaze':
         c = mix(remap(cloud(scaled(1, 1, 1), 130, 1), .69, .75, 0, .32 * k), c, deep)
+    elif kind == 'leather':
+        # Soft creases and scuffs, as on a bag that has been to school every day.
+        c = mix(remap(cloud(scaled(1, 1, 1), 95, 2, .6, .4), .50, .68, 0, .34 * k), c, deep)
+        c = mix(remap(cloud(scaled(1, 1, 1), 16, 4, .7, 1.2), .60, .74, 0, .42 * k), c, tuple(min(1, v * 1.35 + .05) for v in base))
     elif kind == 'plush':
         c = mix(remap(cloud(scaled(1, 1, 1), 210, 2, .7), .42, .66, 0, .30 * k), c, deep)
         c = mix(remap(cloud(scaled(1, 1, 1), 150, 2, .7), .54, .70, 0, .40 * k), c, pale)
@@ -227,6 +247,9 @@ def add(bm, mat, place=Matrix(), grain='x', smooth=40, soft=0, face=None, flat=N
         v.co = g(*(place @ v.co))
     bm.normal_update()
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # A closed shape must face outward, or its shade is painted from the inside.
+    if all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
     bm.normal_update()
     if face:
         want = g(*face)
@@ -321,6 +344,36 @@ def blob(a, b, c, mat, place=Matrix(), n=24, shape=None, **k):
     return add(bm, mat, place, **k)
 
 
+def power(v, e):
+    return math.copysign(abs(v) ** e, v)
+
+
+def bag(cols, rows, fn, mat, place=Matrix(), cap=True, **k):
+    """A closed skin around a shape: fn(angle, t) gives each point, t running from one end to the other."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new(fn(i / cols * 2 * PI, j / rows)) for i in range(cols)] for j in range(rows + 1)]
+    for a, b in zip(rings, rings[1:]):
+        for i in range(cols):
+            j = (i + 1) % cols
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    if cap:
+        bm.faces.new(rings[0])
+        bm.faces.new(rings[-1])
+    return add(bm, mat, place, **{'smooth': 180, **k})
+
+
+def slab(w, d, h, mat, place=Matrix(), seed=0, wrinkle=.0022, n=44, **k):
+    """One layer of folded cloth: soft edges, square corners, a few creases. w and d are half sizes."""
+    def skin(a, t):
+        phi = (.006 + .988 * t - .5) * PI
+        r = math.cos(phi) ** .30
+        x, z = w * power(math.cos(a), .36) * r, d * power(math.sin(a), .36) * r
+        crease = noise.noise(Vector((x * 13 + seed * 7, z * 13, seed))) + .6 * noise.noise(Vector((x * 34, z * 9 + seed * 3, seed)))
+        side = 1 + .012 * math.sin(a * 3 + seed * 2)
+        return x * side, h / 2 + h / 2 * power(math.sin(phi), .75) + (wrinkle * crease if t > .5 else 0), z * side
+    return bag(n, 14, skin, mat, place, **{'grain': 'z', **k})
+
+
 def tube(points, r, mat, place=Matrix(), n=8, closed=False, **k):
     """A round rod along a path. r may be a number or a function of 0..1."""
     p = [Vector(q) for q in points]
@@ -409,7 +462,7 @@ def fuse(count, mat, voxel=.006, tris=3000, soften=5):
 
 # ---------------------------------------------------------------- finish
 
-def finish(name, size=512, pivot=(0, 0, 0), keep_uv=False):
+def finish(name, size=512, pivot=(0, 0, 0), keep_uv=False, tris=0):
     """Join the parts made so far, paint them into one picture and keep a single clean mesh."""
     global _parts
     bpy.ops.object.select_all(action='DESELECT')
@@ -421,6 +474,11 @@ def finish(name, size=512, pivot=(0, 0, 0), keep_uv=False):
     o = bpy.context.view_layer.objects.active
     _parts = []
     o.name = o.data.name = name
+    o.data.calc_loop_triangles()
+    if tris and tris < len(o.data.loop_triangles):
+        q = o.modifiers.new('slim', 'DECIMATE')
+        q.ratio = tris / len(o.data.loop_triangles)
+        bpy.ops.object.modifier_apply(modifier='slim')
     if not keep_uv:
         while o.data.uv_layers:
             o.data.uv_layers.remove(o.data.uv_layers[0])
