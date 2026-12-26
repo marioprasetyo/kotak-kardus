@@ -435,15 +435,27 @@ em,
 #rating{display:flex;align-items:center;gap:5px}
 @media(max-width:950px){#actions{top:100px}}
 @media(max-width:700px),(max-height:560px){#actions{top:70px}#actions button{padding:0 12px}}
-#letter{background:#fff7df;width:min(440px,91vw);padding:0;overflow:auto;box-shadow:0 14px 40px #35180455;transform:rotate(-1deg);border-radius:5px}
-#letter article{position:relative;padding:30px 36px 18px;background:repeating-linear-gradient(transparent 0 28px,#ccbd9a44 28px 29px);font:400 clamp(18px,2.45vw,21px)/29px Kalam,cursive;color:#3e5056}
-#letter article span{display:block;text-align:right;font:800 11px Nunito;letter-spacing:1px;color:#98624c}
-#letter h2{font:400 30px/29px Kalam;margin:26px 0 0}
-#letter p{font:inherit;margin:0 0 12px}
-#letter img{position:absolute;width:55px;bottom:6px;left:34px;transform:rotate(-10deg)}
-.signature{text-align:right;font-size:23px}.signature b{color:#c04c47}
+/* The letter is written on ruled paper. Every row is one --line high, so the words always sit on a rule. */
+#letter{--line:29px;--ink:20px;--rule:-7px;background:#fff7df;width:min(500px,91vw);padding:0;overflow:auto;box-shadow:0 14px 40px #35180455;transform:rotate(-1deg);border-radius:5px}
+#letter article{padding:var(--line) 44px 0;background:repeating-linear-gradient(transparent 0 calc(var(--line) - 1px),#ccbd9a66 calc(var(--line) - 1px) var(--line)) 0 var(--rule);font:400 var(--ink)/var(--line) Kalam,cursive;color:#3e5056}
+#letter article span{display:block;text-align:right;font:800 11px/var(--line) Nunito;letter-spacing:1px;color:#98624c}
+#letter h2{font:400 calc(var(--ink)*1.4)/var(--line) Kalam;margin:var(--line) 0}
+#letter p{font:inherit;margin:0 0 var(--line);text-wrap:pretty}
+#letter .signature{display:flex;justify-content:space-between;align-items:flex-end;height:calc(var(--line)*2);font-size:calc(var(--ink)*1.1)}
+#letter .signature img{height:calc(var(--line)*1.85);transform:rotate(-6deg)}
+.signature b{color:#c04c47;font-weight:400;margin-left:6px}
 #saveLetter,#cut{display:flex;width:auto;align-items:center;gap:7px;padding:0 20px;border-radius:30px;background:#387464;color:#fffbe9}
-#saveLetter{margin:18px auto 25px}
+#saveLetter{margin:calc(var(--line) - 2px) auto 24px}
+/* A sideways phone is short: a wider sheet, smaller rows, and the date beside the greeting. */
+@media(max-height:560px){
+  #letter{--line:22px;--ink:16.5px;--rule:-8.5px;width:min(600px,88vw)}
+  #letter article{position:relative;padding-top:calc(var(--line)*.8)}
+  #letter article span{position:absolute;right:44px}
+  #letter h2{margin:0 0 var(--line)}
+  #letter .signature{height:var(--line)}
+  #letter .signature img{height:calc(var(--line)*1.35)}
+  #saveLetter{margin:12px auto 14px}
+}
 #cut{position:fixed;left:50%;bottom:12%;transform:translateX(-50%)}
 
 #cut:hover,#saveLetter:hover{background:#235346;box-shadow:0 0 0 4px #ffdf96}
