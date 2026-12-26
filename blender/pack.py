@@ -8,8 +8,56 @@ def pack(path):
     raw = open(path, 'rb').read()
     size = struct.unpack('<I', raw[12:16])[0]
     doc, data = json.loads(raw[20:20 + size]), raw[28 + size:]
-    if 'KHR_mesh_quantization' in doc.get('extensionsUsed', []):
+    if 'KHR_mesh_quantization' not in doc.get('extensionsUsed', []):
+        data = quantize(doc, data)
+    data = tuck(doc, data)
+    text = json.dumps(doc, separators=(',', ':')).encode()
+    text += b' ' * (-len(text) % 4)
+    whole = struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(data)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(data), b'BIN\0') + data
+    if whole == raw:
         return
+    with open(path + '.new', 'wb') as f:
+        f.write(whole)
+    os.replace(path + '.new', path)
+    print('PACKED', os.path.basename(path), len(raw) // 1024, 'to', len(whole) // 1024, 'KB')
+
+
+def tuck(doc, data):
+    """A direction takes three bytes and a finish takes one, but a row must fill four. So the finish moves into the
+    empty byte beside its direction, which saves four bytes for every point. The game reads this well (models.js);
+    a very strict glTF reader may complain, because a value usually starts at a multiple of four."""
+    views, accs, moves = doc['bufferViews'], doc['accessors'], {}
+    for mesh in doc['meshes']:
+        for prim in mesh['primitives']:
+            n, f = accs[prim['attributes']['NORMAL']], accs[prim['attributes']['_FINISH']]
+            if n['bufferView'] != f['bufferView']:
+                assert n['count'] == f['count'] and views[n['bufferView']]['byteStride'] == views[f['bufferView']]['byteStride'] == 4
+                moves[n['bufferView']] = f['bufferView']
+                f.update(bufferView=n['bufferView'], byteOffset=3)
+    if not moves:
+        return data
+    out, kept, where = bytearray(), [], {}
+    for i, v in enumerate(views):
+        if i in moves.values():
+            continue
+        start = v.get('byteOffset', 0)
+        rows = bytearray(data[start:start + v['byteLength']])
+        if i in moves:
+            from_ = views[moves[i]].get('byteOffset', 0)
+            rows[3::4] = data[from_:from_ + len(rows)][0::4]
+        out.extend(b'\0' * (-len(out) % 4))
+        where[i] = len(kept)
+        kept.append({**v, 'byteOffset': len(out)})
+        out.extend(rows)
+    for user in accs + doc.get('images', []):
+        if 'bufferView' in user:
+            user['bufferView'] = where[user['bufferView']]
+    out.extend(b'\0' * (-len(out) % 4))
+    doc['bufferViews'], doc['buffers'] = kept, [{'byteLength': len(out)}]
+    return bytes(out)
+
+
+def quantize(doc, data):
     views, accs = doc['bufferViews'], doc['accessors']
     out, new_views = bytearray(), []
 
@@ -65,13 +113,7 @@ def pack(path):
         doc[key] = doc.get(key, []) + ['KHR_mesh_quantization']
     out.extend(b'\0' * (-len(out) % 4))
     doc['bufferViews'], doc['buffers'] = new_views, [{'byteLength': len(out)}]
-    text = json.dumps(doc, separators=(',', ':')).encode()
-    text += b' ' * (-len(text) % 4)
-    whole = struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(out)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(out), b'BIN\0') + out
-    with open(path + '.new', 'wb') as f:
-        f.write(whole)
-    os.replace(path + '.new', path)
-    print('PACKED', os.path.basename(path), len(raw) // 1024, 'to', len(whole) // 1024, 'KB')
+    return bytes(out)
 
 
 for name in sys.argv[1:]:

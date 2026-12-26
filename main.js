@@ -84,8 +84,12 @@ import { glide, sway, dust } from './feel.js'
 const { fan, drawer, drawerLow, basket, deskDrawers, door, rightDoor, study } = makeRoom(scene)
 const OPEN=1.192,CLOSED=.696
 import { look } from './look.js'
-import { mood, bulb, twin } from './mesh.js'
-const draw = look(r, scene, cam)
+import { mood, bulb, twin, layShades } from './mesh.js'
+const finished = look(r, scene, cam)
+function draw(...how) {
+  layShades(scene)
+  finished(...how)
+}
 // Morning and evening. Only colours change, so switching costs nothing while you play.
 const morning = [hemi.color.clone(), hemi.groundColor.clone(), hemi.intensity, fill.color.clone(), fill.intensity, sun.color.clone(), sun.intensity, scene.background.clone()]
 const evening = [new T.Color(0x8e8cd0), new T.Color(0x7a5a78), 0.62, new T.Color(0xa9a0ea), 0.42, new T.Color(0x9fa4ff), 0.95, new T.Color(0x4a3c5c)]
@@ -2036,6 +2040,8 @@ function loop(t) {
     if (o.turns) o.obj.rotation.y = ease(now, goal, a)
     else o.obj.position.z = ease(now, goal, a)
   }
+  // Nobody can see the basket behind its closed door, so it is not drawn then.
+  basket.visible = rightDoor.rotation.y !== 0 || basket.position.z !== tray.shut
   if (moving && !opens) r.shadowMap.needsUpdate = true
   moving = opens
   if (!reduced&&study[0].slot>=0) fan.rotateZ(-dt * 2.83)

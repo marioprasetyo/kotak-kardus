@@ -87,4 +87,5 @@ def curtains():
         block(.030, .060, .014, wood, at(x - k * .09, 2.700, .014), r=.004, seg=1)
         tube([(x - k * .09, 2.690, .014), (x - k * .09, 2.680, .13), (x - k * .09, 2.690, .220)], .009, wood, n=6)
         drape(k)
-    return finish('curtains', 1024)
+    # Flat places need fewer triangles than folds. Below about 7,000 the hem starts to look cut.
+    return finish('curtains', 1024, tris=7000)
