@@ -47,6 +47,13 @@ const run = async (name, width, height) => {
     // A real drop.
     await grab(8); await p.mouse.move(...await at(1.3, 0.42, 0.72), { steps: 12 }); await wait(1400); await p.mouse.move(...await at(1.4, 0.42, 1.22), { steps: 5 }); await wait(200); q = await s(); await p.mouse.up(); await wait(400); ok('still close while it lands', (await s()).close === 'wardrobe'); await wait(1700); q = await s()
     ok('lies in a drawer: ' + q.placed[8], [7, 11].includes(q.placed[8])); ok('back to where the camera was', far(q.eye, home) < 0.002)
+    // The bookcase, with the diary.
+    await grab(2); await p.mouse.move(...await at(-2.35, 1.4, 0.24), { steps: 12 }); await film(); await wait(1500); const f = await cut(); q = await s(); ok('bookcase: comes closer', q.close === 'bookcase' && q.zone === 15); ok('  one smooth move, never backwards', !f.slice(1).filter((n, i) => n[2] > f[i][2] + 1e-6).length)
+    const frame = await Promise.all([[-2.76, 1.17, 0.24], [-1.93, 1.17, 0.24], [-2.76, 1.93, 0.24], [-1.93, 1.93, 0.24]].map((c) => at(...c))); ok('  all of the bookcase is in view', frame.every(([x, y]) => x > 0 && x < width && y > 0 && y < height))
+    await film(); for (const [u, v] of [[0.02, 0.02], [0.9, 0.5], [0.3, 0.98], [0.2, 0.4]]) { await p.mouse.move(u * width, v * height, { steps: 9 }); await wait(120) }
+    const g = await cut(), most = Math.max(...g.map((n) => far(n.slice(0, 3), q.eye))); ok(`  holds still while you wave it around: ${(most * 1000).toFixed(3)} mm`, most < 1e-6)
+    if (out) await p.screenshot({ path: `${out}/close-${name}-bookcase.png` })
+    await p.mouse.move(...await at(-2.35, 1.4, 0.24), { steps: 6 }); await wait(200); await p.mouse.up(); await wait(2100); q = await s(); ok('  diary stands in it, and the camera is back', q.placed[2] === 15 && !q.close && far(q.eye, home) < 0.002)
     // Passing by, and things too tall for the bookcase.
     await grab(7); await p.mouse.move(...await at(1.6, 0.7, 0.72), { steps: 5 }); await p.mouse.move(...await at(-0.2, 0.02, 2.4), { steps: 5 }); await wait(500); ok('passing by does nothing', !(await s()).close); await p.mouse.up(); await wait(500)
     await grab(0); await p.mouse.move(...await at(-2.3, 1.5, 0.24), { steps: 10 }); await wait(700); ok('Bunny does not zoom to the bookcase', !(await s()).close); await p.keyboard.press('Escape'); await p.mouse.up(); await wait(500)

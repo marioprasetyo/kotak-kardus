@@ -35,7 +35,7 @@ I opened all four boxes, put five things away and looked around the room up clos
 | Lines | No outlines. Shapes are separated by soft light | Dark outlines around everything, so it reads as a comic |
 | Light | Milky and gentle, with soft shadow in every corner | Sun patches turn flat yellow on the mat and desk |
 | Surfaces | Look hand-painted: knitting, embroidery, wood grain | Mostly one flat colour per object |
-| Fullness | 40 or more small things in one view | 17 things in the whole room |
+| Fullness | 40 or more small things in one view | 23 things in the whole room |
 | Mood | Day, sunset and candle-lit evening | One time of day |
 | Placing | Yarn inside a basket, brushes in a cup, clothes in piles | One layer only. Nothing goes on or inside another thing |
 | Furniture | Drawers and shelves full of things | The desk drawers, bottom wardrobe drawer and basket are only decoration |
@@ -110,7 +110,7 @@ Make placing things as satisfying as it looks.
 
 ### Stage 3 · Fill the room *(large)*
 
-Go from 17 things to about 60, in small groups that each tell part of the story.
+Go from 23 things to about 60, in small groups that each tell part of the story.
 
 | Box | Ideas |
 | --- | --- |
@@ -130,7 +130,7 @@ You can also change the wall colour, the curtains and the bed cover.
 ### Stage 4 · Life and sound *(medium)*
 
 - Real sounds: cloth, wood, tin, paper.
-- Quiet music, and outside sounds such as birds, a passing seller, evening insects.
+- Outside sounds such as birds, a passing seller, evening insects. (Quiet music is in: `music.js`.)
 - Small surprises: the fan spins, the radio plays, tea steams, the lamp makes the evening.
 - A photo mode, and an ending where the memory depends on how you arranged the room.
 
@@ -210,7 +210,7 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 - Objects are written as Python in `blender/` and built with `sh blender/all.sh`, or `sh blender/all.sh desk fan` for a few. Blender 5.3.1 is at `/Applications/Blender.app`. Set `KK_PORTRAIT=<folder>` to also get a picture of each.
 - `blender/kit.py` holds the shapes and the paint. Each object becomes one mesh with one painted picture that already contains its corner shade. No outside textures are used.
 - Each point carries `_finish`: above 0 is polish, below 0 is fibre, and -1 is cloth thin enough for daylight. `mesh.js` reads it for the window reflection, the fuzz and the glow. Objects drawn in code get brush strokes there too.
-- Made in Blender so far: stool, desk, curtains, lamp, bunny, clock, pencil cup, schoolbooks, diary, fan, duck, bus, school bag, sneakers, sandals, both socks, and the four garments folded (`clothes.py`) and hanging (`hanging.py`). Still drawn in code: bed, pillow, bolster, wardrobe, cardboard boxes, kite, calendar.
+- Made in Blender so far: all the furniture (bed, wardrobe with its drawers and basket, desk with its drawers, bookcase, stool, curtains, lamp, the four cardboard boxes) and all 23 things. Still drawn in code: the kite and the calendar.
 - `blender/pack.py` runs last and stores points with fewer digits, which saves about 30%. `models.js` turns them back into metres.
 - Blender's graphics-chip mode spent minutes on setup, so baking uses the processor.
 
@@ -223,6 +223,8 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 - One finger moves things and never moves the camera. Two fingers look around and pinch to zoom, also with an item in hand.
 - A held item floats 58 px above the finger. A tap with a second finger, or the Turn button, turns it.
 - Not checked: real Safari on an iPhone (memory, sound, speed) and a real Android phone. Chrome's phone mode does not show those problems.
+
+**Measured again later on 26 December 2026**, with every drawer, the basket, the bookcase, the separate books and the music: a steady 60 FPS at 1920×1080 with everything unpacked, also with the processor slowed four times. 81 draw calls, 190,714 triangles, 8.9 MB. Triangles are close to the budget of 200,000.
 
 **Measured 26 December 2026** on the M4 at 1920×1080. With the boxes closed and no frame limit: median 2.7 to 2.9 ms for version 1 and 3.7 to 3.8 ms now. With everything on the floor and the camera moving: 6.4 ms with no limit, and a steady 60 FPS with the normal limit, also with the processor slowed 4 times. That view uses 68 draw calls and 170,000 triangles, close to the budget of 200,000, so Stage 3 needs lighter versions of small objects before it adds many more. The whole download is 6.4 MB.
 
