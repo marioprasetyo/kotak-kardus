@@ -4,11 +4,11 @@ The owner's first brief: high, stable frame rate on average laptops is critical.
 
 | Budget | Limit | Now (26 December 2026) |
 | --- | --- | --- |
-| First download | 10 MB | 9.7 |
-| Draw calls, a picture where nothing changes | 100 | 98 |
-| Triangles, a picture where nothing changes | 200,000 | 194,900 |
-| Draw calls, a picture that also redraws the shadows | 230, may only go down | 224 |
-| Triangles, a picture that also redraws the shadows | 600,000, may only go down | 584,600 |
+| First download | 10 MB | 8.9 |
+| Draw calls, a picture where nothing changes | 100 | 60 |
+| Triangles, a picture where nothing changes | 200,000 | 189,500 |
+| Draw calls, a picture that also redraws the shadows | 230, may only go down | 186 |
+| Triangles, a picture that also redraws the shadows | 600,000, may only go down | 568,600 |
 | Frame time at 1920 x 1080 | steady 16.7 ms, also with the processor 4 times slower | yes |
 | Prepared by the graphics card after loading | nothing | nothing |
 
@@ -16,7 +16,7 @@ Shadows are redrawn when a door moves, a box opens or something lands. Then ever
 
 OpenGame warns below 45 FPS at 1080p, above 50 MiB before the first picture, above 10 s to playable and above 1.2 GiB of memory. Our own limits are stricter on purpose.
 
-**They are nearly full. Make room before you add the next item.** An item costs about 2 draw calls (itself and its contact shadow), its triangles again for each shadow map while it moves, and 100 to 350 KB.
+**Triangles are nearly full, so there is room for one or two small items. After that, make room first.** An item costs 1 draw call or 2 (its contact shadow is drawn together with all others), its triangles again for each shadow map while it moves, and 100 to 350 KB.
 
 ## Making room, best first
 
@@ -24,19 +24,17 @@ The gains are estimates until somebody measures them.
 
 An item needs some of all three: a draw call or two, its triangles, and its file. Pick the row for the budget that is full.
 
-**Rows 1 and 6, and lighter curtains, are already made** on the git branch `trial-item`, together with an enamel mug that was made to test this design system. Its complete check was OK: 60 draw calls instead of 98, 8.9 MB instead of 9.67, 5,300 triangles fewer, with the mug counted. None of it is in the game. Bring it over when the owner has said yes; the mug and the curtains (slightly paler folds) are a question of look, so ask about those two apart.
-
 | Do | Helps |
 | --- | --- |
-| 1. Draw all contact shadows in one go: one `InstancedMesh` with a strength per item, behind the same `t.shadow` interface. `shade()` makes one mesh per item today | about 30 draw calls |
-| 2. Leave small and hidden things out of the fill light's shadow map, or give both maps simple stand-in shapes. The fill shadow is very soft, so this may be invisible. Not tried yet | the heavy pictures, up to a third |
-| 3. Do not draw what is behind closed wardrobe doors and in closed drawers | triangles and draw calls once things are put away |
-| 4. Lighter curtains (11,900 triangles) and the wardrobe's back and inside | triangles, download |
-| 5. Load what the first screen does not show a moment later: hanging garments, the covered pillow and bolster | first download |
-| 6. Smaller files from `blender/pack.py`: the finish value fits in the unused fourth byte beside each direction | first download, about .8 MB |
-| 7. Another room is a separate load, never on screen together with this one. Same limits per room, at most 5 MB for each later room | everything |
+| 1. Leave small and hidden things out of the fill light's shadow map, or give both maps simple stand-in shapes. The fill shadow is very soft, so this may be invisible. Not tried yet | the heavy pictures, up to a third |
+| 2. A lighter wardrobe: its back and inside | triangles, download |
+| 3. Do not draw what is behind closed wardrobe doors and in closed drawers. The basket already works like this (`basket.visible` in `loop`) | triangles and draw calls once things are put away |
+| 4. Load what the first screen does not show a moment later: hanging garments, the covered pillow and bolster | first download |
+| 5. Another room is a separate load, never on screen together with this one. Same limits per room, at most 5 MB for each later room | everything |
 
-Compare before and after in the game, close up, side by side. The hanging clothes went from 34,400 to 26,600 triangles this way, and the pictures side by side look the same.
+Compare before and after in the game, close up, side by side. The hanging clothes went from 34,400 to 26,600 triangles this way, and the pictures side by side look the same. Take both pictures with nothing else running: on a busy computer the game lowers its own sharpness, and then every edge differs.
+
+Already done, so not to be found again: all contact shadows are one drawing (`layShades` in `mesh.js`; it saved 38 draw calls), curtains from 11,900 to 7,000 triangles, and `blender/pack.py` puts the finish value in the unused fourth byte beside each direction (.8 MB less).
 
 Not options: smaller pictures below the sharpness limits, removing baked corner shade, removing shadows, a lower frame rate.
 

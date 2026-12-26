@@ -21,7 +21,7 @@
 
 | `boxId` | Stands | Holds (item numbers) |
 | --- | --- | --- |
-| 0 | middle of the rug | toys, diary, clock (0 to 4) |
+| 0 | middle of the rug | toys, diary, clock, enamel mug (0 to 4, 31) |
 | 1 | left, beside the bed | clothes (5 to 8) |
 | 2 | right of the first | shoes, socks, lamp (9 to 12, 30) |
 | 3 | far right | fan, school bag, pencils, books (13 to 22) |
@@ -31,7 +31,7 @@ The player may open them in any order. The letter comes out of whichever is open
 
 ## Couplings that break silently
 
-- **Items are found by number.** `layouts`, `landings`, `favorites`, `extents`, `voice` and the tests use the position in `items`. Add new items at the **end** of that list (today the next is 31), never in the middle.
+- **Items are found by number.** `layouts`, `landings`, `favorites`, `extents`, `voice` and the tests use the position in `items`. Add new items at the **end** of that list (today the next is 32), never in the middle.
 - Piles in `landings` name the item below by the same number.
 - `matched()` decides stars per `kind`. A new kind also needs `select()` (buttons), `homes` (one-press placing) and the F key list in `onkeydown`.
 - `verify.mjs` places every item. A new one must be placed there, or the finish never comes.

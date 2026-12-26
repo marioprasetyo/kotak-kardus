@@ -13,7 +13,7 @@ Status: **Stage 1 in progress.** Written 25 December 2026, updated 26 December 2
 | 1. Look test, part 4: every item on the floor, and the clothes | Done, waiting for your opinion. See [the floor before and after](previews/stage1-items-before-after.jpg) and [the clothes](previews/stage1-clothes-before-after.jpg) |
 | Phone and tablet, in the browser: phones sideways, two fingers for the camera | Done on simulated screens. **Not tried on a real phone yet.** See [the pictures](previews/stage1-phone-tablet.jpg) |
 | 2. Hands and camera | Mostly done: dragging, stacking, hanging, drawers, automatic zoom |
-| 3. Fill the room | Started: 31 things in 5 boxes. The room starts bare, you make the bed and hang the decorations |
+| 3. Fill the room | Started: 32 things in 5 boxes. The room starts bare, you make the bed and hang the decorations |
 | 4. Life and sound | Started: music, evening light, sounds made in code |
 | 5. Test with people | Not started |
 
@@ -115,7 +115,7 @@ Make placing things as satisfying as it looks.
 
 ### Stage 3 · Fill the room *(large)*
 
-Go from 31 things to about 60, in small groups that each tell part of the story.
+Go from 32 things to about 60, in small groups that each tell part of the story.
 
 | Box | Ideas |
 | --- | --- |

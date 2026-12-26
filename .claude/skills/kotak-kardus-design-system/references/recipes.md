@@ -21,7 +21,7 @@ Run `npm run quality` once on the untouched game and note the budget lines. If o
      // half width, half depth, grip height, weight
      return { obj, name: 'Radio', kind: 'study', size: [0.165, 0.06, 0.115, 30], boxId: 3 }
    }
-   // in decor(): const things = [kite(scene), calendars(scene), deskLamp(scene), radio(scene)]
+   // in decor(): const things = [kite(scene), calendars(scene), deskLamp(scene), mug(scene), radio(scene)]
    ```
 
    Pick a `kind` that already exists when its favourite places fit. It decides the stars, and for some the button that puts it away in one press:

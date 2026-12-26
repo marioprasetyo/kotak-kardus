@@ -27,7 +27,7 @@ Look at the pictures in `references/pictures/` before you make anything visible.
 | Model, paint, light, shade, add an effect | [references/look.md](references/look.md) |
 | Touch dragging, landing, camera, a mechanic, sound, buttons or words | [references/play.md](references/play.md) |
 | Put anything anywhere: box, floor, shelf, wall | [references/space.md](references/space.md) |
-| Add anything at all (budgets are nearly full) | [references/speed.md](references/speed.md) |
+| Add anything at all (triangles are nearly full) | [references/speed.md](references/speed.md) |
 | Add an item, furniture, box, mechanic, room or chapter | [references/recipes.md](references/recipes.md), step by step |
 | Find where something lives in the code | [references/map.md](references/map.md) |
 

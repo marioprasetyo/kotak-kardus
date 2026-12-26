@@ -531,19 +531,22 @@ function whoosh() {
   hiss(0.75, 240, 720, 0.2, 0, 'lowpass')
 }
 const slip = () => hiss(0.42, 520, 1150, 0.075, 0)
-// A few things answer with their own small voice: the duck squeaks and the clock rings once.
+// A few things answer with their own small voice: the duck squeaks, the clock rings once, and the mug clinks on anything hard.
+// By item number: wave, pitch at the start and after .07 s, loudness, length in seconds, and whether it needs a hard surface.
+const VOICES = { 1: ['triangle', 760, 1240, 0.03, 0.12], 4: ['sine', 2350, 2350, 0.018, 0.5], 31: ['triangle', 1980, 1870, 0.016, 0.17, true] }
 function voice(t) {
-  if (!context || !$('#foley').checked || (t.index !== 1 && t.index !== 4)) return
-  const duck = t.index === 1,
-    now = context.currentTime,
-    tone = context.createOscillator(),
+  if (!context || !$('#foley').checked || !VOICES[t.index]) return
+  const [wave, from, to, loud, length, hard] = VOICES[t.index],
+    now = context.currentTime
+  if (hard && (surfaces[t.slot].soft || t.on)) return
+  const tone = context.createOscillator(),
     level = context.createGain()
-  tone.type = duck ? 'triangle' : 'sine'
-  tone.frequency.setValueAtTime(duck ? 760 : 2350, now)
-  if (duck) tone.frequency.exponentialRampToValueAtTime(1240, now + 0.07)
+  tone.type = wave
+  tone.frequency.setValueAtTime(from, now)
+  if (to !== from) tone.frequency.exponentialRampToValueAtTime(to, now + 0.07)
   level.gain.setValueAtTime(0.0001, now)
-  level.gain.exponentialRampToValueAtTime(duck ? 0.03 : 0.018, now + 0.008)
-  level.gain.exponentialRampToValueAtTime(0.0001, now + (duck ? 0.12 : 0.5))
+  level.gain.exponentialRampToValueAtTime(loud, now + 0.008)
+  level.gain.exponentialRampToValueAtTime(0.0001, now + length)
   tone.connect(level).connect(speaker.objects)
   tone.start(now)
   tone.stop(now + 0.55)

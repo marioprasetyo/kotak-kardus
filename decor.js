@@ -54,8 +54,15 @@ function deskLamp(scene) {
   batch(obj)
   return { obj, name: 'Lamp', kind: 'lamp', size: [0.137, 0.137, 0.19, 30], boxId: 2 }
 }
+// "Blirik": the speckled green kind that stood in every kitchen in Yogyakarta.
+function mug(scene) {
+  const obj = group(scene)
+  model(obj, 'mug')
+  batch(obj)
+  return { obj, name: 'Enamel mug', kind: 'study', size: [0.112, 0.088, 0.078, 40], boxId: 0 }
+}
 export function decor(scene) {
-  const things = [kite(scene), calendars(scene), deskLamp(scene)]
+  const things = [kite(scene), calendars(scene), deskLamp(scene), mug(scene)]
   for (const t of things) {
     if (t.wall) {
       batch(t.flat)

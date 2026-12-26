@@ -15,7 +15,9 @@ const layouts=[
  [0,-.045,.66,.40,0],[0,.135,.66,.22,0,Math.PI/2,.065],[-.135,-.12,.38,.29,0,0,.065],[.19,-.09,.26,.22,0,0,.065],[.19,-.09,.26,.22,0,0,.108],
  [0,0,.655,.485,0,Math.PI/2,.168],[.0,-.17,.56,.09,.1,.05,.198],
  // The lamp lies beside the shoes.
- [.175,0,.30,.47,Math.PI/2]
+ [.175,0,.30,.47,Math.PI/2],
+ // The mug stands on the diary, with its handle to the front.
+ [.256,-.132,.156,.226,0,-Math.PI/2,.043]
 ]
 export function pack(items,boxes){
  const bounds=new T.Box3(),v=new T.Vector3(),size=new T.Vector3()
@@ -87,7 +89,9 @@ const landings=[
  // The flat packs keep free space around them, so they can puff up where they lie: the pillow at the head.
  [-1.96,.71,.05],[-2.075,1.883,.0],[-1.65,1.72,-.13],[.004,.002,.12,25],[-.004,.003,-.1,26],[-1.80,1.232,1.60],[-1.665,2.10,.06],
  // The lamp stands between the sandals and the fan, clear of the closed boxes on both sides.
- [1.508,1.47,0]
+ [1.508,1.47,0],
+ // The mug rolls between the bus and the shoes, clear of the shoe box when that one is still closed.
+ [.632,2.07,-.24]
 ]
 const smooth=t=>{t=T.MathUtils.clamp(t,0,1);return t*t*(3-2*t)}
 const pourPivot=new T.Vector3(), axisY=new T.Vector3(0,1,0)

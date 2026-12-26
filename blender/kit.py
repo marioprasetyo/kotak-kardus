@@ -40,12 +40,13 @@ _paints = {}
 
 # How each surface takes light in the game. Above zero is polish, below zero is soft fibre.
 # At -1 cloth is thin enough for daylight to glow through it.
-FINISH = {'plain': .30, 'wood': .42, 'glaze': 1, 'cloth': -.55, 'print': -.55, 'plush': -.8, 'paper': 0, 'metal': .85, 'leather': .5, 'check': -.55, 'rib': -.55, 'floral': -.55, 'picture': -.55, 'card': 0}
+FINISH = {'plain': .30, 'wood': .42, 'glaze': 1, 'enamel': 1, 'cloth': -.55, 'print': -.55, 'plush': -.8, 'paper': 0, 'metal': .85, 'leather': .5, 'check': -.55, 'rib': -.55, 'floral': -.55, 'picture': -.55, 'card': 0}
 
 
-def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1):
-    """A hand-painted surface. kind: plain, wood, cloth, print, glaze, metal, plush or paper."""
-    key = (color, kind, second, strength, finish, repeat)
+def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1, crease=1.0):
+    """A hand-painted surface. kind: plain, wood, cloth, print, glaze, enamel, metal, plush or paper.
+    crease is how dark the painted corner shade gets: less than 1 keeps the inside of a white cup white."""
+    key = (color, kind, second, strength, finish, repeat, crease)
     if key in _paints:
         return _paints[key]
     m = bpy.data.materials.new(f'{kind}-{color:06x}')
@@ -210,6 +211,11 @@ def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1)
         c = mix(remap(cloud(scaled(1, 5, 5), 42, 3, .7), .60, .74, 0, .40 * k), c, pale)
     elif kind == 'glaze':
         c = mix(remap(cloud(scaled(1, 1, 1), 130, 1), .69, .75, 0, .32 * k), c, deep)
+    elif kind == 'enamel':
+        # Speckled kitchen enamel: a second colour that ran down through the first before it was fired.
+        run = cloud(scaled(.62, 1, 1), 30, 2, .46, 1.3)
+        c = mix(remap(run, .500, .530, 0, .96), c, rgb(second or 0xfff3dc))
+        c = mix(remap(cloud(scaled(1, 1, 1), 150, 1), .66, .69, 0, .85), c, base)
     elif kind == 'leather':
         # Soft creases and scuffs, as on a bag that has been to school every day.
         c = mix(remap(cloud(scaled(1, 1, 1), 95, 2, .6, .4), .50, .68, 0, .34 * k), c, deep)
@@ -239,7 +245,7 @@ def paint(color, kind='plain', second=None, strength=1.0, finish=None, repeat=1)
     for dist, amount in ((.10, .62), (.018, .55)):
         ao = n('ShaderNodeAmbientOcclusion', samples=12)
         ao.inputs['Distance'].default_value = dist
-        c = mix(remap(ao.outputs['AO'], .96, .12, 0, amount), c, mix(1.0, c, (.42, .25, .25), 'MULTIPLY'))
+        c = mix(remap(ao.outputs['AO'], .96, .12, 0, amount * crease), c, mix(1.0, c, (.42, .25, .25), 'MULTIPLY'))
     e = n('ShaderNodeEmission')
     link(c, e.inputs[0])
     link(e.outputs[0], n('ShaderNodeOutputMaterial').inputs[0])
@@ -519,8 +525,9 @@ def fuse(count, mat, voxel=.006, tris=3000, soften=5):
 
 # ---------------------------------------------------------------- finish
 
-def finish(name, size=512, pivot=(0, 0, 0), keep_uv=False, tris=0):
-    """Join the parts made so far, paint them into one picture and keep a single clean mesh."""
+def finish(name, size=512, pivot=(0, 0, 0), keep_uv=False, tris=0, grow=1):
+    """Join the parts made so far, paint them into one picture and keep a single clean mesh.
+    grow draws a small thing bigger than life: model it in its real size, and it is enlarged after painting."""
     global _parts
     bpy.ops.object.select_all(action='DESELECT')
     for o in _parts:
@@ -579,8 +586,8 @@ def finish(name, size=512, pivot=(0, 0, 0), keep_uv=False, tris=0):
     if 'co' in o.data.attributes:
         o.data.attributes.remove(o.data.attributes['co'])
     p = g(*pivot)
-    o.data.transform(Matrix.Translation(-p))
-    o.location = p
+    o.data.transform(Matrix.Scale(grow, 4) @ Matrix.Translation(-p))
+    o.location = p * grow
     me = o.data
     me.calc_loop_triangles()
     print(f'MADE {name}: {len(me.loop_triangles)} triangles, {size}px')

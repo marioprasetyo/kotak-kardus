@@ -120,7 +120,8 @@ try {
  await drag(x,y,248,447);await wait(675)
  assert.equal((await stats()).placed[0],0)
  await play([[1,[403,626]],[2,[496,388]],[3,[900,641]],[4,[907,427]]])
- await play([[13,[637,381]],[14,[982,427]],[16,[560,380]]])
+ await play([[13,[637,381]],[14,[982,427]],[16,[560,380]],[31,await at(-.5,.53,.93)]])
+ assert.equal((await stats()).placed[31],4)
  // The piles of books come apart from the top, one by one, into the bookcase.
  await play([21,19,17,15,22,20,18].map(i=>[i,'shelve']))
  const books=await stats()

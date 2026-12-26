@@ -29,11 +29,11 @@ Each object: one main colour, one or two companions, one small accent. The room 
 
   | Real width | Drawn | Examples (width x height, cm) |
   | --- | --- | --- |
-  | under 15 cm | 1.5 to 2 times | clock 22 x 32, pencil cup 12 x 26, duck 21 x 27 |
+  | under 15 cm | 1.5 to 2 times | clock 22 x 32, pencil cup 12 x 26, duck 21 x 27, enamel mug 22 x 16 |
   | 15 to 30 cm | about 1.5 times | diary 22 x 31, toy bus 31 x 22, a pair of shoes 25 x 30 |
   | over 30 cm | as in life | school bag 36 x 38, fan 39 x 47, lamp 28 x 45 |
 
-  Nothing you can hold is under 12 cm in its largest direction. Put it on the floor beside the duck and the bus and judge the size there, on a phone picture too.
+  Nothing you can hold is under 12 cm in its largest direction. Put it on the floor beside the duck and the bus and judge the size there, on a phone picture too. Model it in its real size and let `finish(..., grow=1.6)` enlarge it, so the proportions stay true.
 - Study two or three photos first. Decide what makes the silhouette recognisable at 60 pixels high, and exaggerate that a little.
 - Every edge is rounded: `block(..., r=)` at least 2 mm on small things, 5 to 12 mm on furniture.
 - Show how it is made: seams, stitches, feet, hinges, handles, thickness at every open edge.
@@ -59,14 +59,14 @@ One file per object, `blender/<name>.py`, with a function of the same name. `clo
 | Place something | `at(x, y, z, rx, ry, rz)`, `between(a, b)` |
 | Not quite round, with a dent | `lathe(..., wobble=fn(r, y, angle))` |
 | Leave out faces nobody can see (the skin inside a cup) | `hide=fn(centre, normal)` on any shape. It saves triangles and gives the rest more picture |
-| One object | `finish(name, size, tris=, pivot=)`. With a handle or spout on one side, `pivot` puts the middle of the whole thing at the middle of its footprint |
+| One object | `finish(name, size, tris=, pivot=, grow=)`. With a handle or spout on one side, `pivot` puts the middle of the whole thing at the middle of its footprint |
 | Several that share a picture | `piece(...)` for each, then `finish_pieces(name, size)`. `together=True` when they never part, `'below'` when one is put over another later |
 
-Paint kinds: `plain wood cloth print glaze metal plush leather paper card check rib floral picture`. Each kind also sets how the surface takes light:
+Paint kinds: `plain wood cloth print glaze enamel metal plush leather paper card check rib floral picture`. `enamel` runs a `second` colour through the first. `crease=.4` keeps the painted corner shade light, for the inside of a white cup. Each kind also sets how the surface takes light:
 
 | Finish | Value | Looks like |
 | --- | --- | --- |
-| glaze 1, metal .85 | above 0 is polish | mirrors the window softly |
+| glaze, enamel 1, metal .85 | above 0 is polish | mirrors the window softly |
 | leather .5, wood .42, plain .30 | | a dull shine at low angles |
 | paper, card 0 | | matt |
 | cloth, print, check, rib, floral -.55 | below 0 is fibre | soft light on the edges |
