@@ -81,10 +81,10 @@ import {pack, resetPacked, animateBox,resetBox,startPour,pour} from './unbox.js'
 import {cartons, belongings, poseBox} from "./packing.js"
 import { findSpot, push, span } from './place.js'
 import { glide, sway, dust } from './feel.js'
-const { fan, drawer, drawerLow, basket, deskDrawers, door, rightDoor, study, lamp } = makeRoom(scene)
+const { fan, drawer, drawerLow, basket, deskDrawers, door, rightDoor, study } = makeRoom(scene)
 const OPEN=1.192,CLOSED=.696
 import { look } from './look.js'
-import { mood, LAMP, twin } from './mesh.js'
+import { mood, bulb, twin } from './mesh.js'
 const draw = look(r, scene, cam)
 // Morning and evening. Only colours change, so switching costs nothing while you play.
 const morning = [hemi.color.clone(), hemi.groundColor.clone(), hemi.intensity, fill.color.clone(), fill.intensity, sun.color.clone(), sun.intensity, scene.background.clone()]
@@ -95,6 +95,13 @@ function setEvening(on) {
   const b = $('#time')
   b.setAttribute('aria-pressed', on)
   b.title = b.ariaLabel = on ? 'Back to morning (T)' : 'Evening light (T)'
+}
+// The warm pool of light sits wherever the lamp stands, and goes with it in your hand.
+function tickLamp(dt) {
+  const want = lamp === active || isHome(lamp) ? 1 : 0
+  bulb.on.value = reduced ? want : clamp(bulb.on.value + Math.sign(want - bulb.on.value) * dt * 3, Math.min(want, bulb.on.value), Math.max(want, bulb.on.value))
+  bulb.at.value.set(0, 0.3265, 0).applyQuaternion(lamp.obj.quaternion).add(lamp.obj.position)
+  return bulb.on.value !== want
 }
 function tickLight(dt) {
   const want = isEvening ? 1 : 0
@@ -110,10 +117,14 @@ function tickLight(dt) {
 }
 import { toys } from './toys.js'
 import { createMusic } from './music.js'
+import { bedding } from './bedding.js'
+import { decor } from './decor.js'
 const boxes=cartons(scene)
-const items=[...toys(scene),...belongings(scene),...study]
-const RAIL=6,DRAWER=7,SHELF=8,LOW=11,DESK=12,BASKET=14,CASE=15
-const isShelf=i=>i>=SHELF&&i<LOW,isCase=i=>i>=CASE,isDrawer=i=>i===DRAWER||i===LOW||i===DESK||i===DESK+1
+const bed=bedding(scene)
+const items=[...toys(scene),...belongings(scene),...study,...bed.items,...decor(scene)]
+const lamp=items.find(t=>t.kind==='lamp')
+const RAIL=6,DRAWER=7,SHELF=8,LOW=11,DESK=12,BASKET=14,CASE=15,WALL=17
+const isShelf=i=>i>=SHELF&&i<LOW,isCase=i=>i===CASE||i===CASE+1,isWall=i=>i>=WALL,hangs=i=>i===RAIL||isWall(i),isDrawer=i=>i===DRAWER||i===LOW||i===DESK||i===DESK+1
 const $ = (s) => document.querySelector(s),
   modal = $('dialog'),
   hint = $('#hint'),
@@ -142,7 +153,7 @@ const desiredPos = new T.Vector3(),
   destQ = new T.Quaternion()
 function focus(i) {
   leaveCloseUp()
-  closeBox=null;cutBtn.hidden=true
+  closeBox=closePack=null;cutBtn.hidden=true
   if (i!==0&&!active) hint.style.opacity = 0
   view = i
   const [x, y, z, a, b, c, f] = views[i]
@@ -236,10 +247,12 @@ function tickCloseUp(now) {
   }
 }
 let closeBox=null,opening=null,read=false
+// The flat pack the camera is close to, whether the button is tearing it, and when the camera goes back.
+let closePack=null,tearing=0,leaveAt=Infinity
 const cutBtn=$('#cut'),note=$('#letter')
 function roomView(){
  if(!active)hint.style.opacity=0
- closeBox=null
+ closeBox=closePack=null;tearing=0;leaveAt=Infinity
  cutBtn.hidden=true
  focus(0)
 }
@@ -247,9 +260,10 @@ function inspectBox(b){
  closeBox=b
  const eye=b.root.localToWorld(new T.Vector3(0,1.243,.274))
  desiredPos.copy(eye)
- base.setFromRotationMatrix(new T.Matrix4().lookAt(eye,new T.Vector3(b.x,.21,b.z),cam.up))
+ base.setFromRotationMatrix(new T.Matrix4().lookAt(eye,new T.Vector3(b.x,b.y+.197,b.z),cam.up))
  view=-1;leaveCloseUp()
  yaw=pitch=pan=0;desiredFov=48
+ cutBtn.querySelector('span').textContent='Cut tape'
  cutBtn.hidden=b.state!=='sealed'
  say('Swipe across the tape',6000)
 }
@@ -263,7 +277,7 @@ function cutTape(b){
 $('#saveLetter').onclick=()=>note.close()
 $('#read').onclick=()=>{if(opening)return;drop(-1);note.showModal()}
 note.onclose=()=>{if(opening?.state==='open')tipBox(opening)}
-cutBtn.onclick=()=>{if(closeBox)cutTape(closeBox)}
+cutBtn.onclick=()=>{if(closeBox)cutTape(closeBox);else if(closePack?.sealed)tearing=1}
 function tipBox(b){
  roomView()
  slideTo(b.x)
@@ -271,17 +285,17 @@ function tipBox(b){
  r.shadowMap.needsUpdate=true
  sound(true,31,true)
 }
-function landed(t,{angle,mat,below,turn,spot}){
+function landed(t,{angle,slot,below,turn,spot}){
  t.loose=true
- t.slot=mat?3:5
- t.turn=below?turn:angle-surfaces[t.slot].angle
+ t.slot=slot
+ t.turn=below?turn:angle-lying(t,slot)
  t.on=below
  if(below)t.spot=spot
  footprint(t,surfaces[t.slot])
  settle(t)
  if(!reduced){
    touchDown(t,.8)
-   sound(mat||!!t.hung||t.kind==='socks',t.speed)
+   sound(slot!==5||!!t.hung||t.kind==='socks',t.speed)
  }
 }
 function tickBoxes(dt){
@@ -292,7 +306,7 @@ function tickBoxes(dt){
    if(b.state==='gone'){
      opening=null
      progress()
-     say('Pick up an item from the floor',3700)
+     say(b.y>.1?'Tap a flat pack to tear it open':'Pick up an item from the floor',3700)
      r.shadowMap.needsUpdate=true
    }
    return
@@ -328,7 +342,7 @@ function handleBox(b){
 focus(0)
 // Surface bounds in metres. Each toy keeps its grip point and footprint.
 const surfaces = [
-  { name: 'Bed', y: 0.605, x0: -2.48, x1: -1.39, z0: 1.153, z1: 2.27, angle: 0.59, soft: true },
+  { name: 'Bed', y: 0.572, x0: -2.5, x1: -1.41, z0: 0.41, z1: 2.27, angle: 0.59, soft: true },
   { name: 'Desk', y: 0.795, x0:-1.168,x1:.267, z0: 0.134, z1: 0.724, angle: 0.13 },
   { name: 'Wardrobe', y: 0.564, x0: 0.853, x1: 1.866, z0: 0.14, z1: 0.678, angle: -0.34 },
   { name: 'Mat', y: 0.014, x0: -0.94, x1: 1.06, z0: 1.182, z1: 2.674, angle: 0.06, soft: true },
@@ -340,8 +354,16 @@ const surfaces = [
  {name:'Bottom drawer',y:.179,x0:.87,x1:2.49,z0:OPEN-.514,z1:OPEN-.04,angle:0,soft:true},
  ...deskDrawers.map(({position:{x}})=>({name:'Desk drawer',y:.6455,x0:x-.246,x1:x+.246,z0:.525,z1:.947,angle:0,soft:true})),
  {name:'Basket',y:.58,x0:2.037,x1:2.443,z0:.682,z1:1.036,angle:0,soft:true},
- ...[1.245,1.561].map(y=>({name:'Bookcase',y,x0:-2.704,x1:-1.996,z0:.014,z1:.236,angle:0}))
+ ...[1.245,1.561].map(y=>({name:'Bookcase',y,x0:-2.704,x1:-1.996,z0:.014,z1:.236,angle:0})),
+ // Walls. `along` is the direction you slide a picture in, from a to b, and y0 to y1 is the free part.
+ {name:'Wall',angle:Math.PI/2,x:-2.742,along:'z',a:.36,b:3.1,y0:1.02,y1:2.87},
+ {name:'Wall',angle:-Math.PI/2,x:2.742,along:'z',a:.86,b:3.1,y0:.93,y1:2.87},
+ {name:'Wall',angle:0,z:.034,along:'x',a:-2.72,b:-1.74,y0:1.97,y1:2.87},
 ]
+// Bedding and folded cloth lie straight. Toys lie the way a child leaves them.
+const lying=(t,i)=>t.square?0:surfaces[i].angle
+// The bare mattress is lower than the made bed, and the head end only has its thin sheet.
+const heightAt=(i,z,deep)=>i?surfaces[i].y:!bed.made?.572:z+deep*.5<.94?.586:.606
 const clamp = T.MathUtils.clamp
 const extents = [
   [0.155, 0.13, 0.204, 35],
@@ -353,8 +375,6 @@ const extents = [
 // Things that never move, as turned blocks: [surface, x, z, half width, half depth, turn, height].
 // An item lower than the height passes underneath.
 const obstacles = [
-  [0, -2.308, 1.23, 0.112, 0.375, -0.16, 0],
-  [1, LAMP[0], LAMP[2], 0.088, 0.088, 0, 0],
   [5, -0.499, 0.93, 0.185, 0.185, 0.15, 0],
   // Room for the bottom drawer to slide open above.
   [5, 1.68, 1, 0.9, 0.28, 0, 0.15],
@@ -426,6 +446,8 @@ const motion = {
   lift: 0, raise: [0, 0], depth: [2, 0], goalDepth: 2, goalOff: new T.Vector3(),
   off: [[0, 0], [0, 0], [0, 0]], tilt: [[0, 0], [0, 0]], yaw: [0, 0], goalYaw: 0, last: new T.Vector3(),
   waits: -1, since: 0, place: '', near: '',
+  // What a cover would go over if you let go now.
+  dress: null,
 }
 const LIFT = 0.07
 const puffs = dust(scene)
@@ -438,7 +460,8 @@ const favorites = [
   [3, 5, BASKET],
   [1, 2, CASE, CASE + 1],
 ]
-const matched=t=>!t.loose&&(t.kind==='study'?[1,2,4].includes(t.slot)||isShelf(t.slot)||isCase(t.slot): t.kind==='clothes'?t.slot===RAIL||isDrawer(t.slot)||isShelf(t.slot):t.kind==='socks'?isDrawer(t.slot)||isShelf(t.slot)||t.slot===BASKET:t.kind==='shoes'?isShelf(t.slot)||t.slot===2||t.slot===5:favorites[t.index].includes(t.slot))
+const isHome=t=>t.worn||(t.slot>=0&&!t.loose&&!t.sealed&&t.kind!=='linen')
+const matched=t=>t.worn||isHome(t)&&(t.kind==='bedding'?t.slot===0:t.kind==='decor'?isWall(t.slot):t.kind==='lamp'?[1,4,CASE,CASE+1].includes(t.slot)||isShelf(t.slot):t.kind==='study'?[1,2,4].includes(t.slot)||isShelf(t.slot)||isCase(t.slot): t.kind==='clothes'?t.slot===RAIL||isDrawer(t.slot)||isShelf(t.slot):t.kind==='socks'?isDrawer(t.slot)||isShelf(t.slot)||t.slot===BASKET:t.kind==='shoes'?isShelf(t.slot)||t.slot===2||t.slot===5:favorites[t.index].includes(t.slot))
 const actions=$('#actions')
 
 
@@ -466,6 +489,44 @@ function sound(soft, weight, pickup = false) {
   src.connect(speaker.objects)
   src.start()
 }
+// Short bursts of noise through a filter: plastic tearing, air rushing in, cloth sliding over cloth.
+function hiss(duration, from, to, loud, grain, kind = 'bandpass') {
+  if (!context || !$('#foley').checked) return
+  const now = context.currentTime,
+    buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate),
+    wave = buffer.getChannelData(0)
+  let crackle = 1
+  for (let j = 0; j < wave.length; j++) {
+    const u = j / wave.length
+    if (grain && j % 90 === 0) crackle = Math.random() < grain ? 0.25 + Math.random() : 0.12
+    wave[j] = (Math.random() * 2 - 1) * crackle * Math.min(1, u * 14) * (1 - u) ** 1.4
+  }
+  const src = context.createBufferSource(),
+    filter = context.createBiquadFilter(),
+    level = context.createGain()
+  src.buffer = buffer
+  filter.type = kind
+  filter.Q.value = 0.8
+  filter.frequency.setValueAtTime(from, now)
+  filter.frequency.exponentialRampToValueAtTime(to, now + duration)
+  level.gain.value = loud
+  src.connect(filter).connect(level).connect(speaker.objects)
+  src.start()
+}
+let ripped = 0
+function rip(more) {
+  // One little tear for every few centimetres, so the sound follows your finger.
+  ripped += more
+  if (ripped < 0.05) return
+  hiss(0.07 + Math.min(0.09, ripped), 1500 + Math.random() * 500, 2300, 0.075, 0.55)
+  ripped = 0
+  navigator.vibrate?.(5)
+}
+function whoosh() {
+  hiss(0.16, 2100, 1300, 0.08, 0.5)
+  hiss(0.75, 240, 720, 0.2, 0, 'lowpass')
+}
+const slip = () => hiss(0.42, 520, 1150, 0.075, 0)
 // A few things answer with their own small voice: the duck squeaks and the clock rings once.
 function voice(t) {
   if (!context || !$('#foley').checked || (t.index !== 1 && t.index !== 4)) return
@@ -490,6 +551,7 @@ function tallness(obj) {
   })
   return box.max.y
 }
+const folds = (t) => t.kind === 'clothes' || t.kind === 'linen'
 items.forEach((t, i) => {
   const [w, d, height, speed] = t.size||extents[i]
   t.boxId??=0
@@ -508,9 +570,11 @@ items.forEach((t, i) => {
     give: [0, 0],
     perk: [0, 0],
     light: [0, 0],
-    plush: i === 0 || t.kind === 'clothes' || t.kind === 'socks',
+    plush: t.plush || i === 0 || t.kind === 'clothes' || t.kind === 'socks',
   })
-  if (t.book) {
+  if (t.sizes) {
+    // Pillow and bolster know their own size: flat in the plastic, or full of air.
+  } else if (t.book) {
     // The schoolbooks stand in their box. The diary lies in its own.
     t.tip = [i === 2 ? 1 : 0, 0]
     t.sink = 0
@@ -519,8 +583,8 @@ items.forEach((t, i) => {
     animateBook(t, 0)
   } else {
     t.tall = tallness(t.flat || t.obj)
-    // Folded clothes can carry other things.
-    t.top = t.flat ? t.tall * 0.8 : 0
+    // Folded cloth can carry other things.
+    t.top = folds(t) ? t.tall * 0.8 : 0
   }
   t.obj.traverse((m) => {
     if (m.isMesh && m.material.vertexColors) m.userData.plain = m.material
@@ -537,6 +601,7 @@ const finish = $('#finish'),
   memory = $('#memory')
 let complete = false,
   openAt = Infinity
+bed.reset()
 pack(items,boxes)
 for(const t of items)resetPacked(t,boxes)
 progress()
@@ -544,7 +609,7 @@ function progress() {
   const score = items.filter(matched).length
   $('#stars').textContent = score
   $('#stars').parentElement.setAttribute('aria-label', score + ' out of '+items.length+' stars')
-  const n = items.filter((a) => a.slot >= 0&&!a.loose).length
+  const n = items.filter(isHome).length
   dots.forEach((d,i)=>{
    const empty=boxes[i].state==='gone'
    d.classList.toggle('done',empty)
@@ -600,7 +665,7 @@ function cast(x, y) {
   ndc.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2)
   ray.setFromCamera(ndc, cam)
 }
-const clickable = [lamp,...openers.keys(),...boxes.map(b=>b.root)]
+const clickable = [...openers.keys(),...boxes.map(b=>b.root)]
 const owner=new Map(items.map(t=>[t.obj,t]))
 function visibleHit(h){
  if(h.object.material.transparent)return false
@@ -612,9 +677,9 @@ function hit(x, y) {
   if(opening)return
   cast(x, y)
   // Sealed and opening cartons own the whole hit area, including the tape.
-  const targets=closeBox?[closeBox.root]:clickable.slice()
+  const targets=closePack?[]:closeBox?[closeBox.root]:clickable.slice()
   for(const t of items){
-    if(!t.obj.visible||t.slot<0||closeBox)continue
+    if(!t.obj.visible||t.slot<0||closeBox||(closePack&&t!==closePack))continue
 
     targets.push(t.obj)
   }
@@ -622,7 +687,7 @@ function hit(x, y) {
   if (!found) return
   let root = found.object
   while (root.parent !== scene) root = root.parent
-  if(root===lamp||openers.has(root))return root
+  if(openers.has(root))return root
  const boxId=boxes.findIndex(b=>b.root===root)
  if(boxId>=0)return boxes[boxId]
  const toy=owner.get(root)
@@ -630,12 +695,12 @@ function hit(x, y) {
  if(!toy)return
  const closed=needs(toy.slot).find(o=>!o.on)
  if(closed)return closed.obj
- if(toy.hung||toy.book)grip.set(0,toy.height,0)
+ if(toy.hung||toy.book)grip.set(0,toy.wall?.02:toy.height,0)
   else grip.copy(found.point).sub(toy.obj.position)
   grip.y = clamp(grip.y, 0.012, toy.height * 2)
   return toy
 }
-const flatAngle = (t, zone, on) => (on ? facing(on) : surfaces[zone].angle) + t.turn
+const flatAngle = (t, zone, on) => (on ? facing(on) : lying(t, zone)) + t.turn
 // The way an item faces when it rests, whatever it is standing on.
 const facing = (t) => flatAngle(t, t.slot, t.on)
 const riders = (t) => items.filter((o) => o.on === t)
@@ -644,7 +709,7 @@ const stackTall = (t) => Math.max(t.tall, ...riders(t).map((o) => t.top + stackT
 const within = (t, o) => o === t || (o.on ? within(t, o.on) : false)
 const onGround = (i) => i === 3 || i === 5
 function footprint(t, s) {
-  ;[t.dx, t.dz] = span(t.w, t.d, s.angle + t.turn)
+  ;[t.dx, t.dz] = span(t.w, t.d, lying(t, surfaces.indexOf(s)) + t.turn)
 }
 const block = (t, x, z, a) => ({ x, z, w: t.w, d: t.d, a })
 // Everything already standing on a surface. The rug and the floor are one ground.
@@ -652,12 +717,12 @@ function standing(t, i) {
   const list = items.filter((o) => o !== t && !o.on && (o.slot === i || (onGround(i) && onGround(o.slot)))).map((o) => block(o, o.rest.x, o.rest.z, facing(o)))
   for (const [zone, x, z, w, d, a, under] of obstacles)
     if ((zone === i || (onGround(i) && onGround(zone))) && (!under || stackTall(t) > under)) list.push({ x, z, w, d, a })
-  if (onGround(i)) for (const { root: b, yaw } of boxes) if (b.visible) list.push({ x: b.position.x, z: b.position.z, w: 0.375, d: 0.285, a: yaw })
+  for (const { root: b, yaw, y } of boxes) if (b.visible && (y > 0.1 ? i === 0 : onGround(i))) list.push({ x: b.position.x, z: b.position.z, w: 0.375, d: 0.285, a: yaw })
   return list
 }
 // Can `s` carry `t` on top?
 function carries(s, t) {
-  if (!s.top || s.slot < 0 || s.flight || s.hung?.visible || within(t, s) || s.slot === RAIL) return false
+  if (!s.top || s.slot < 0 || s.flight || s.hung?.visible || within(t, s) || hangs(s.slot)) return false
   if (!isReady(s.slot)) return false
   return t.w * t.d < s.w * s.d * 2.4 && s.rest.y + s.top + stackTall(t) < (ceilings[s.slot] ?? 2.2)
 }
@@ -673,13 +738,13 @@ function pixelsAway(x, y, z, part) {
   proj.set(x + grip.x * part, y + grip.y * part, z + grip.z * part).project(cam)
   return Math.hypot((proj.x - ndc.x) * innerWidth * 0.5, (proj.y - ndc.y) * innerHeight * 0.5)
 }
-const alike = (a, b) => !!a.book === !!b.book && !!a.flat === !!b.flat
+const alike = (a, b) => !!a.book === !!b.book && folds(a) === folds(b)
 // The top of the pile the pointer touches. From a low angle you see the side of a pile more than its
 // top, so pointing at any part of it counts. Only for the same kind: book on book, shirt on shirt.
 const local = new T.Ray(),
   solid = new T.Box3()
 function pileAt(t) {
-  if (!t.book && !t.flat) return null
+  if (!t.book && !folds(t)) return null
   let far = Infinity,
     found = null
   for (const s of items) {
@@ -711,7 +776,16 @@ function landAt(t, x, y) {
   motion.refused = ''
   if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) return -1
   cast(x, y)
-  motion.near = furniture()
+  motion.near = t.wall || t.kind === 'bedding' ? '' : furniture()
+  motion.dress = null
+  if (t.wall) {
+    const wall = wallAt(t)
+    if (wall >= 0) return wall
+  }
+  if (t.goes) {
+    const zone = dressAt(t)
+    if (zone >= 0 || motion.refused) return zone
+  }
   // Books lie down, unless a shelf below makes them stand.
   if (t.book) pose(t, false)
   let best = Infinity,
@@ -765,7 +839,7 @@ function landAt(t, x, y) {
   const near = Math.max(48, innerHeight * 0.09)
   for (const i of [0, 1, 4, 5]) {
     const s = surfaces[i],
-      a = s.angle + t.turn,
+      a = lying(t, i) + t.turn,
       [hx, hz] = span(t.w, t.d, a)
     const area = { x0: s.x0 + hx, x1: s.x1 - hx, z0: s.z0 + hz, z1: s.z1 - hz }
     // The stool is small. Bigger things may hang over its edge a little.
@@ -791,7 +865,7 @@ function landAt(t, x, y) {
       best = score
       motion.on = null
       id = i
-      dest.set(free.x, s.y, free.z)
+      dest.set(free.x, heightAt(i, free.z, hz), free.z)
       if (i === 5) {
         // Standing partly on the rug counts as standing on it, so nothing sinks into its edge.
         const me = block(t, free.x, free.z, a)
@@ -802,6 +876,177 @@ function landAt(t, x, y) {
   }
   if (id >= 0) motion.refused = ''
   return id
+}
+// Hanging something on a wall: the free place closest to where you point.
+function wallAt(t) {
+  const { direction: d, origin: o } = ray.ray
+  for (let i = WALL; i < surfaces.length; i++) {
+    const s = surfaces[i],
+      flat = s.along === 'z' ? 'x' : 'z',
+      k = (s[flat] - o[flat]) / d[flat]
+    if (!(k > 0 && k < 12)) continue
+    const at = o[s.along] + d[s.along] * k,
+      y = o.y + d.y * k
+    if (at < s.a - 0.1 || at > s.b + 0.1 || y < s.y0 - 0.12 || y > s.y1 + 0.1) continue
+    if (hangAt(t, i, at, y)) return i
+    motion.refused = 'No room here'
+    motion.wrong = new T.Vector3(s.x ?? at, y, s.z ?? at)
+    return -1
+  }
+  return -1
+}
+function hangAt(t, i, at, y) {
+  const s = surfaces[i],
+    [half, up, down] = t.face,
+    a0 = s.a + half, a1 = s.b - half,
+    y0 = s.y0 + down, y1 = s.y1 - up
+  if (a0 > a1 || y0 > y1) return false
+  const others = items.filter((o) => o !== t && o.slot === i),
+    clear = (a, b) => others.every((o) => Math.abs(a - o.rest[s.along]) >= half + o.face[0] + 0.01 || b + up + 0.01 < o.rest.y - o.face[2] || b - down - 0.01 > o.rest.y + o.face[1])
+  const x = clamp(at, a0, a1), h = clamp(y, y0, y1)
+  for (let r = 0; r <= 1.2; r += 0.05)
+    for (let n = 0; n < (r ? 24 : 1); n++) {
+      const a = clamp(x + r * Math.cos((n * Math.PI) / 12), a0, a1),
+        b = clamp(h + r * Math.sin((n * Math.PI) / 12), y0, y1)
+      if (!clear(a, b)) continue
+      dest.set(s.x ?? a, b, s.z ?? a)
+      return true
+    }
+  return false
+}
+// A cover looks for its own thing: the bed cover for the bed, a pillow cover for its pillow.
+function dressAt(t) {
+  const { direction: d, origin: o } = ray.ray,
+    host = t.goes
+  if (host.bed) {
+    const p = under(surfaces[0].y, 0)
+    if (!p || p.x < -2.6 || p.x > -1.3 || p.z < 0.3 || p.z > 2.36) return -1
+    if (boxes.some((b) => b.y > 0.1 && b.state !== 'gone')) return -1
+    motion.dress = host
+    dest.set(-1.96, surfaces[0].y + 0.1, 1.45)
+    return 0
+  }
+  if (host.slot < 0 || !isReady(host.slot)) return -1
+  const a = facing(host), c = Math.cos(a), n = Math.sin(a),
+    x = o.x - host.rest.x, z = o.z - host.rest.z
+  local.origin.set(x * c - z * n, o.y - host.rest.y, x * n + z * c)
+  local.direction.set(d.x * c - d.z * n, d.y, d.x * n + d.z * c)
+  solid.min.set(-host.w - 0.03, -0.02, -host.d - 0.03)
+  solid.max.set(host.w + 0.03, host.tall + 0.05, host.d + 0.03)
+  if (!local.intersectBox(solid, spot)) return -1
+  const why = host.sealed ? 'Tear the plastic off first' : riders(host).some((r) => r !== t) ? 'Take the things off it first' : ''
+  dest.copy(host.rest).y += host.tall + 0.02
+  if (why) {
+    motion.refused = why
+    motion.wrong = dest.clone()
+    return -1
+  }
+  motion.dress = host
+  return host.slot
+}
+// The cover is on: the folded one is used up, and what it covers has changed its look.
+function putOn(t, host) {
+  Object.assign(t, { flight: null, slot: -1, on: null, loose: false, worn: true })
+  bed.wear(t, reduced)
+  slip()
+  if (host.bed) {
+    surfaces[0].y = 0.606
+    // Whatever lies on the bed hops up while the cover slides under it, from the foot to the head.
+    for (const o of items) if (o.slot === 0 && !o.on && o !== active) hop(o, o.rest.x, heightAt(0, o.rest.z, o.dz), o.rest.z, 0.1, (2.3 - o.rest.z) * 0.22)
+    t.rest.set(-1.96, 0.62, 1.4)
+  } else {
+    host.give[1] += reduced ? 0 : 4
+    host.loose = false
+    t.rest.copy(host.rest)
+  }
+  reward(t, true)
+  progress()
+  r.shadowMap.needsUpdate = true
+  const [pillow, bolster] = bed.items
+  if (bed.items.every((o) => !o.goes || o.worn) && (pillow.slot || bolster.slot)) say('Now put the pillow and the bolster on the bed', 4200)
+}
+// A small jump to a new place, without the thud of being dropped.
+function hop(t, x, y, z, arc, wait = 0) {
+  const q = new T.Quaternion().setFromAxisAngle(T.Object3D.DEFAULT_UP, facing(t))
+  t.rest.set(x, y, z)
+  if (reduced) return settle(t)
+  t.flight = { start: t.obj.position.clone(), from: t.obj.quaternion.clone(), to: q, duration: 0.42, age: -wait, valid: false, quiet: true, arc }
+}
+// Tearing. Tapping a flat pack brings the camera close, then you swipe along its red strip.
+const canTear = (t) => t.sealed && !t.on && [0, 1, 3, 5].includes(t.slot)
+// Where the pillow will lie once it is full of air.
+function roomToGrow(t) {
+  const ground = onGround(t.slot),
+    s = surfaces[ground ? 5 : t.slot],
+    [w, d] = t.sizes[1],
+    [hx, hz] = span(w, d, t.turn),
+    others = standing(t, t.slot)
+  return findSpot({ x: t.rest.x, z: t.rest.z, w, d, a: t.turn }, { x0: s.x0 + hx, x1: s.x1 - hx, z0: s.z0 + hz, z1: s.z1 - hz }, others, 0.95)
+}
+function inspectPack(t) {
+  closePack = t
+  leaveAt = Infinity
+  const long = t.axis === 'x' ? 1.02 : 1.16
+  const eye = new T.Vector3(t.rest.x * 0.985, t.rest.y + long, t.rest.z + 0.42)
+  view = -1
+  leaveCloseUp()
+  desiredPos.copy(eye)
+  base.setFromRotationMatrix(new T.Matrix4().lookAt(eye, spot.copy(t.rest).setY(t.rest.y + 0.03), cam.up))
+  yaw = pitch = pan = 0
+  desiredFov = 48
+  cutBtn.querySelector('span').textContent = 'Tear open'
+  cutBtn.hidden = false
+  say('Swipe along the red strip', 6000)
+}
+// The strip as it lies on the screen, so a swipe follows it whichever way the pack is turned.
+function stripOnScreen(t) {
+  const half = t.axis === 'x' ? 0.285 : 0.335,
+    end = (k) => {
+      proj.set(t.axis === 'x' ? half * k : 0, 0.03, t.axis === 'x' ? 0 : half * k).applyMatrix4(t.obj.matrixWorld).project(cam)
+      return [(proj.x * innerWidth) / 2, (-proj.y * innerHeight) / 2]
+    },
+    [a, b] = [end(-1), end(1)]
+  return [b[0] - a[0], b[1] - a[1]]
+}
+function tearBy(t, dx, dy) {
+  const [x, y] = stripOnScreen(t),
+    long = Math.hypot(x, y) || 1,
+    go = (dx * x + dy * y) / long / (long * 0.86)
+  const more = bed.pull(t, drag.torn + Math.abs(go), go < 0 ? -1 : 1)
+  if (more) rip(more)
+  if (t.torn > 0.93) burst(t)
+}
+function burst(t) {
+  t.turn = Math.round(t.turn / (Math.PI / 4)) * (Math.PI / 4)
+  const free = roomToGrow(t)
+  tearing = 0
+  cutBtn.hidden = true
+  drag = null
+  // A pillow that is still growing throws no shadow yet: an outdated one would ripple over it.
+  t.puffing = !reduced
+  castShadows(t, !t.puffing)
+  r.shadowMap.needsUpdate = true
+  bed.burst(t, reduced)
+  footprint(t, surfaces[t.slot])
+  if (free) hop(t, free.x, t.rest.y, free.z, 0.05)
+  whoosh()
+  if (!reduced) puffs.puff(t.rest.x, t.rest.y, t.rest.z, t.w, t.d, 1.3)
+  leaveAt = performance.now() + 1700
+  hint.style.opacity = 0
+  progress()
+}
+function tickPack(now, dt) {
+  const t = closePack
+  if (!t) return
+  if (tearing) {
+    const more = bed.pull(t, t.torn + dt * (reduced ? 50 : 1.9), 1)
+    if (more) rip(more)
+    if (t.torn > 0.93) burst(t)
+  }
+  if (now < leaveAt) return
+  roomView()
+  const cover = bed.items.find((o) => o.goes === t)
+  say(cover.worn ? 'So soft!' : 'Now dress it: drop the ' + cover.name.toLowerCase() + ' on it', 4600)
 }
 function castShadows(t, on) {
   t.obj.traverse((m) => {
@@ -815,10 +1060,11 @@ function select(t, x, y) {
   t.flight = null
   actions.hidden = false
   $('#hang').hidden = !t.hung
-  $('#fold').hidden = !t.kind || t.kind === 'study' || t.kind === 'shoes'
+  $('#hang').title = t.wall ? 'Hang on the wall (H)' : 'Hang on the wardrobe rail (H)'
+  $('#fold').hidden = t.kind !== 'clothes' && t.kind !== 'socks'
   $('#fold').textContent = t.hung ? 'Fold into drawer' : 'Put in drawer'
-  $('#shelve').hidden = t.kind !== 'shoes' && !t.book
-  $('#shelve').textContent = t.book ? 'Put in bookcase' : 'Put on shelf'
+  $('#shelve').hidden = t.kind !== 'shoes' && !t.book && !homes[t.kind]
+  $('#shelve').textContent = t.goes ? 'Put on the ' + t.goes.name.toLowerCase() : homes[t.kind] || (t.book ? 'Put in bookcase' : 'Put on shelf')
   t.savedTurn = t.turn
   hovered = null
   hover.hidden = true
@@ -844,7 +1090,7 @@ function select(t, x, y) {
   t.give[1] -= reduced ? 0 : t.plush ? 1.5 : 0.7
   castShadows(t, false)
   r.shadowMap.needsUpdate = true
-  say(t.name + (t.hung ? ' · Rail, drawer or shelf' : ''), Infinity)
+  say(t.name + (t.goes ? ' · Drop it on the ' + t.goes.name.toLowerCase() : t.wall ? ' · Any wall' : t.hung ? ' · Rail, drawer or shelf' : ''), Infinity)
   t.shadow.position.copy(t.rest).y += shadowFloor
   if (view === 1) roomView()
   sound(true, t.speed, true)
@@ -858,7 +1104,7 @@ function follow(x, y) {
     zone = landAt(t, x, y - motion.lift),
     { direction, origin } = ray.ray
   form(t, zone)
-  const place = zone < 0 ? motion.refused : motion.on ? 'On ' + (motion.on.name.startsWith('School') ? 'the ' : '') + motion.on.name.toLowerCase() : surfaces[zone].name
+  const place = zone < 0 ? motion.refused : motion.dress ? 'Put it on the ' + motion.dress.name.toLowerCase() : motion.on ? 'On ' + (motion.on.name.startsWith('School') ? 'the ' : '') + motion.on.name.toLowerCase() : surfaces[zone].name
   if (zone !== motion.zone || place !== motion.place) {
     motion.zone = zone
     motion.place = place
@@ -867,7 +1113,9 @@ function follow(x, y) {
   const wrong = zone < 0 && motion.refused
   if (zone >= 0 || wrong) {
     held.copy(wrong ? motion.wrong : dest)
-    held.y += zone === RAIL ? 0.027 : LIFT
+    held.y += zone === RAIL ? 0.027 : isWall(zone) ? 0 : LIFT
+    // Pictures float a little in front of their wall.
+    if (isWall(zone)) held.addScaledVector(spot.set(Math.sin(surfaces[zone].angle), 0, Math.cos(surfaces[zone].angle)), 0.07)
     // Wait in front of a closed door or drawer until it has opened.
     if (zone >= 0 && !isReady(zone)) held.z = Math.max(held.z, surfaces[zone].z1 > 0.7 ? 1.05 : 0.93)
     held.add(grip)
@@ -888,9 +1136,9 @@ function follow(x, y) {
     if (direction.y < 0) far = Math.min(far, (0.05 + grip.y - origin.y) / direction.y)
     motion.goalDepth = Math.max(0.9, far)
   }
-  if (zone >= 0) motion.goalYaw = zone === RAIL ? surfaces[zone].angle : flatAngle(t, zone, motion.on)
+  if (zone >= 0) motion.goalYaw = hangs(zone) ? surfaces[zone].angle : motion.dress ? (motion.dress.bed ? 0 : facing(motion.dress)) : flatAngle(t, zone, motion.on)
   // The shadow marks the landing place. It glides there, unless the height changes.
-  t.shadow.visible = zone >= 0 && zone !== RAIL
+  t.shadow.visible = zone >= 0 && !hangs(zone)
   if (t.shadow.visible && Math.abs(t.shadow.position.y - dest.y - shadowFloor) > 0.03) t.shadow.position.copy(dest).y += shadowFloor
   t.shadow.material.opacity = 0.36
 }
@@ -899,13 +1147,13 @@ function settle(t) {
   t.obj.position.copy(t.rest)
   t.obj.scale.setScalar(1)
   t.obj.rotation.set(t.slot < 0 ? t.packed.tilt : 0, t.slot < 0 ? t.packed.yaw : facing(t), 0)
-  t.shadow.visible = t.slot >= 0 && t.slot !== RAIL
+  t.shadow.visible = t.slot >= 0 && !hangs(t.slot)
   t.shadow.position.copy(t.rest).y += shadowFloor
   t.shadow.rotation.z = t.obj.rotation.y
   t.shadow.material.opacity = 0.51
   if (t.book && t.slot < 0) t.upright = t.index !== 2
   form(t, t.slot, !t.book || t.slot < 0)
-  castShadows(t, true)
+  castShadows(t, !t.puffing)
   t.flight = null
   if (t.slot < 0) resetPacked(t, boxes)
   carry(t)
@@ -939,10 +1187,11 @@ function drop(zone = -1) {
   if (!active) return
   const t = active,
     award = !matched(active),
-    on = zone >= 0 ? motion.on : null
+    on = zone >= 0 ? motion.on : null,
+    dress = zone >= 0 ? motion.dress : null
   actions.hidden = true
   if (zone < 0) t.turn = t.savedTurn
-  if (zone === RAIL) t.turn = 0
+  if (hangs(zone) || dress) t.turn = 0
   if (zone >= 0) {
     needs(zone).forEach((o) => openUp(o))
     unloose(t)
@@ -953,7 +1202,7 @@ function drop(zone = -1) {
   }
   motion.on = t.on
   form(t, t.slot)
-  if (t.slot !== RAIL) footprint(t, surfaces[t.slot])
+  if (!hangs(t.slot)) footprint(t, surfaces[t.slot])
   if (!isShelf(t.slot) && !isCase(t.slot)) t.lie = false
   const p = t.obj.position,
     along = Math.hypot(p.x - t.rest.x, p.z - t.rest.z),
@@ -969,9 +1218,10 @@ function drop(zone = -1) {
     age: 0,
     valid: zone >= 0,
     award,
+    dress,
     arc: straight ? 0 : Math.min(0.34, p.distanceTo(t.rest) * 0.2),
   }
-  t.shadow.visible = t.slot !== RAIL
+  t.shadow.visible = !hangs(t.slot) && !dress
   t.shadow.position.copy(t.rest).y += shadowFloor
   active = null
   drag = null
@@ -989,7 +1239,7 @@ function touchDown(t, strength) {
   if (reduced) return
   t.give[1] += (t.plush ? 3.4 : 1.7) * strength
   const under = surfaces[t.slot]
-  if (t.slot !== RAIL && !sliderAt.has(t.slot)) puffs.puff(t.rest.x, t.rest.y, t.rest.z, t.dx, t.dz, strength * (under.soft ? 0.5 : 1))
+  if (!hangs(t.slot) && !sliderAt.has(t.slot)) puffs.puff(t.rest.x, t.rest.y, t.rest.z, t.dx, t.dz, strength * (under.soft ? 0.5 : 1))
   if (t.on) t.on.give[1] += t.on.plush ? 1.6 : 0.4
   if (!under.soft && !t.on) return
   for (const o of items) {
@@ -1001,7 +1251,7 @@ function touchDown(t, strength) {
 function form(t,zone,instant=false){
  if(t.book)return turnBook(t,zone,instant||reduced)
  if(!t.hung)return
- const hang=zone===RAIL
+ const hang=hangs(zone)
  if(t.hung.visible===hang&&!instant)return
  t.hung.visible=hang
  t.flat.visible=!hang
@@ -1054,7 +1304,7 @@ function animateBook(t, dt) {
 function fitStorage(t,id,x,z){
  const s=surfaces[id]
  if(id===RAIL){
-  if(!t.hung||riders(t).length)return false
+  if(!t.hung||t.wall||riders(t).length)return false
   const hung=items.filter(o=>o!==t&&o.slot===RAIL)
   const spacing=.211
   const wanted=clamp(x,.958,1.734)
@@ -1071,7 +1321,7 @@ function fitStorage(t,id,x,z){
  const what=isDrawer(id)?'the drawer':id===BASKET?'the basket':isCase(id)?'the bookcase':'this shelf'
  if(inTheWay){motion.refused=inTheWay.name+' is in the way';return false}
  if(s.y+stackTall(t)>ceilings[id]){motion.refused='Too tall for '+what;return false}
- const [dx,dz]=span(t.w,t.d,s.angle+t.turn)
+ const [dx,dz]=span(t.w,t.d,lying(t,id)+t.turn)
  const l=s.x0+dx,r=s.x1-dx,n=s.z0+dz,f=s.z1-dz
  if(l>r||n>f){motion.refused='Too big for '+what;return false}
  // Books line up along the front.
@@ -1093,11 +1343,39 @@ function fitStorage(t,id,x,z){
  if(best===Infinity)motion.refused='No room here'
  return best!==Infinity
 }
+// One press puts a thing where it belongs, for anyone who cannot drag.
+const homes={linen:'Put it on',bedding:'Put on the bed',lamp:'Put on the desk'}
+function quickHang(){
+ const t=active
+ if(!t)return
+ if(!t.wall)return quickStore(RAIL)
+ motion.on=motion.dress=null;motion.refused=''
+ for(const [i,a,y] of t.name==='Kite'?[[WALL+1,1.4,2.1],[WALL,2,2.1]]:[[WALL,1.11,1.9],[WALL+1,2.2,1.9]])if(hangAt(t,i,a,y))return drop(i)
+ say('No space there yet',2600)
+}
+function quickHome(){
+ const t=active,host=t.goes
+ motion.on=motion.dress=null;motion.refused=''
+ if(host){
+  const why=host.bed?(boxes.some(b=>b.y>.1&&b.state!=='gone')?'Open the box on the bed first':''):host.slot<0?'Its '+host.name.toLowerCase()+' is still in a box':host.sealed?'Tear the plastic off first':riders(host).length?'Take the things off it first':''
+  if(why)return say(why,3000)
+  if(host.bed)dest.set(-1.96,surfaces[0].y+.1,1.45)
+  else dest.copy(host.rest).y+=host.tall+.02
+  motion.dress=host
+  return drop(host.bed?0:host.slot)
+ }
+ const i=t.kind==='lamp'?1:0,s=surfaces[i],[x,z]=i?[-1.03,.25]:t.name==='Pillow'?[-1.96,.68]:[-2.28,1.4]
+ t.turn=0
+ const a=lying(t,i),[hx,hz]=span(t.w,t.d,a),free=findSpot(block(t,x,z,a),{x0:s.x0+hx,x1:s.x1-hx,z0:s.z0+hz,z1:s.z1-hz},standing(t,i),1)
+ if(!free)return say('No space there yet',2600)
+ dest.set(free.x,heightAt(i,free.z,hz),free.z)
+ drop(i)
+}
 function quickStore(id){
  const t=active
  if(!t)return
  const ids=id===SHELF?[SHELF,SHELF+1,SHELF+2]:id===CASE?[CASE+1,CASE]:id===DRAWER?[DRAWER,LOW,DESK+1,DESK]:[id]
- motion.on=null;motion.refused=''
+ motion.on=motion.dress=null;motion.refused=''
  for(const i of ids){
   const s=surfaces[i]
   if(!fitStorage(t,i,i===RAIL?1.67:s.x0+.03,i===RAIL?0:(s.z0+s.z1)/2))continue
@@ -1108,9 +1386,9 @@ function quickStore(id){
  say(riders(t).length?'Take the things off it first':'No space there yet',2600)
 }
 $('#turn').onclick=()=>rotateToy()
-$('#hang').onclick=()=>quickStore(RAIL)
+$('#hang').onclick=()=>quickHang()
 $('#fold').onclick=()=>quickStore(DRAWER)
-$('#shelve').onclick=()=>quickStore(active?.book?CASE:SHELF)
+$('#shelve').onclick=()=>homes[active?.kind]?quickHome():quickStore(active?.book?CASE:SHELF)
 // Which storage furniture the pointer is over. The camera uses it to step closer.
 function furniture() {
   const { direction: d, origin: o } = ray.ray
@@ -1163,10 +1441,10 @@ function storageAt(t) {
   let [x, y, k] = at(0.69)
   if (k < near && y > 0.534 && y < 2.25) {
     if (x >= 0.787 && x <= 1.913) {
-      if (t.hung && y > 1.082 && fitStorage(t, RAIL, x, 0.37)) return RAIL
+      if (t.hung && !t.wall && y > 1.082 && fitStorage(t, RAIL, x, 0.37)) return RAIL
       if (y < 1.32) {
         const s = surfaces[2],
-          a = s.angle + t.turn,
+          a = lying(t, 2) + t.turn,
           [hx, hz] = span(t.w, t.d, a),
           p = d.y < -0.06 ? under(s.y, 1) : null,
           [px, pz] = p && p.z < 0.9 ? [p.x, p.z] : [x, 0.4]
@@ -1251,7 +1529,7 @@ function tickToys(dt, cameraMoved) {
 function fly(t, dt) {
   const f = t.flight
   f.age += dt
-  const u = Math.min(f.age / f.duration, 1),
+  const u = clamp(f.age / f.duration, 0, 1),
     out = 1 - (1 - u) ** 3
   const p = t.obj.position
   p.lerpVectors(f.start, t.rest, out)
@@ -1259,8 +1537,11 @@ function fly(t, dt) {
   t.obj.quaternion.slerpQuaternions(f.from, f.to, out)
   t.shadow.material.opacity = 0.21 + 0.3 * u * u
   if (u < 1) return
+  if (f.dress) return putOn(t, f.dress)
   settle(t)
-  if (f.valid) {
+  if (f.quiet) {
+    if (!t.sizes || !bed.busy) t.give[1] += 1.6
+  } else if (f.valid) {
     touchDown(t, clamp(0.55 + f.duration * 1.6, 0.6, 1.15))
     sound(surfaces[t.slot].soft || t.plush || !!t.on?.plush, t.speed)
     voice(t)
@@ -1277,7 +1558,7 @@ const inBox = (t) => !['pouring', 'gone'].includes(boxes[t.boxId].state)
 // Squash, growth under the pointer, and the glow. Returns true until everything is at rest.
 function shape(t, dt) {
   const near = t === hovered && !active ? 1 : 0,
-    want = t === active ? 0.55 : near,
+    want = t === active || (active && t === motion.dress) ? 0.55 : near,
     wrong = t === active && motion.refused && motion.zone < 0 ? 1 : 0
   const still = Math.abs(t.give[0]) < 0.0008 && Math.abs(t.give[1]) < 0.02
   const calm = still && t.perk[0] === near && t.light[0] === want && t.light[1] === wrong
@@ -1308,10 +1589,8 @@ function shape(t, dt) {
   return true
 }
 function abortGesture(){
- const b=drag?.target
- if(b?.root&&drag.moved){
-   if(b.state==='sealed'){b.cut=0;poseBox(b)}
- }
+ const b=drag?.box
+ if(b?.state==='sealed'){b.cut=0;poseBox(b)}
  drag=null
  drop(-1)
  canvas.style.cursor='grab'
@@ -1414,7 +1693,7 @@ function lookBy(from, dx, dy) {
   pitch = clamp(from.pitch - (dy * cam.fov * 0.01745) / innerHeight, -0.48, 0.278)
 }
 function rotateToy(way = 1) {
-  if (!active || motion.zone === RAIL) return
+  if (!active || hangs(motion.zone)) return
   // On a shelf, turning a book lays it down or stands it up.
   if (active.book && !motion.on && (isShelf(motion.zone) || isCase(motion.zone)) && !riders(active).length) {
     active.lie = !active.lie
@@ -1456,8 +1735,19 @@ canvas.onpointerdown = (e) => {
   hover.hidden = true
   let target = active || (e.pointerType === 'touch' ? touchHit(x, y) : hit(x, y))
   drag = { x, y, yaw, pitch, pan, target, moved: false, prior: !!active, id: e.pointerId, since: performance.now() }
-  if(target?.root&&closeBox===target&&target.state==='sealed')drag.cutting=true
-  if (target?.obj && !active) select(target, x, y)
+  // Close to a pack every swipe tears it, wherever it starts.
+  if (closePack) {
+    drag.torn = closePack.torn
+    drag.tear = closePack.sealed ? closePack : null
+  }
+  // The same for the tape of a box. A tap still does what it always does.
+  else if (closeBox?.state === 'sealed' && !active) {
+    drag.box = closeBox
+    drag.tap = grip.clone()
+  }
+  // A tap on a flat pack or a lamp that stands somewhere does something else than picking it up.
+  else if (target?.obj && !active && (canTear(target) || (target === lamp && isHome(lamp)))) drag.tap = grip.clone()
+  else if (target?.obj && !active) select(target, x, y)
   canvas.style.cursor = 'grabbing'
 }
 canvas.onpointermove = (e) => {
@@ -1484,13 +1774,15 @@ canvas.onpointermove = (e) => {
       follow(x, y)
       return
     }
-    const t = hit(x, y)
+    // While a pack is being torn nothing needs a name or a glow.
+    const t = closePack ? null : hit(x, y)
     hovered = t?.obj ? t : null
     hover.hidden = !t
     if (t) {
       hover.textContent =
         t.root?(closeBox===t?'Cut tape':'Open box'):
-        t===lamp?(isEvening?'Turn lamp off':'Turn lamp on'):
+        t===lamp&&isHome(t)?(isEvening?'Turn lamp off':'Turn lamp on'):
+        t.sealed&&canTear(t)?'Tear open':
         t===basket?(tray.on?'Push basket back':'Pull basket out'):
         openers.has(t)?(openers.get(t).on?'Close ':'Open ')+openers.get(t).what:t.name
       hover.style.left = Math.min(innerWidth - 156, x + 14) + 'px'
@@ -1503,14 +1795,27 @@ canvas.onpointermove = (e) => {
     dy = y - drag.y
   if (!drag.moved && Math.hypot(dx, dy) < (e.pointerType === 'touch' ? 9 : 5)) return
   drag.moved = true
-  if(drag.target?.root){
-   const b=drag.target
-   if(drag.cutting&&b.state==='sealed'){
-    b.cut=Math.min(.99,Math.abs(dx)/Math.min(innerWidth*.32,innerHeight*.46))
-    b.direction=Math.sign(dx);poseBox(b)
-    if(b.cut>.87)cutTape(b)
-   }
-  }else if (drag.target?.obj) {
+  if (drag.tear) {
+    if (drag.tear.sealed) tearBy(drag.tear, dx, dy)
+    return
+  }
+  if (closePack) return
+  if (drag.box) {
+    const b = drag.box
+    if (b.state !== 'sealed') return
+    b.cut = Math.min(0.99, Math.abs(dx) / Math.min(innerWidth * 0.32, innerHeight * 0.46))
+    b.direction = Math.sign(dx)
+    poseBox(b)
+    if (b.cut > 0.87) cutTape(b)
+    return
+  }
+  if (drag.tap) {
+    grip.copy(drag.tap)
+    drag.tap = null
+    select(drag.target, drag.x, drag.y)
+  }
+  if (drag.target?.root) return
+  if (drag.target?.obj) {
     motion.lift = e.pointerType === 'touch' ? FINGER : 0
     follow(x, y)
   } else {
@@ -1533,13 +1838,32 @@ canvas.onpointerup = (e) => {
   }
   canvas.style.cursor = 'grab'
   if (!drag || e.pointerId !== drag.id) return
-  const { target, moved, prior } = drag
+  const { target, moved, prior, tap, box } = drag
   drag = null
-  if(target?.root){
-   if(!moved)handleBox(target)
-   else if(target.state==='sealed'){target.cut=0;poseBox(target);inspectBox(target)}
-  }else if (target?.obj) {
-    if (moved || prior) {
+  if (closePack) {
+    if (!moved && !target) roomView()
+    return
+  }
+  if (box && moved) {
+    if (box.state !== 'sealed') return
+    box.cut = 0
+    poseBox(box)
+    inspectBox(box)
+    return
+  }
+  if (tap && (!box || (target?.obj && (canTear(target) || (target === lamp && isHome(lamp)))))) {
+    if (target === lamp) setEvening(!isEvening)
+    else if (!roomToGrow(target)) say('Make some room around it first')
+    else inspectPack(target)
+    return
+  }
+  if (target?.root) {
+    if (!moved) handleBox(target)
+  } else if (target?.obj) {
+    if (box) {
+      grip.copy(tap)
+      select(target, e.clientX, e.clientY)
+    } else if (moved || prior) {
       if (!moved) motion.lift = 0
       follow(e.clientX, e.clientY)
       drop(motion.zone)
@@ -1548,7 +1872,6 @@ canvas.onpointerup = (e) => {
   } else if (!moved) {
     if(!target&&closeBox)roomView()
     if (openers.has(target)) toggle(openers.get(target))
-    if (target === lamp) setEvening(!isEvening)
   }
 }
 canvas.onpointerleave = () => {
@@ -1607,6 +1930,8 @@ $('#again').onclick = () => {
   for(const b of boxes)resetBox(b)
   openAt = Infinity
   memory.hidden = true
+  bed.reset()
+  surfaces[0].y = 0.572
   for (const t of items) {
     t.turn = 0
     t.slot = -1;t.loose=t.lie=false;t.on=null;t.give=[0,0]
@@ -1624,10 +1949,10 @@ window.onkeydown = (e) => {
   if (modal.open || finish.open||note.open||opening) return
   if (e.key.toLowerCase() === 'e') rotateToy()
   if (e.key.toLowerCase() === 'q') rotateToy(-1)
-  if(active?.hung&&e.key.toLowerCase()==='h')quickStore(RAIL)
-  if(active?.kind&&active.kind!=='shoes'&&e.key.toLowerCase()==='f')quickStore(DRAWER)
+  if(active?.hung&&e.key.toLowerCase()==='h')quickHang()
+  if(['clothes','socks','study','linen'].includes(active?.kind)&&e.key.toLowerCase()==='f')quickStore(DRAWER)
   if (e.key === 'Escape') {
-    if(closeBox)roomView()
+    if(closeBox||closePack)roomView()
     abortGesture()
   }
   if (e.key.toLowerCase() === 'c') $('#view').click()
@@ -1637,6 +1962,7 @@ window.onkeydown = (e) => {
 }
 const meter = $('#fps'),
   lines = $('#lines')
+let puffing = false
 let last = 0,
   frames = 0,
   sampleStart = 0,
@@ -1656,7 +1982,7 @@ window.roomStats = () => ({
   turns: items.map((t) => t.turn),
   quality: quality.step,
   sizes:items.map(t=>[t.w,t.d]),selected:active?.index, on:items.map(t=>t.on?.index??-1), refused:motion.refused, zone:motion.zone,
-  grip:active&&(()=>{const g=held.clone().project(cam);return [(g.x+1)*innerWidth/2,(1-g.y)*innerHeight/2]})(), yaw:items.map(t=>t.obj.rotation.y), tall:items.map(t=>t.tall), loose:items.map(t=>!!t.loose),
+  grip:active&&(()=>{const g=held.clone().project(cam);return [(g.x+1)*innerWidth/2,(1-g.y)*innerHeight/2]})(), yaw:items.map(t=>t.obj.rotation.y), tall:items.map(t=>t.tall), loose:items.map(t=>!!t.loose), sealed:items.map(t=>!!t.sealed), worn:items.map(t=>!!t.worn), torn:items.map(t=>t.torn), pack:closePack?.index, dress:motion.dress?.name,
   screen:items.map(t=>{const pt=t.obj.position.clone();pt.y+=t.hung?.visible?-.18:t.height;pt.project(cam);return [Math.round((pt.x+1)*innerWidth/2),Math.round((1-pt.y)*innerHeight/2)]}), visible:items.map(t=>t.obj.visible),
   cartons:boxes.map(b=>b.state),door: door.rotation.y,rightDoor:rightDoor.rotation.y,forms:items.map(t=>t.hung?.visible),
   drawer: drawer.position.z, slides: sliders.map(o=>o.obj.position.z), upright: items.map(t=>t.upright), close: closeUp.on, eye: cam.position.toArray(), near: motion.near,
@@ -1668,6 +1994,21 @@ window.roomPoint = (...p) => {
 }
 r.info.autoReset = false
 const ease = (x, y, a) => (Math.abs(x - y) < 0.0003 ? y : x + (y - x) * a)
+// The first time a thing is drawn the graphics card has to prepare it, which can freeze the picture for half a second.
+// So everything that starts out hidden is drawn once while the loading screen still covers the room.
+function rehearse() {
+  const shy = [], far = []
+  scene.traverse((o) => {
+    if (!o.visible) shy.push(o)
+    if (o.frustumCulled) far.push(o)
+  })
+  for (const o of shy) o.visible = true
+  for (const o of far) o.frustumCulled = false
+  draw(lines.checked, quality.corners)
+  for (const o of shy) o.visible = false
+  for (const o of far) o.frustumCulled = true
+  r.shadowMap.needsUpdate = true
+}
 function loop(t) {
   if (finish.open||note.open) {
     last = 0
@@ -1696,8 +2037,9 @@ function loop(t) {
   moving = opens
   if (!reduced&&study[0].slot>=0) fan.rotateZ(-dt * 2.83)
   destQ.setFromEuler(euler.set(base.x + pitch, base.y + yaw, 0))
-  // Narrow screens see more from top to bottom, and pinching still zooms from there.
-  const fov = Math.min(76, desiredFov * Math.max(1, Math.min(1.565, 1.42 / cam.aspect)))
+  // Squarer screens, like most tablets, see more from top to bottom, so the bed and the last box still fit
+  // from side to side. Pinching still zooms from there.
+  const fov = Math.min(76, desiredFov * Math.max(1, Math.min(1.565, 1.62 / cam.aspect)))
   // Carrying something to the edge of an upright screen slides the room along.
   tickCloseUp(t)
   if (active && drag?.moved && upright() && !closeUp.on) {
@@ -1743,11 +2085,23 @@ function loop(t) {
   }
   tickLight(dt)
   tickBoxes(dt)
-  const lively = tickToys(dt, changed) | puffs.tick(dt, canvas.height)
-  const busy = lively || changed || moving || active || drag || opening || mood.dusk.value !== +isEvening || r.shadowMap.needsUpdate ||
+  tickPack(t, dt)
+  const lively = tickToys(dt, changed) | puffs.tick(dt, canvas.height) | bed.tick(dt) | tickLamp(dt)
+  // Shadows are only worked out again once the pillow or the cover lies still.
+  if (bed.busy) puffing = true
+  else if (puffing) {
+    puffing = false
+    for (const o of bed.items) {
+      if (o.puffing && o !== active) castShadows(o, true)
+      o.puffing = false
+    }
+    r.shadowMap.needsUpdate = true
+  }
+  const busy = lively || changed || moving || active || drag || opening || closePack || mood.dusk.value !== +isEvening || r.shadowMap.needsUpdate ||
     items.some((i) => i.transforming) || (!reduced && study[0].slot >= 0) || t >= openAt
   if (busy) wake()
   if (t < awakeUntil) {
+    if (loading.isConnected) rehearse()
     r.info.reset()
     draw(lines.checked, quality.corners)
     if (quality.watch(ms, t)) resize()

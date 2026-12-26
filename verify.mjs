@@ -73,8 +73,11 @@ try {
    }
    await gone(i)
  }
+ // The fifth box stands on the bare bed.
+ const at=(...q)=>page.evaluate(q=>roomPoint(...q),q)
+ await click(...await at(-1.95,.8,1.05));await wait(795);await action('cut');await gone(4)
  assert((await stats()).loose.every(Boolean))
- assert.equal(await page.locator('#count').innerText(),'0 / 23')
+ assert.equal(await page.locator('#count').innerText(),'0 / 31')
  assert.equal((await stats()).stars,0)
  await snap('spilled')
  const play=async list=>{
@@ -88,6 +91,17 @@ try {
     assert(!q.loose[id],'place '+id)
    }
  }
+ // Tear both packs, dress the pillow and the bolster, make the bed, then hang and place the rest.
+ for(const id of [23,24]){
+   const [x,y]=(await stats()).screen[id]
+   await click(x,y);await wait(700);await action('cut')
+   await page.waitForFunction(id=>!roomStats().sealed[id],id);await wait(2300)
+ }
+ for(const id of [27,26,25]){await pick(id);await wait(150);await action('shelve');await wait(1250)}
+ assert.deepEqual((await stats()).worn.slice(23,28),[false,false,true,true,true])
+ await play([[28,'hang'],[29,'hang'],[30,'shelve'],[23,'shelve'],[24,'shelve']])
+ assert.deepEqual((await stats()).placed.slice(28),[18,17,1])
+ await snap('bed')
  await play([[5,'hang'],[6,[911,270]],[7,'fold'],[8,[1024,481]]])
  assert.deepEqual((await stats()).placed.slice(5,9),[6,6,7,7])
  await pick(5);await key('f');await wait(670)
@@ -111,7 +125,8 @@ try {
  const books=await stats()
  for(const i of [15,17,18,19,20,21,22])assert(books.placed[i]>=15&&books.upright[i],'book '+i+' stands in the bookcase')
  await page.waitForSelector('#finish[open]');await wait(480);await snap('completion')
- assert((await stats()).placed.every(x=>x>=0))
+ const done=await stats()
+ assert(done.placed.every((x,i)=>x>=0||done.worn[i]))
  await action('keep');await wait(260);await snap('decorated')
  await action('memory');await action('repack');await wait(750)
  const repacked=await stats()

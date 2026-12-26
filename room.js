@@ -1,15 +1,10 @@
 import * as T from 'three'
-import { group, PI, box, wood, ball, cyl, rod, ring, cloth, label, shade, batch, model, mood, LAMP } from './mesh.js'
+import { group, PI, box, wood, cloth, shade, batch, model, mood } from './mesh.js'
 import { makeBook } from './books.js'
-import { rand, pick, mat, batik, bloom, calendar, sky, cane } from './art.js'
-const cream = 0xfff1d0,
-  oak = 0xd49665,
-  honey = 0xf3bc84,
+import { rand, pick, mat, sky, cane } from './art.js'
+const oak = 0xd49665,
   dark = 0x865037,
-  red = 0xcc4033,
-  green = 0x72b998,
-  brass = 0xe79e46,
-  ink = 0x442934
+  green = 0x72b998
 // The painted view turns to dusk: a peach horizon, violet above, a moon and a few stars.
 function duskSky(material) {
   material.onBeforeCompile = (shader) => {
@@ -115,50 +110,14 @@ export function makeRoom(scene) {
         -0.77 + j * 0.055 + 0.06 * Math.sin(u * PI),
       ])
     }
+  // The room starts empty: a bare mattress, nothing on the walls and no lamp (bedding.js and decor.js).
   model(bed, 'bed')
-  model(bed, 'blanket')
   shade(room, -1.92, 0.003, 1.3, 2.14, 3.4, 0.52)
-  // A paper kite with its tail, hung on the right wall across from the calendar.
-  const kite = group(room, 2.735, 1.93, 1.14)
-  kite.rotation.set(0, -PI / 2, -0.2, 'YXZ')
-  for (let i = 0; i < 4; i++) {
-    let a = [
-        [0, 0.412],
-        [0.355, 0],
-        [0, -0.486],
-        [-0.355, 0],
-      ],
-      b = a[i],
-      e = a[(i + 1) % 4]
-    cloth(kite, [0xffbf49, 0xe56552, 0x4c92b5, 0x82ae75][i], 1, 1, (u, t) => [
-      (b[0] * u + e[0] * (1 - u)) * t,
-      (b[1] * u + e[1] * (1 - u)) * t,
-      0,
-    ])
-  }
-  rod(kite, cream, 0.009, [0, -0.49, 0.014], [0, 0.42, 0.014])
-  rod(kite, cream, 0.008, [-0.36, 0, 0.014], [0.36, 0, 0.014])
-  for (let i = 0; i < 3; i++)
-    cloth(kite, [red, 0xffaf38, green][i], 1, 20, (u, t) => [
-      (u - 0.5) * 0.029 + (i - 1) * t * 0.16 + 0.052 * Math.sin(t * 8),
-      -0.47 - t * (0.49 + i * 0.066),
-      0.013,
-    ])
   const satchel = group(scene)
   model(satchel, 'satchel')
-  const cal = group(room, -2.746, 1.806, 1.11)
-  cal.rotation.y = PI / 2
-  label(cal, calendar, 0, 0, 0, 0.47, 0.63)
-  wood(cal, oak, 0, 0.318, 0, 0.487, 0.023, 0.023)
-  for (let i of [-1, 1]) rod(cal, dark, 0.003, [0.174 * i, 0.319, 0], [0, 0.452, 0])
-  // Writing desk, with a lamp that lights the evening.
+  // Writing desk.
   model(room, 'desk', -0.45, 0, 0.381)
   for (let x of [-1.09, 0.19]) for (let z of [0.132, 0.612]) shade(room, x, 0.003, z, 0.32, 0.34)
-  const lamp = group(scene, LAMP[0], 0.7935, LAMP[2])
-  model(lamp, 'lamp')
-  model(lamp, 'lampShade')
-  batch(lamp)
-  shade(lamp, 0, 0.004, 0, 0.36, 0.32, 0.5)
   const stool = group(room, -0.499, 0, 0.93)
   stool.rotation.y = 0.15
   model(stool, 'stool')
@@ -203,5 +162,5 @@ export function makeRoom(scene) {
   shade(room, 1.67, 0.002, 0.449, 3.2, 1.64, 0.55)
   box(room, 0xffffff, 0.06, 0.006, 1.925, 2.027, 0.009, 1.53, 0, mat)
   for (const part of [room,drawer,drawerLow,basket,...deskDrawers,door,rightDoor]) batch(part)
-  return {fan,drawer,drawerLow,basket,deskDrawers,door,rightDoor,study,lamp,vista}
+  return {fan,drawer,drawerLow,basket,deskDrawers,door,rightDoor,study,vista}
 }

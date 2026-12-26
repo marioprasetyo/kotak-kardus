@@ -7,7 +7,9 @@ const boxes=[
  [.222,1.81,-.13],
  [-.72,1.866,.134],
  [1.166,1.875,-.173],
- [2.11,1.735,-.199]
+ [2.11,1.735,-.199],
+ // The new things for the bed come in a box that stands on the bare mattress.
+ [-1.95,1.05,.11,.574]
 ]
 const tapePrint=paint(1024,128,(g,r,o,l)=>{
  r(0,0,1024,128,'#ffd78b')
@@ -26,8 +28,8 @@ const mailPrint=paint(640,394,(g,r,o,l,type)=>{
  type('♥',320,262,63,'#fff2ce')
 })
 export function cartons(scene) {
- return boxes.map(([x,z,yaw],id)=>{
-  const root=group(scene,x,.013,z)
+ return boxes.map(([x,z,yaw,y=.013],id)=>{
+  const root=group(scene,x,y,z)
   root.rotation.y=yaw
   model(root,'cartonBody')
   batch(root)
@@ -48,7 +50,7 @@ export function cartons(scene) {
   letter.rotation.set(.18,-.154,0)
   batch(letter);letter.visible=false
   const shadow=shade(root,0,.002,0,1.26,1.014,.46)
-  return {id,root,shadow,sides,lids,tape,letter,state:'sealed',time:0,cut:0,opening:0,x,z,yaw}
+  return {id,root,shadow,sides,lids,tape,letter,state:'sealed',time:0,cut:0,opening:0,x,y,z,yaw}
  })
 }
 // How far the flaps turn: the short ones at the sides, then the long ones at the back and the front.

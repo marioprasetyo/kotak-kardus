@@ -74,6 +74,13 @@ def quilt(a, z, lift=0):
 
 
 def blanket():
+    """The bed cover: a plain sheet at the head, then the batik quilt with the sheet folded back over it."""
+    def fitted(u, t):
+        a = (u - .5) * 1.50
+        s, side = (1 if a > 0 else -1), max(0, abs(a) - .515)
+        f = min(PI / 2, side * 14)
+        return s * (min(.515, abs(a)) + .080 * math.sin(f)), .5800 - .080 * (1 - math.cos(f)) - max(0, side - .112) + .003 * noise.noise(Vector((a * 5, t * 4, 7))), -.972 + .60 * t
+    sheet(40, 12, fitted, paint(SKY, 'cloth'), smooth=180, face=(0, 1, 0), cloth=(1.5, .6))
     cols, rows = 84, 66
     span, z0, z1 = 1.60, -.440, .968
     sheet(cols, rows, lambda u, t: quilt((u - .5) * span, z0 + (z1 - z0) * t), paint(BLUE, 'picture', 'batik.png', repeat=1.85), smooth=180, face=(0, 1, 0), cloth=(span, z1 - z0))
@@ -102,67 +109,31 @@ def blanket():
         tube([fold(u, .80) + Vector((0, .0012, 0)), fold(u + .0075, .80) + Vector((0, .0012, 0))], .0018, stitch, n=4)
 
 
-def pillow(place):
-    w, d, h = .400, .205, .108
-    cotton = paint(0xfff5e2, 'cloth')
-    def skin(a, t, out=0):
-        r = math.sin(t * PI) ** .62
-        X, Z = power(math.cos(a), .52), power(math.sin(a), .52)
-        x, z = X * r, Z * r
-        bulk = (max(0, 1 - x ** 4) * max(0, 1 - z ** 4)) ** .52
-        side = 1 if t < .5 else -1
-        # A hollow where a head has rested, and creases that gather at the corners.
-        dent = .020 * math.exp(-((x + .08) / .42) ** 2 - (z / .55) ** 2) if side > 0 else 0
-        crease = .0105 * noise.noise(Vector((x * 3.2, z * 2.0, side))) + .0065 * math.sin((x * z) * 17) * abs(x * z)
-        return Vector((x * (w + .022 * z * z), side * (h * bulk - dent) + crease * bulk + .010 * (x * x + z * z), z * (d + .020 * x * x)))
-    bag(56, 26, lambda a, t: skin(a, .02 + .96 * t), cotton, place)
-    rim = [skin(i / 72 * 2 * PI, .5) for i in range(72)]
-    tube(rim, .0055, paint(CORAL, 'cloth'), place, n=6, closed=True)
-    # A gathered frill all the way round.
-    def frill(u, t):
-        a = u * 2 * PI
-        p = skin(a, .5)
-        n = Vector((math.cos(a), 0, math.sin(a) * 1.4)).normalized()
-        return p + n * .040 * t + Vector((0, (.0085 * math.sin(u * 2 * PI * 46) + .004 * math.sin(u * 2 * PI * 19)) * t - .010 * t * t, 0))
-    sheet(230, 2, frill, cotton, place, thick=.0014, smooth=180, cloth=(1.3, .04))
-    # Three small embroidered flowers in the corner.
-    for x, z, c in ((.225, .105, CORAL), (.285, .060, 0xf0b655), (.165, .125, 0x8fb7a4)):
-        t = .5
-        best = min((( (skin(a_ / 60 * 2 * PI, t_ / 60) - Vector((x, .08, z))).length, a_, t_) for a_ in range(0, 20) for t_ in range(8, 29)), key=lambda q: q[0])
-        p = skin(best[1] / 60 * 2 * PI, best[2] / 60)
-        flower(place @ Matrix.Translation(p + Vector((0, .0035, .001))) @ Matrix.Rotation(.30, 4, 'X') @ Matrix.Rotation(-.30, 4, 'Z'), .0270, paint(c, 'cloth'), paint(CREAM, 'cloth'), n=5, h=.14)
-
-
-def bolster(place):
-    """The long hugging pillow every Indonesian bed has: a guling."""
-    cotton = paint(0xfff3dc, 'cloth')
-    def soft(r, y, a):
-        c = .0050 * noise.noise(Vector((math.cos(a) * 1.4, math.sin(a) * 1.4, y * 5))) * min(1, r / .06)
-        gather = .0045 * math.sin(a * 13) * max(0, (abs(y) - .300) / .06) * min(1, r / .03)
-        return r + c + gather, y
-    lie = place @ Matrix.Rotation(PI / 2, 4, 'X')
-    lathe([(.020, -.368), (.052, -.366), (.086, -.352), (.103, -.325), (.108, -.285), (.109, -.20), (.106, -.10), (.107, 0), (.106, .10), (.109, .20), (.108, .285), (.103, .325), (.086, .352), (.052, .366), (.020, .368)], cotton, lie, n=34, wobble=soft, smooth=180)
-    for y in (-.372, .372):
-        lathe([(0, -.006), (.018, -.005), (.024, 0), (.018, .005), (0, .006)], paint(CORAL, 'cloth'), lie @ at(0, y, 0), n=16)
-    for y, w, c in ((.255, .012, 0x7da7be), (.225, .006, CORAL), (-.255, .012, 0x7da7be), (-.225, .006, CORAL)):
-        lathe([(.1070, y - w), (.1135, y - w * .8), (.1135, y + w * .8), (.1070, y + w)], paint(c, 'cloth'), lie, n=34, cap=False)
-
-
 def bed():
     frame()
-    # Mattress with piped edges. What the blanket covers is left out.
-    ticking = paint(0xfff0d6, 'cloth')
-    covered = lambda c, n: n.y < -.5 or (c.y > .50 and -.36 < c.z < .84 and abs(c.x) < .50) or (c.y > .40 and abs(c.x) < .55 and abs(c.z) < .95 and n.y < .3)
-    block(1.170, .220, 1.965, ticking, at(0, .458, 0), r=.070, seg=5, smooth=180, hide=covered)
-    # The part of the top that shows beside the pillow.
-    sheet(10, 6, lambda u, t: ((u - .5) * 1.034, .5682 + .003 * math.sin(u * 11) * math.sin(t * PI), -.914 + .60 * t), ticking, smooth=180, face=(0, 1, 0), cloth=(1.03, .60))
+    # A bare mattress: striped ticking, piped edges, and rows of tufts that pull the top in.
+    ticking = paint(0xfff6e4, 'picture', 'ticking.png', repeat=4)
+    inside = lambda c, n: n.y < -.5 or (n.y > .5 and abs(c.x) < .50 and abs(c.z) < .90)
+    block(1.170, .220, 1.965, ticking, at(0, .458, 0), r=.070, seg=5, smooth=180, hide=inside)
+    tufts = [(x, z) for j, z in enumerate((-.72, -.36, 0, .36, .72)) for x in ((-.34, 0, .34) if j % 2 == 0 else (-.17, .17))]
+    def top(u, t):
+        x, z = (u - .5) * 1.034, (t - .5) * 1.824
+        dip = sum(.016 * math.exp(-((x - a) ** 2 + (z - b) ** 2) / .0032) + .006 * math.exp(-((x - a) ** 2 + (z - b) ** 2) / .03) for a, b in tufts)
+        edge = min(1, min(u, 1 - u) * 9, min(t, 1 - t) * 14)
+        return x, .5682 + (.0085 - dip) * edge, z
+    sheet(44, 76, top, ticking, smooth=180, face=(0, 1, 0), cloth=(1.034, 1.824))
+    for x, z in tufts:
+        blob(.0125, .0050, .0125, paint(CORAL, 'cloth'), at(x, .5640, z), n=10)
     for y in (.500, .400):
         r = .5865
         path = [(sx * (r - .072 * (1 - math.cos(q))), y, sz * (.984 - .072 * (1 - math.sin(q)))) for sx, sz, qs in ((1, 1, (0, 1, 2)), (-1, 1, (2, 1, 0)), (-1, -1, (0, 1, 2)), (1, -1, (2, 1, 0))) for q in [i * PI / 4 for i in qs]]
         tube(path, .0065, paint(CORAL, 'cloth'), n=6, closed=True)
-    pillow(at(0, .668, -.715, rx=.27, ry=-.07))
-    bolster(at(-.348, .706, -.100, ry=-.16))
-    piece('bed', tris=10500)
+    piece('bed', tris=8600)
     blanket()
     piece('blanket', tris=8000)
-    finish_pieces('bed', 2048, together=True)
+    finish_pieces('bed', 2048, together='below')
+
+
+def POSE(objects):
+    # The portrait shows the bed as the game starts: bare.
+    objects[1].hide_render = True

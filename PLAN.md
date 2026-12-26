@@ -10,7 +10,10 @@ Status: **Stage 1 in progress.** Written 25 December 2026, updated 26 December 2
 | 1. Look test, part 3: morning and evening | Done, waiting for your opinion. See [the room](previews/stage1-room-morning-evening.jpg) |
 | 1. Look test, part 4: every item on the floor, and the clothes | Done, waiting for your opinion. See [the floor before and after](previews/stage1-items-before-after.jpg) and [the clothes](previews/stage1-clothes-before-after.jpg) |
 | Phone and tablet, in the browser: phones sideways, two fingers for the camera | Done on simulated screens. **Not tried on a real phone yet.** See [the pictures](previews/stage1-phone-tablet.jpg) |
-| 2 to 5 | Not started |
+| 2. Hands and camera | Mostly done: dragging, stacking, hanging, drawers, automatic zoom |
+| 3. Fill the room | Started: 31 things in 5 boxes. The room starts bare, you make the bed and hang the decorations |
+| 4. Life and sound | Started: music, evening light, sounds made in code |
+| 5. Test with people | Not started |
 
 ## The goal
 
@@ -110,7 +113,7 @@ Make placing things as satisfying as it looks.
 
 ### Stage 3 · Fill the room *(large)*
 
-Go from 23 things to about 60, in small groups that each tell part of the story.
+Go from 31 things to about 60, in small groups that each tell part of the story.
 
 | Box | Ideas |
 | --- | --- |
@@ -210,7 +213,7 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 - Objects are written as Python in `blender/` and built with `sh blender/all.sh`, or `sh blender/all.sh desk fan` for a few. Blender 5.3.1 is at `/Applications/Blender.app`. Set `KK_PORTRAIT=<folder>` to also get a picture of each.
 - `blender/kit.py` holds the shapes and the paint. Each object becomes one mesh with one painted picture that already contains its corner shade. No outside textures are used.
 - Each point carries `_finish`: above 0 is polish, below 0 is fibre, and -1 is cloth thin enough for daylight. `mesh.js` reads it for the window reflection, the fuzz and the glow. Objects drawn in code get brush strokes there too.
-- Made in Blender so far: all the furniture (bed, wardrobe with its drawers and basket, desk with its drawers, bookcase, stool, curtains, lamp, the four cardboard boxes) and all 23 things. Still drawn in code: the kite and the calendar.
+- Made in Blender so far: all the furniture (bed, wardrobe with its drawers and basket, desk with its drawers, bookcase, stool, curtains, lamp, the cardboard boxes), the bedding, and the things in the boxes. Still drawn in code: the kite and the calendar.
 - `blender/pack.py` runs last and stores points with fewer digits, which saves about 30%. `models.js` turns them back into metres.
 - Blender's graphics-chip mode spent minutes on setup, so baking uses the processor.
 

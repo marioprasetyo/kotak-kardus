@@ -28,11 +28,22 @@ Your feedback of 26 December, all in the game:
 | No names on the boxes | Plain cardboard with tape and two arrows |
 | Things overlapped in and around the boxes | The boxes stand further from the bed, tall things are packed smaller, and the letter lies under the flaps. `node checks/overlap.mjs` measures it |
 
-There are 23 things in the room now, up from 17.
+## The empty room
+
+You asked for a room that starts bare, so you make the bed yourself and hang everything up.
+
+- The bed starts as a bare striped mattress. A fifth box stands on it.
+- Pillow and bolster come new in flat vacuum plastic. Tap one, swipe along its red strip, and it puffs up.
+- Three folded covers: drop each on the pillow, the bolster or the bed. Things already lying on the bed hop up while the cover slides under them.
+- The kite and the calendar are in the box too, and hang on any free wall. The lamp is in the shoe box. Its light comes from wherever you put it.
+- Big furniture, curtains and rug stay where they are.
+- A swipe over a box's tape may start next to the box. A tablet shows a little more of the room, so the bed and the last box fit.
+
+There are 31 things in 5 boxes now.
 
 ## Not checked yet
 
-- Nobody has listened to the music. It was only measured (`node checks/music.mjs`).
+- Nobody has listened to the music, or to the new sounds of tearing, puffing up and cloth. They were only measured.
 - A real phone or tablet, Safari, a weak laptop.
 
 ## For the builder
@@ -40,10 +51,10 @@ There are 23 things in the room now, up from 17.
 - Numbers the furniture must keep, because placing depends on them: the `surfaces` and `obstacles` tables in `main.js`. Hinges: left door `(.81, 0, .713)`, right door `(2.561, 0, .713)`, drawer `(1.68, .405, .696)`, bottom drawer `(1.68, .221, .696)`, basket `(2.24, .562, .392)`, desk drawers `(-.748 and -.152, .678, .645)`. Everything that opens is in `openers` in `main.js`. Box flaps: sides `(±.361, .3565, 0)`, lids `(0, .366, ±.268)`, the same numbers as in `blender/carton.py`; how far they turn is `FLAPS` in `packing.js`.
 - Model names: `bed`, `blanket`, `wardrobe`, `doorLeft`, `doorRight`, `drawer`, `drawerLow`, `basket`, `deskDrawer`, `book0` to `book6`, `cartonBody`, `cartonSideLeft`, `cartonSideRight`, `cartonLidBack`, `cartonLidFront`.
 - Build in Blender: `KK_THREADS=5 sh blender/all.sh bed wardrobe`. Two at a time, about a minute each.
-- Tests: `npm test`, then `node checks/` with `drag.mjs`, `closeup.mjs` (the camera must not move while you carry), `place.mjs`, `touch.mjs`, `music.mjs`, `overlap.mjs` (run it after moving a box, a bed or anything packed), and `full.mjs` for speed, alone. Run `closeup.mjs` alone too: with other tests beside it, it can fail because the computer is busy.
+- Tests: `npm test`, then `node checks/` with `drag.mjs`, `closeup.mjs` (the camera must not move while you carry), `place.mjs`, `touch.mjs`, `music.mjs`, `overlap.mjs` (run it after moving a box, a bed or anything packed), `bed.mjs` (packs, covers, walls, lamp), `late.mjs` (nothing may be prepared by the graphics card after loading, because that freezes the picture), and `full.mjs` for speed, alone. Run `closeup.mjs` alone too: with other tests beside it, it can fail because the computer is busy.
 - Lights: `fitShadow` in `main.js` fits each light's shadow to the room. `eaves` in `room.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. With everything unpacked: 8.9 MB, 82 and 191,000. With every door and drawer open too: 195,000 triangles, so the next group of items needs lighter models first.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.9 MB, 98 draw calls and 194,000 triangles at most. **All three are nearly full, so the next group of items needs room made first**: lighter models, or loading per room.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

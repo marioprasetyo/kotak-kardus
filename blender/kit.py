@@ -611,7 +611,8 @@ def piece(name, pivot=(0, 0, 0), tris=0):
 
 
 def finish_pieces(name, size=1024, together=False):
-    """Paint every piece into one shared picture. together lets them shade each other, for things that never move apart."""
+    """Paint every piece into one shared picture. together lets them shade each other, for things that never move apart.
+    together='below' shades each piece only by the ones made before it, for a cover that is put on later."""
     global _pieces
     objects = [o for o, _ in _pieces]
     bpy.ops.object.select_all(action='DESELECT')
@@ -640,7 +641,7 @@ def finish_pieces(name, size=1024, together=False):
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
         for x in everything:
-            x.hide_render = not (x is o or (together and x in objects))
+            x.hide_render = not (x is o or (together and x in objects and (together != 'below' or objects.index(x) < objects.index(o))))
         bpy.ops.object.bake(type='EMIT', margin=4, use_clear=False)
     for x in everything:
         x.hide_render = False

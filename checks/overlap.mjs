@@ -50,7 +50,7 @@ const found = await p.evaluate(() => {
         for (let i = 0; i < n; i += 3) {
           q.forEach((v, k) => v.fromBufferAttribute(at, ix ? ix.getX(i + k) : i + k).applyMatrix4(o.matrixWorld))
           const lo = q[0].clone().min(q[1]).min(q[2]), hi = q[0].clone().max(q[1]).max(q[2])
-          if (hi.x > c.x - .7 && lo.x < c.x + .7 && hi.z > c.z - .75 && lo.z < c.z + .75 && hi.y > .03 && lo.y < .8) near.push(q.map(v => v.clone()))
+          if (hi.x > c.x - .7 && lo.x < c.x + .7 && hi.z > c.z - .75 && lo.z < c.z + .75 && hi.y > box.y + .017 && lo.y < box.y + .8) near.push(q.map(v => v.clone()))
         }
       }
       for (const k of o.children) walk(k)
@@ -113,12 +113,12 @@ for (const { box, highest, worst } of found) {
   for (const [what, { mm, at }] of worst) { console.log(`  ${mm > allowed ? 'OVERLAP' : 'touches'} ${what}: ${mm.toFixed(1)} mm at ${Math.round(at / .6)}%`); if (mm > allowed) process.exitCode = 1 }
 }
 await p.close()
-// Then empty each box for real while the other three are still shut: nothing may land inside a neighbour.
-const spots = [703, 445, 920, 1161]
-await Promise.all(spots.map(async (x, i) => {
+// Then empty each box for real while the others are still shut: nothing may land inside a neighbour.
+const spots = [[.222, .3, 1.81], [-.72, .3, 1.866], [1.166, .3, 1.875], [2.11, .3, 1.735], [-1.95, .8, 1.05]]
+await Promise.all(spots.map(async (place, i) => {
   const q = await b.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' })
   await hook(q); await q.goto(process.env.URL || 'http://localhost:5173/'); await q.waitForFunction(() => window.__room && window.roomStats?.().samples.length > 5); await q.waitForTimeout(400)
-  await q.mouse.click(x, 565); await q.waitForTimeout(700); await q.locator('#cut').click()
+  await q.mouse.click(...await q.evaluate(a => roomPoint(...a), place)); await q.waitForTimeout(700); await q.locator('#cut').click()
   await q.waitForSelector('#letter[open]'); await q.locator('#saveLetter').click()
   await q.waitForFunction(i => roomStats().cartons[i] === 'gone', i); await q.waitForTimeout(300)
   const hits = await q.evaluate(i => {

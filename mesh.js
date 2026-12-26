@@ -14,8 +14,8 @@ export function group(p, x = 0, y = 0, z = 0) {
 }
 // Shared by every surface: 0 is a bright morning, 1 is evening with the lamp on.
 export const mood = { dusk: { value: 0 } }
-export const LAMP = [-1.03, 1.12, 0.25]
-const glsl = (a) => `vec3(${a.map((n) => n.toFixed(3)).join()})`
+// Where the lamp's bulb is, and how brightly it burns. It is 0 while the lamp is still in its box.
+export const bulb = { at: { value: new T.Vector3() }, on: { value: 0 } }
 // How a surface takes light. Above zero is polish: wood and glaze mirror the window softly.
 // Below zero is fibre: cloth and fur glow at the edges, and at -1 daylight shines through.
 const FINISH = { card: 0.04, wood: 0.34, tile: 0.5, metal: 0.8, cloth: -0.5 }
@@ -40,7 +40,7 @@ export function twin(material) {
 function surface(tex, touch) {
   const material = new T.MeshLambertMaterial({ map: tex || null, vertexColors: true, side: T.DoubleSide })
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { dusk: mood.dusk, strokes: { value: strokes }, touch })
+    Object.assign(shader.uniforms, { dusk: mood.dusk, bulbAt: bulb.at, bulbOn: bulb.on, strokes: { value: strokes }, touch })
     shader.vertexShader =
       `attribute float _finish;
       varying float vFinish;
@@ -53,7 +53,8 @@ function surface(tex, touch) {
         ownPos=position; ownNormal=normal; vFinish=_finish;`,
       )
     shader.fragmentShader =
-      `uniform float dusk;
+      `uniform float dusk,bulbOn;
+      uniform vec3 bulbAt;
       uniform vec2 touch;
       uniform sampler2D strokes;
       varying float vFinish;
@@ -104,15 +105,16 @@ function surface(tex, touch) {
             outgoingLight+=mix(vec3(1.,.97,.90),vec3(.30,.27,.46),dusk)*glass*polish*(.06+.24*polish*polish+.75*fresnel);
           }
           // The desk lamp: a warm pool that fades with distance.
-          if(dusk>0.){
-            vec3 L=${glsl(LAMP)}-roomPos;
+          float glow=dusk*bulbOn;
+          if(glow>0.){
+            vec3 L=bulbAt-roomPos;
             float d2=dot(L,L),d=sqrt(d2);
             L/=max(d,.001);
-            float pool=dusk/(1.+1.55*d2);
+            float pool=glow/(1.+1.55*d2);
             float wrap=max(0.,dot(N,L)*.66+.34);
             outgoingLight+=paintColor*vec3(1.,.60,.29)*pool*(1.95*wrap+.26);
             outgoingLight+=vec3(1.,.70,.40)*polish*pool*.55*pow(max(dot(N,normalize(L+V)),0.),mix(10.,70.,polish));
-            outgoingLight+=vec3(1.45,.92,.42)*thin*dusk*smoothstep(.24,.07,d);
+            outgoingLight+=vec3(1.45,.92,.42)*thin*glow*smoothstep(.24,.07,d);
           }
           outgoingLight+=(paintColor*.16+vec3(1.,.84,.58)*rim*rim*.62)*touch.x*mix(1.,.6,dusk);
           outgoingLight=softLight(outgoingLight);

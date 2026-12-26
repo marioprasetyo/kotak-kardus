@@ -58,6 +58,7 @@ await Promise.all([
     const home = q.positions[3]; await move(330, 250); await wait(300); q = await s(); ok('over the wall it only floats', q.zone === -1 && !q.refused); await snap('air')
     await p.mouse.up(); await wait(800); q = await s(); ok('goes back home', Math.hypot(...q.positions[3].map((n, i) => n - q.positions[3][i])) < 0.01 && q.selected === undefined); void home
     // Desk to floor in one movement: no jump on the screen.
+    await grab(1); await move(800, 738); await p.mouse.up(); await wait(600)
     await grab(4); await move(560, 385, 20); await wait(400); q = await s(); ok('clock over the desk', q.zone === 1); await snap('desk'); await p.mouse.up(); await wait(90); await snap('land'); await wait(600)
     ok('clock on the desk', (await s()).placed[4] === 1)
     await wait(400); const [hx, hy] = (await s()).screen[1]; await p.mouse.move(hx, hy); await wait(350); await snap('hover')

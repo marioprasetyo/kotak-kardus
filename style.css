@@ -546,3 +546,6 @@ header .paper { transition: opacity 0.25s; }
 /* The note is crossed out while the music is off. */
 #music .off { display: none; }
 #music[aria-pressed='false'] .off { display: inline; }
+
+/* The words on the cut and tear button look like the button itself, not like a small heading. */
+#cut span{all:unset}

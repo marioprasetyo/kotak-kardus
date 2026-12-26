@@ -1,20 +1,26 @@
 import * as T from 'three'
 import {poseBox, FLAPS} from './packing.js'
 
-// Interior partitions in carton space. Fit the actual posed geometry, including handles and ears.
+// Interior partitions in carton space: x, z, width, depth, tilt, turn, and how high above the bottom it lies.
+// Fit the actual posed geometry, including handles and ears.
 const layouts=[
  [-.18,0,.303,.49,-1.29],[.073,-.128,.172,.235,0],
  [.254,-.132,.165,.231,0],[.254,.124,.169,.234,0,Math.PI/2],[.07,.123,.173,.233,-.56],
  [.17,-.13,.328,.243,.91],[-.17,-.13,.328,.243,.87],[-.17,.12,.328,.241,.9],[.17,.12,.328,.241,.89],
- [-.17,-.093,.331,.301,0],[.17,-.093,.332,.302,0],[-.15,.161,.23,.161,0],[.16,.161,.23,.161,0],
+ [-.165,-.09,.31,.31,0,0,.09],[-.165,-.09,.31,.31,0],[-.165,.16,.28,.17,0,Math.PI/2],[-.165,.16,.28,.17,0,Math.PI/2,.095],
  [-.163,-.103,.346,.29,-.24],[.188,-.099,.296,.283,-.28],[-.262,.154,.052,.185,0],[.242,.154,.16,.18,0],
  // The other schoolbooks stand in a row beside the first.
- [-.218,.154,.036,.185,0],[-.173,.154,.054,.185,0],[-.125,.154,.042,.185,0],[-.076,.154,.056,.185,0],[-.029,.154,.038,.185,0],[.013,.154,.046,.185,0]
+ [-.218,.154,.036,.185,0],[-.173,.154,.054,.185,0],[-.125,.154,.042,.185,0],[-.076,.154,.056,.185,0],[-.029,.154,.038,.185,0],[.013,.154,.046,.185,0],
+ // For the bed: the flat packs at the bottom, the covers on them, the kite and the rolled calendar on top.
+ [0,-.045,.66,.40,0],[0,.135,.66,.22,0,Math.PI/2,.065],[-.135,-.09,.38,.29,0,0,.065],[.19,-.09,.26,.22,0,0,.065],[.19,-.09,.26,.22,0,0,.108],
+ [0,0,.655,.485,0,Math.PI/2,.168],[.0,-.17,.56,.09,.1,.05,.198],
+ // The lamp lies beside the shoes.
+ [.175,0,.30,.47,Math.PI/2]
 ]
 export function pack(items,boxes){
  const bounds=new T.Box3(),v=new T.Vector3(),size=new T.Vector3()
  for(const [i,t] of items.entries()){
-  const b=boxes[t.boxId], [x,z,w,d,tilt,turn=0]=layouts[i]
+  const b=boxes[t.boxId], [x,z,w,d,tilt,turn=0,lift=0]=layouts[i]
   const o=t.obj
   o.visible=true
   o.rotation.set(tilt,turn,0,'YXZ')
@@ -27,9 +33,9 @@ export function pack(items,boxes){
    for(let j=0;j<pts.count;j++)bounds.expandByPoint(v.fromBufferAttribute(pts,j).applyMatrix4(m.matrixWorld))
   })
   bounds.getSize(size)
-  const scale=Math.min(1,w/size.x,d/size.z,.284/size.y) // leaves room for the letter under the flaps
+  const scale=Math.min(1,w/size.x,d/size.z,(.284-lift)/size.y) // leaves room for the letter under the flaps
   bounds.getCenter(v)
-  const origin=new T.Vector3(x-v.x*scale,.035-bounds.min.y*scale,z-v.z*scale)
+  const origin=new T.Vector3(x-v.x*scale,.035+lift-bounds.min.y*scale,z-v.z*scale)
   const anchor=new T.Vector3(x,.036,z)
   const base=b.root.localToWorld(anchor)
   t.packed={point:b.root.localToWorld(origin),base,tilt,yaw:b.yaw+turn,scale,width:size.x*scale,depth:size.z*scale}
@@ -61,7 +67,7 @@ export function animateBox(b,dt,reduced){
 }
 export function resetBox(b){
  b.root.scale.setScalar(1);b.root.rotation.set(0,b.yaw,0)
- b.root.position.set(b.x,.013,b.z)
+ b.root.position.set(b.x,b.y,b.z)
  b.shadow.visible=true
  b.letter.visible=false
  b.state='sealed';b.opening=b.cut=b.time=0
@@ -76,7 +82,11 @@ const landings=[
  [.833,1.675,.082],[1.25,1.638,-.13],[.894,2.056,-.087],[1.243,2.05,.22],
  [1.830,1.486,-.09],[2.305,1.54,-.325],[1.725,2.030,.12],[2.400,1.905,.13],
  // A fourth number is the item it lands on: the books come out as two small piles.
-[.006,.004,-.16,15],[2.055,2.060,-.10],[-.008,.003,.10,17],[.004,-.004,.13,18],[.007,.002,.17,19],[-.005,.004,-.21,20]
+[.006,.004,-.16,15],[2.055,2.060,-.10],[-.008,.003,.10,17],[.004,-.004,.13,18],[.007,.002,.17,19],[-.005,.004,-.21,20],
+ // Onto the bare bed, with the folded covers in one pile.
+ // The flat packs keep free space around them, so they can puff up where they lie: the pillow at the head.
+ [-1.96,.71,.05],[-2.075,1.883,.0],[-1.65,1.72,-.13],[.004,.002,.12,25],[-.004,.003,-.1,26],[-1.80,1.232,1.60],[-1.665,2.10,.06],
+ [1.05,1.86,.3]
 ]
 const smooth=t=>{t=T.MathUtils.clamp(t,0,1);return t*t*(3-2*t)}
 const pourPivot=new T.Vector3(), axisY=new T.Vector3(0,1,0)
@@ -91,12 +101,13 @@ export function startPour(b,items){
    const below=on===undefined?null:items[on],turn=angle,spot={x,z}
    if(below){
     const {rest,spill}=below,c=Math.cos(spill.angle),s=Math.sin(spill.angle)
-    t.rest.set(rest.x+x*c+z*s,rest.y+below.book.flat[2],rest.z-x*s+z*c)
+    t.rest.set(rest.x+x*c+z*s,rest.y+(below.book?below.book.flat[2]:below.top),rest.z-x*s+z*c)
     angle+=spill.angle
    }
-   const mat=below?below.spill.mat:x>=-.95&&x<=1.074
-   if(!below)t.rest.set(x,mat?.014:.002,z)
-   t.spill={below,turn,spot,local:b.root.worldToLocal(t.packed.point.clone()),angle,mat,delay:.34+j*.032,landed:false,rotation:new T.Quaternion().setFromAxisAngle(axisY,-b.yaw).multiply(t.obj.quaternion),target:new T.Quaternion().setFromAxisAngle(axisY,angle)}
+   // Which surface it lands on: the bed for the box that stands there, else the rug or the floor.
+   const slot=below?below.spill.slot:b.y>.1?0:x>=-.95&&x<=1.074?3:5
+   if(!below)t.rest.set(x,slot?slot===3?.014:.002:b.y-.002,z)
+   t.spill={below,turn,spot,slot,local:b.root.worldToLocal(t.packed.point.clone()),angle,delay:.34+j*.032,landed:false,rotation:new T.Quaternion().setFromAxisAngle(axisY,-b.yaw).multiply(t.obj.quaternion),target:new T.Quaternion().setFromAxisAngle(axisY,angle)}
    t.obj.traverse(m=>{if(m.isMesh)m.castShadow=false})
    t.shadow.visible=false
  }
@@ -106,7 +117,7 @@ export function pour(b,dt,reduced,land,tip){
  const time=b.time+=reduced?2:dt
  const rise=smooth(time/.44),exit=smooth((time-.755)/.445)
  const angle=1.79*smooth((time-.08)/.49)
- b.root.position.set(b.x,.013+.692*rise+.3*exit,b.z-.472*rise)
+ b.root.position.set(b.x,b.y+.692*rise+.3*exit,b.z-.472*rise)
  b.root.rotation.set(angle,b.yaw,0,'YXZ')
  b.root.scale.setScalar(Math.max(.01,1-exit))
  b.root.visible=exit<1
