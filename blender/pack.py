@@ -24,7 +24,7 @@ def pack(path):
 
 def tuck(doc, data):
     """A direction takes three bytes and a finish takes one, but a row must fill four. So the finish moves into the
-    empty byte beside its direction, which saves four bytes for every point. The game reads this well (models.js);
+    empty byte beside its direction, which saves four bytes for every point. The game reads this well (src/core/models.js);
     a very strict glTF reader may complain, because a value usually starts at a multiple of four."""
     views, accs, moves = doc['bufferViews'], doc['accessors'], {}
     for mesh in doc['meshes']:

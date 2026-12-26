@@ -4,7 +4,7 @@ KRAFT, EDGE, TAPE, PRINT, CREASE = 0xdca565, 0xf0c68c, 0xf6d592, 0x9a5b3a, 0xcf9
 VIEW = dict(aim=(0, .24, .05), eye=(.75, 1.15, 1.25), lens=40, size=800)
 card = lambda: paint(KRAFT, 'card')
 # The card is this thick. The long walls stand one card higher than the short ones, so the long flaps
-# close over the short flaps. The game turns the flaps around these same lines (packing.js).
+# close over the short flaps. The game turns the flaps around these same lines (src/unpacking/cartons.js).
 THICK, LONG, SHORT, X, Z = .0085, .366, .3565, .3610, .2680
 
 

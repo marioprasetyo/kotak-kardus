@@ -28,7 +28,7 @@ Two flat things closer than 2 mm flicker. Keep that much between them.
 
 ## In a box
 
-`layouts` in `unbox.js`: `[x, z, width, depth, tilt, turn, lift]` in box space. Inside there is .66 by .485 m, and .284 m of height below the letter.
+`layouts` in `unpacking/packing.js`: `[x, z, width, depth, tilt, turn, lift]` in box space. Inside there is .66 by .485 m, and .284 m of height below the letter.
 
 - An item that is too big is shrunk to fit and grows while it pours out. Below about 70% that becomes visible (the fan, packed at about 60%, is the one exception and no example): use another box, another tilt, or a real packing idea (rolled up, vacuum flat, folded).
 - Slots do not share space, not even by a corner. At most 5 mm.
@@ -38,7 +38,7 @@ Two flat things closer than 2 mm flicker. Keep that much between them.
 
 ## Falling out
 
-`landings`: `[x, z, turn]`, or `[dx, dz, turn, index of the item it lands on]` for a pile.
+`landings`, in the same file: `[x, z, turn]`, or `[dx, dz, turn, index of the item it lands on]` for a pile.
 
 - At least 2 cm between any two things, including things from other boxes, and outside `obstacles`.
 - Free, visible and easy to press **whichever box is opened first**. A place that is fine with every box open can lie behind a box that is still closed. `landed.mjs` opens each box alone as well.
@@ -48,7 +48,7 @@ Two flat things closer than 2 mm flicker. Keep that much between them.
 
 ## On furniture
 
-- A surface is one entry in `surfaces`: name, height, `x0 x1 z0 z1`, resting `angle` (tidy .13, playful up to .8, bedding and drawers 0), `soft`.
+- A surface is one entry in `surfaces` (`room/places.js`), with its number in `room/zones.js`: name, height, `x0 x1 z0 z1`, resting `angle` (tidy .13, playful up to .8, bedding and drawers 0), `soft`.
 - Fixed things that reach into a surface go in `obstacles`, with a height when low things may pass underneath.
 - Closed spaces get a `ceilings` height: the next shelf, or where the drawer still closes.
 - Anything that opens must clear the floor items, the stool and the open drawers beside it. Test it with a full floor.

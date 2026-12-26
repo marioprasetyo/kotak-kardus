@@ -44,7 +44,7 @@ Each object: one main colour, one or two companions, one small accent. The room 
 
 ## Toolkit (`blender/kit.py`)
 
-New objects are made here. (The kite, the calendar and the letter are flat paper and still drawn in code with `mesh.js` and `art.js`; that is fine for paper only.)
+New objects are made here. (The kite, the calendar and the letter are flat paper and still drawn in code with `look/shapes.js` and `look/art.js`; that is fine for paper only.)
 
 One file per object, `blender/<name>.py`, with a function of the same name. `clock.py` is a good small example, `carton.py` for moving parts, `bedding.py` for soft things.
 
@@ -85,15 +85,15 @@ Build and look: `KK_THREADS=5 KK_PORTRAIT=<folder> sh blender/all.sh <name>`. It
 | Folded garment / hanging garment | 5,000 to 8,000 / 5,500 to 7,600 | 768 | 840+ / 310+ |
 | Furniture | 4,000 to 9,000 | 1024, only bed and wardrobe 2048 | 200+ |
 
-`node checks/audit.mjs list` prints these numbers for every object and fails outside the limits. The weakest today are the wardrobe (201) and the bedding (209): improve them, don't copy them. Put printed detail that must stay sharp (woven cane, calendar) in a repeating or drawn picture (`art.js`).
+`node checks/audit.mjs list` prints these numbers for every object and fails outside the limits. The weakest today are the wardrobe (201) and the bedding (209): improve them, don't copy them. Put printed detail that must stay sharp (woven cane, calendar) in a repeating or drawn picture (`look/art.js`).
 
-## Surface shader (`mesh.js`)
+## Surface shader (`look/surface.js`)
 
 All objects share `surface()`: a Lambert material plus, in this order, daylight bouncing in from the window, warm rim light, fuzz for fibre, glow through thin cloth, a blurred window reflection for polish, the lamp's pool of light, and the highlight for hover or "does not fit". It costs one program for the whole room. Extend that shader when a surface needs something new; add a new value to `_finish` or a uniform. Never a separate `MeshStandardMaterial`, environment map or extra light.
 
 These constants describe **this** room's window. Another room needs its own (recipes.md): reflection centre `(-.46, 1.77)` and half size `(1.02, .78)`, bounce centre `(-.52, 1.75, .2)`, daylight direction `(-.285, .613, -.736)`.
 
-Tone: `look.js` `LOOK`: exposure 1.1, highlights roll off to cream from .78, saturation .95, corner shadow strength 1 reaching .34 m. Shadows lift to a rosy dark, whites are warm paper. `checks/look.mjs` measures the result in six views and fails when light, contrast, colour or warmth drift, or whites burn out. Change its saved numbers only after the owner approved the new look.
+Tone: `LOOK` in `look/finish.js`: exposure 1.1, highlights roll off to cream from .78, saturation .95, corner shadow strength 1 reaching .34 m. Shadows lift to a rosy dark, whites are warm paper. `checks/look.mjs` measures the result in six views and fails when light, contrast, colour or warmth drift, or whites burn out. Change its saved numbers only after the owner approved the new look.
 
 ## Light and shadow
 

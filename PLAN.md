@@ -135,7 +135,7 @@ You can also change the wall colour, the curtains and the bed cover.
 ### Stage 4 · Life and sound *(medium)*
 
 - Real sounds: cloth, wood, tin, paper.
-- Outside sounds such as birds, a passing seller, evening insects. (Quiet music is in: `music.js`.)
+- Outside sounds such as birds, a passing seller, evening insects. (Quiet music is in: `src/sound/music.js`.)
 - Small surprises: the fan spins, the radio plays, tea steams, the lamp makes the evening.
 - A photo mode, and an ending where the memory depends on how you arranged the room.
 
@@ -196,14 +196,14 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 **Our starting budgets (my call, revisit after Stage 1):** first download 10 MB, 100 draw calls, 200k triangles. 60 FPS on an integrated-graphics laptop at 1080p, 60 FPS on a recent phone and never under 30 on an older one. Lowered on 26 December, when phones and tablets joined the goal.
 
 **Before Stage 2 adds items:**
-- `main.js` holds input, camera, placement, sound, scoring and the frame loop in more than 2,000 lines. Split it along those lines.
-- Items are identified by their position in an array (`favorites[t.index]`, `layouts[i]`, `landings[t.index]`, `t.index===0`). Adding one in the middle breaks the rest. Move everything about an item into one record with a named id: box, size, allowed surfaces, whether it stacks, holds or hangs.
-- `verify.mjs` clicks fixed pixel positions at 1366×768. A new camera breaks it. Use the positions reported by `roomStats()`.
+- Done on 26 December: the big `main.js` is split into folders by subject (`src/`). The map is in the design system.
+- Items are identified by their position in an array (`layouts[i]`, `landings[t.index]`; since 26 December what an item likes and how it sounds is on the item itself). Adding one in the middle breaks the rest. Move everything about an item into one record with a named id: box, size, allowed surfaces, whether it stacks, holds or hangs.
+- `checks/verify.mjs` clicks fixed pixel positions at 1366×768. A new camera breaks it. Use the positions reported by `roomStats()`.
 - Save to `localStorage` with a version number, so old saves survive updates.
 
 **Look:**
-- Done in Stage 1 part 1: `look.js` replaces `ink.js`. All its settings are in the `LOOK` table at the top. Outlines are now off by default and still available in the `?` menu as "Drawn outlines".
-- The light curve runs inside each surface's shader (`softLight` in `look.js`, used by `mesh.js`), so the frame stays in an ordinary 8-bit picture. The corner shadow runs at half size.
+- Done in Stage 1 part 1: `src/look/finish.js` replaces `ink.js`. All its settings are in the `LOOK` table at the top. Outlines are now off by default and still available in the `?` menu as "Drawn outlines".
+- The light curve runs inside each surface's shader (`softLight` in `src/look/finish.js`, used by `src/look/surface.js`), so the frame stays in an ordinary 8-bit picture. The corner shadow runs at half size.
 - Cost, measured on the M4 at 1920×1080 with the frame limit off and the camera moving: median 2.7 to 2.8 ms before, 3.8 ms after. It still holds 60 FPS normally. **Not tested on a weak laptop.** If it struggles there, turn off the corner shadow first (`corner`), then lower the resolution. 
 - Still an option if weak devices need it: bake the fixed room in Blender for day and evening, and blend between the two. Doors and drawers move, so bake them separately. Movable things get baked corner shading of their own, plus light sampled from where they stand. Keep one live shadow for the thing in your hand.
 - Wall, curtain and cover colours are multiplied with the baked light, so changing them needs no new bake.
@@ -213,15 +213,15 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 **Assets:**
 - Objects are written as Python in `blender/` and built with `sh blender/all.sh`, or `sh blender/all.sh desk fan` for a few. Blender 5.3.1 is at `/Applications/Blender.app`. Set `KK_PORTRAIT=<folder>` to also get a picture of each.
 - `blender/kit.py` holds the shapes and the paint. Each object becomes one mesh with one painted picture that already contains its corner shade. No outside textures are used.
-- Each point carries `_finish`: above 0 is polish, below 0 is fibre, and -1 is cloth thin enough for daylight. `mesh.js` reads it for the window reflection, the fuzz and the glow. Objects drawn in code get brush strokes there too.
+- Each point carries `_finish`: above 0 is polish, below 0 is fibre, and -1 is cloth thin enough for daylight. `src/look/surface.js` reads it for the window reflection, the fuzz and the glow. Objects drawn in code get brush strokes there too.
 - Made in Blender so far: all the furniture (bed, wardrobe with its drawers and basket, desk with its drawers, bookcase, stool, curtains, lamp, the cardboard boxes), the bedding, and the things in the boxes. Still drawn in code: the kite and the calendar.
-- `blender/pack.py` runs last and stores points with fewer digits, which saves about 30%. `models.js` turns them back into metres.
+- `blender/pack.py` runs last and stores points with fewer digits, which saves about 30%. `src/core/models.js` turns them back into metres.
 - Blender's graphics-chip mode spent minutes on setup, so baking uses the processor.
 
-**Morning and evening:** one number, `mood.dusk` in `mesh.js`, blends everything. The lamp's light is worked out in the surface shader and throws no shadow.
+**Morning and evening:** one number, `mood.dusk` in `src/look/surface.js`, blends everything. The lamp's light is worked out in the surface shader and throws no shadow.
 
 **Phone, tablet and weak devices:**
-- `quality.js` picks the starting level before the first frame. If a device stays above 21 ms a frame, it first drops the corner shadow, then the resolution, and goes back up if that did not help.
+- `src/core/quality.js` picks the starting level before the first frame. If a device stays above 21 ms a frame, it first drops the corner shadow, then the resolution, and goes back up if that did not help.
 - Nothing is redrawn while the room sits still, to save battery.
 - Phones play sideways. Held upright, a phone shows a card asking to be turned. Tablets work either way, and upright the main view slides sideways instead of turning.
 - One finger moves things and never moves the camera. Two fingers look around and pinch to zoom, also with an item in hand.

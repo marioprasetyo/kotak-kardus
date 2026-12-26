@@ -21,7 +21,7 @@ Your feedback of 26 December, all in the game:
 | Desk drawers and the wardrobe all open | Two desk drawers, two wardrobe drawers and both doors. Click to open. When you carry something there they open by themselves and close again after the drop |
 | Pull out the basket and put things in it | It slides forward like a drawer and holds small things |
 | Books one by one in a bookcase | Seven separate books and a bookcase above the bed. They stand side by side. The Turn button lays one down |
-| Music | A calm tune of our own, written in code (`music.js`). Music button or the M key. The choice is remembered |
+| Music | A calm tune of our own, written in code (`src/sound/music.js`). Music button or the M key. The choice is remembered |
 | Zoom to the wardrobe while dragging, and back by itself | One smooth move closer, then the camera holds completely still until you drop the item, and returns to where it was. The same for the bookcase |
 | The box did not look joined | Walls and flaps are one folded sheet now. The long flaps open first, then the short ones |
 | The shadow by the bed was cut off | Shadows cover the whole room, by day and in the evening |
@@ -51,9 +51,27 @@ The level of this room is written down, so every next room, item and story can m
 - `node checks/show.mjs "Clock"` makes one sheet of pictures of any thing: in its box, on the floor, in the hand, on the desk, in the evening, on a phone.
 - `npm run quality` checks everything, about 6 minutes. `npm run quality quick` takes about half a minute. New things it measures: how sharp and how heavy every object is, whether things land inside each other, whether things share space in a box, and whether the light and colours drifted from the approved look.
 
+## The code has its own folders now
+
+You asked for the code to be grouped by subject, so any agent who adds something knows where it belongs. The game looks and plays exactly as before.
+
+| Folder in `src/` | What is in it |
+| --- | --- |
+| `items` | The things you unpack: toys, clothes, study, bedding, decoration |
+| `room` | The bedroom: walls, furniture, places, doors and drawers |
+| `unpacking` | Boxes, tape, letter, vacuum packs |
+| `hand` | Picking up, carrying, landing, mouse, finger, keyboard |
+| `camera` | Views, and coming closer to the wardrobe and the bookcase |
+| `look` | Surfaces, light, shadow, colour |
+| `sound` | Music and the sounds of things |
+| `screens` | Words, buttons, stars, the last page |
+| `core` | The ground everything stands on |
+
+The one big file of more than 2,000 lines is now many small ones, none longer than 300. The full map, with "you want to change this, go there", is in the design system ([map.md](.claude/skills/kotak-kardus-design-system/references/map.md)). `node checks/code.mjs` keeps it in order and is part of `npm run quality`.
+
 ## What comes next
 
-1. There is room for one or two small items. After that, make room again: triangles are at 95% (189,900 of 200,000), and a picture that redraws the shadows is heavy (569,600; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
+1. The room is full. Make it lighter before the next item, however small: triangles are at 95% (189,900 of 200,000), and a picture that redraws the shadows is heavy (569,600; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
 2. Then new items, one at a time.
 3. A second room needs an invisible step first: the description of this room moves out of the engine into its own file, and rooms load one at a time.
 
@@ -64,13 +82,13 @@ The level of this room is written down, so every next room, item and story can m
 
 ## For the builder
 
-- Numbers the furniture must keep, because placing depends on them: the `surfaces` and `obstacles` tables in `main.js`. Hinges: left door `(.81, 0, .713)`, right door `(2.561, 0, .713)`, drawer `(1.68, .405, .696)`, bottom drawer `(1.68, .221, .696)`, basket `(2.24, .562, .392)`, desk drawers `(-.748 and -.152, .678, .645)`. Everything that opens is in `openers` in `main.js`. Box flaps: sides `(±.361, .3565, 0)`, lids `(0, .366, ±.268)`, the same numbers as in `blender/carton.py`; how far they turn is `FLAPS` in `packing.js`.
+- Numbers the furniture must keep, because placing depends on them: the `surfaces` and `obstacles` tables in `src/room/places.js`. Hinges: left door `(.81, 0, .713)`, right door `(2.561, 0, .713)`, drawer `(1.68, .405, .696)`, bottom drawer `(1.68, .221, .696)`, basket `(2.24, .562, .392)`, desk drawers `(-.748 and -.152, .678, .645)`. Everything that opens is in `src/room/openers.js`. Box flaps: sides `(±.361, .3565, 0)`, lids `(0, .366, ±.268)`, the same numbers as in `blender/carton.py`; how far they turn is `FLAPS` in `src/unpacking/cartons.js`.
 - Model names: `bed`, `blanket`, `wardrobe`, `doorLeft`, `doorRight`, `drawer`, `drawerLow`, `basket`, `deskDrawer`, `book0` to `book6`, `cartonBody`, `cartonSideLeft`, `cartonSideRight`, `cartonLidBack`, `cartonLidFront`.
 - Build in Blender: `KK_THREADS=5 sh blender/all.sh bed wardrobe`. Two at a time, about a minute each.
 - Tests: `npm test`, then `node checks/` with `drag.mjs`, `closeup.mjs` (the camera must not move while you carry), `place.mjs`, `touch.mjs`, `music.mjs`, `overlap.mjs` (run it after moving a box, a bed or anything packed), `bed.mjs` (packs, covers, walls, lamp), `late.mjs` (nothing may be prepared by the graphics card after loading, because that freezes the picture), and `full.mjs` for speed, alone. Run `closeup.mjs` alone too: with other tests beside it, it can fail because the computer is busy.
-- Lights: `fitShadow` in `main.js` fits each light's shadow to the room. `eaves` in `room.js` is an invisible board that keeps the sun from coming in over the back wall.
+- Lights: `fitShadow` in `src/look/lights.js` fits each light's shadow to the room. `eaves` in `src/room/bedroom.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
-- `verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
+- `checks/verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
 - Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 8.9 MB, 60 draw calls and 189,900 triangles while nothing changes, and 186 and 569,600 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

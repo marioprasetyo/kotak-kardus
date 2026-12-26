@@ -7,7 +7,7 @@ const browser = await chromium.launch({ channel: 'chrome' }), page = await brows
 await page.route('**/blank', (r) => r.fulfill({ contentType: 'text/html', body: '<p>' }))
 await page.goto(url + 'blank')
 const got = await page.evaluate(async () => {
-  const { createMusic } = await import('/music.js')
+  const { createMusic } = await import('/src/sound/music.js')
   const rate = 44100, seconds = 205, ctx = new OfflineAudioContext(2, rate * seconds, rate)
   let seed = 7
   const t0 = performance.now(), m = await createMusic(ctx, ctx.destination, () => ((seed = (seed * 16807) % 2147483647) / 2147483647)), made = performance.now() - t0

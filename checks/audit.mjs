@@ -64,13 +64,13 @@ for (const file of files) {
 }
 if (process.argv.includes('list')) for (const [n, f, t, p, s, size] of rows.sort((a, b) => a[4] - b[4])) console.log(`${n.padEnd(18)}${f.padEnd(11)}${String(t).padStart(6)} triangles ${String(p).padStart(5)} px ${String(s).padStart(5)} dots/m   ${size} cm`)
 // Every object file must be listed in the loader and in the build script, with a Blender source.
-const listed = readFileSync(home + 'models.js', 'utf8').match(/const names = \[([^\]]*)\]/)[1].match(/[\w]+/g), built = readFileSync(home + 'blender/all.sh', 'utf8').match(/set -- (.*)/)[1].split(/\s+/)
+const listed = readFileSync(home + 'src/core/models.js', 'utf8').match(/const names = \[([^\]]*)\]/)[1].match(/[\w]+/g), built = readFileSync(home + 'blender/all.sh', 'utf8').match(/set -- (.*)/)[1].split(/\s+/)
 for (const f of files) {
-  if (!listed.includes(f)) fail(`${f}.glb is in public/models but not in models.js`)
+  if (!listed.includes(f)) fail(`${f}.glb is in public/models but not in src/core/models.js`)
   if (!built.includes(f)) fail(`${f} is missing from blender/all.sh`)
   if (!existsSync(`${home}blender/${f}.py`)) fail(`${f} has no source in blender/`)
 }
-for (const f of listed) if (!files.includes(f)) fail(`models.js loads ${f}, but there is no such file`)
+for (const f of listed) if (!files.includes(f)) fail(`src/core/models.js loads ${f}, but there is no such file`)
 // The download: everything the built game sends.
 const weigh = (d) => readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? weigh(d + e.name + '/') : statSync(d + e.name).size), 0)
 if (existsSync(home + 'dist/')) {

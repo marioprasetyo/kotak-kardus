@@ -29,7 +29,7 @@ Look at the pictures in `references/pictures/` before you make anything visible.
 | Put anything anywhere: box, floor, shelf, wall | [references/space.md](references/space.md) |
 | Add anything at all (triangles are nearly full) | [references/speed.md](references/speed.md) |
 | Add an item, furniture, box, mechanic, room or chapter | [references/recipes.md](references/recipes.md), step by step |
-| Find where something lives in the code | [references/map.md](references/map.md) |
+| Write or change any code: which folder and file it belongs in, and the rules that keep it in order | [references/map.md](references/map.md), always |
 
 When these pages and PLAN.md or GUIDE.md disagree, these pages win. When these pages and the code disagree, the code is right: correct the page in the same change.
 
@@ -38,7 +38,7 @@ When these pages and PLAN.md or GUIDE.md disagree, these pages win. When these p
 1. **Nothing passes through anything.** Not in a box, not when it tumbles out, not when placed, not while a flap or drawer moves.
 2. **Nothing floats and nothing sinks.** Every object stands on its base, with a contact shadow.
 3. **Soft, rounded, slightly uneven.** No razor edges, no perfect boxes, no flat single colours. Cloth folds and sags.
-4. **One light, one surface shader, one toolkit.** Objects come from `blender/kit.py` and use the shared surface in `mesh.js`. No second material system, no outside models or textures.
+4. **One light, one surface shader, one toolkit.** Objects come from `blender/kit.py` and use the shared surface in `look/surface.js`. No second material system, no outside models or textures.
 5. **What you hold stays under the pointer, in the same frame.** Only its depth, lean and turn are eased.
 6. **The camera is steady.** It makes one smooth move, holds completely still, and goes back by itself.
 7. **Every action answers** with movement, sound and, on landing, dust or a squash. Nothing pops in or out.

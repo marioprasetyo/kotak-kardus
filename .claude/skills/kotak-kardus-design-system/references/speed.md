@@ -8,7 +8,7 @@ The owner's first brief: high, stable frame rate on average laptops is critical.
 | Draw calls, a picture where nothing changes | 100 | 60 |
 | Triangles, a picture where nothing changes | 200,000 | 189,900 |
 | Draw calls, a picture that also redraws the shadows | 230, may only go down | 186 |
-| Triangles, a picture that also redraws the shadows | 600,000, may only go down | 568,600 |
+| Triangles, a picture that also redraws the shadows | 600,000, may only go down | 569,600 |
 | Frame time at 1920 x 1080 | steady 16.7 ms, also with the processor 4 times slower | yes |
 | Prepared by the graphics card after loading | nothing | nothing |
 
@@ -16,7 +16,7 @@ Shadows are redrawn when a door moves, a box opens or something lands. Then ever
 
 OpenGame warns below 45 FPS at 1080p, above 50 MiB before the first picture, above 10 s to playable and above 1.2 GiB of memory. Our own limits are stricter on purpose.
 
-**Triangles are nearly full, so there is room for one or two small items. After that, make room first.** An item costs 1 draw call or 2 (its contact shadow is drawn together with all others), its triangles again for each shadow map while it moves, and 100 to 350 KB.
+**Triangles are full: 189,900, and from 190,000 on the check says `FULL`. Make room before the next item, however small.** An item costs 1 draw call or 2 (its contact shadow is drawn together with all others), its triangles again for each shadow map while it moves, and 100 to 350 KB.
 
 ## Making room, best first
 
@@ -28,13 +28,13 @@ An item needs some of all three: a draw call or two, its triangles, and its file
 | --- | --- |
 | 1. Leave small and hidden things out of the fill light's shadow map, or give both maps simple stand-in shapes. The fill shadow is very soft, so this may be invisible. Not tried yet | the heavy pictures, up to a third |
 | 2. A lighter wardrobe: its back and inside | triangles, download |
-| 3. Do not draw what is behind closed wardrobe doors and in closed drawers. The basket already works like this (`basket.visible` in `loop`) | triangles and draw calls once things are put away |
+| 3. Do not draw what is behind closed wardrobe doors and in closed drawers. The basket already works like this (`basket.visible` in `tickOpeners`) | triangles and draw calls once things are put away |
 | 4. Load what the first screen does not show a moment later: hanging garments, the covered pillow and bolster | first download |
 | 5. Another room is a separate load, never on screen together with this one. Same limits per room, at most 5 MB for each later room | everything |
 
 Compare before and after in the game, close up, side by side. The hanging clothes went from 34,400 to 26,600 triangles this way, and the pictures side by side look the same. Take both pictures with nothing else running: on a busy computer the game lowers its own sharpness, and then every edge differs.
 
-Already done, so not to be found again: all contact shadows are one drawing (`layShades` in `mesh.js`; it saved 38 draw calls), curtains from 11,900 to 7,000 triangles, and `blender/pack.py` puts the finish value in the unused fourth byte beside each direction (.8 MB less).
+Already done, so not to be found again: all contact shadows are one drawing (`layShades` in `look/shades.js`; it saved 38 draw calls), curtains from 11,900 to 7,000 triangles, and `blender/pack.py` puts the finish value in the unused fourth byte beside each direction (.8 MB less).
 
 Not options: smaller pictures below the sharpness limits, removing baked corner shade, removing shadows, a lower frame rate.
 
@@ -42,10 +42,10 @@ Not options: smaller pictures below the sharpness limits, removing baked corner 
 
 - One mesh per rigid part, joined with `batch()`. One picture per object file.
 - Nothing is created while you play: every form exists at startup, hidden, and `rehearse()` draws it once behind the loading screen. `checks/late.mjs` finds what was missed.
-- Nothing is redrawn while the room is still. Anything new that moves must report it (the `lively` and `busy` lines in `loop`), and stop reporting when it rests.
-- No allocation per frame in loops over items: reuse the vectors at the top of `main.js`.
+- Nothing is redrawn while the room is still. Anything new that moves must report it (its `tick...` returns true, and `frame()` in `game.js` adds it to `lively` or `busy`), and stop reporting when it rests.
+- No allocation per frame in loops over items: reuse the scratch vectors at the top of the file.
 - Shadow maps update only after a change.
-- Slow devices step down by themselves in `quality.js`: corner shadow, then resolution. New effects need a place in that list, or must be free.
+- Slow devices step down by themselves in `core/quality.js`: corner shadow, then resolution. New effects need a place in that list, or must be free.
 - Transparent things that fill the screen are the most expensive thing on a phone.
 
 ## Measuring

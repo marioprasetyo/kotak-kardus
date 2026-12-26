@@ -1,6 +1,6 @@
 # Play: hands, camera, mechanics, sound, screen
 
-Motion uses two springs from `feel.js`: `glide` (arrives without overshoot) and `sway` (goes a little past and settles). Both are exact at any frame rate. Do not add `x += (goal - x) * 0.1` style easing: it changes with the frame rate.
+Motion uses two springs from `core/feel.js`: `glide` (arrives without overshoot) and `sway` (goes a little past and settles). Both are exact at any frame rate. Doors, drawers and the camera use a third one, `ease`, with a share worked out from the time that passed. Do not add `x += (goal - x) * 0.1` style easing: it changes with the frame rate.
 
 ## In the hand
 
@@ -10,7 +10,7 @@ Motion uses two springs from `feel.js`: `glide` (arrives without overshoot) and 
 | Depth, nudges aside | `glide` 17 and 21 |
 | Floats above where it will land | 7 cm; pictures 7 cm in front of the wall |
 | By finger | 58 px above the fingertip |
-| Lean while moving | `sway` 13, at most .3 rad, heavier things slower |
+| Lean while moving | `sway` 13, at most .3 rad sideways and .2 forward, heavier things slower |
 | Turning | 45 degree steps: wheel, E / Q, right-click, Turn button, second-finger tap |
 | Landing mark | the contact shadow glides to the exact place |
 | Tap to pick up, tap to place | works everywhere dragging works |
@@ -34,7 +34,7 @@ Finger tolerance: a press moves after 9 px (mouse 5), and a tap also finds thing
 | Zoom | lens 21 to 62 degrees |
 | Squarer screens | see more from top to bottom, so nothing at the sides is lost |
 
-The point under the pointer stays under it during the move. New storage furniture gets an entry in `PLACES`: the corners that must stay in view.
+The point under the pointer stays under it during the move. New storage furniture gets two things in `camera/closeup.js`: an entry in `PLACES` (the corners that must stay in view) and a line in `furniture()` (the area you point at).
 
 ## Mechanics in the game
 
@@ -42,17 +42,17 @@ Reuse these before inventing one. Each works by drag, tap, keyboard or button, a
 
 | Mechanic | How it behaves | Code |
 | --- | --- | --- |
-| Open a box | Tap to come close, swipe the tape (starting anywhere) or press Cut tape. Long flaps open, then short, the letter rises, things pour onto the floor one by one | `packing.js`, `unbox.js` |
-| Place freely | Slides around neighbours to the nearest free spot | `landAt`, `place.js` |
-| Stack | Book on book, cloth on cloth; point anywhere at the pile. The lowest one carries the pile | `pileAt`, `carries` |
-| Stand or lie | Books stand on shelves and lie elsewhere; Turn switches | `books.js` |
-| Hang on the rail | Garments unfold in .18 s, 21 cm apart | `fitStorage`, `form` |
-| Hang on a wall | Kite and calendar, any free wall, side by side | `wallAt`, `hangAt` |
-| Doors, drawers, basket | Tap to open and close. While you carry, they open by themselves after .13 s and close 1.3 s after the drop. What the player opened stays open | `openers`, `needs` |
-| Tear a vacuum pack | Tap a flat pack, swipe the red strip or press Tear open, it bursts and swells | `bedding.js`, `inspectPack` |
-| Put a cover on | Drop it on its pillow, bolster or bed. Things on the bed hop up while the cover slides under | `dressAt`, `putOn` |
-| Lamp | Tap it for evening; its light goes where it stands | `tickLamp` |
-| Finish | All placed: one memory line and a photo. Keep decorating, or repack everything | `showMemory` |
+| Open a box | Tap to come close, swipe the tape (starting anywhere) or press Cut tape. Long flaps open, then short, the letter rises, things pour onto the floor one by one | `unpacking/opening.js`, `unpacking/packing.js` |
+| Place freely | Slides around neighbours to the nearest free spot | `hand/landing.js`, `hand/place.js` |
+| Stack | Book on book, cloth on cloth; point anywhere at the pile. The lowest one carries the pile | `pileAt` in `hand/landing.js`, `items/stacking.js` |
+| Stand or lie | Books stand on shelves and lie elsewhere; Turn switches | `items/books.js`, `items/pose.js` |
+| Hang on the rail | Garments unfold in .18 s, 21 cm apart | `hand/storage.js`, `items/pose.js` |
+| Hang on a wall | Kite and calendar, any free wall, side by side | `hand/walls.js` |
+| Doors, drawers, basket | Tap to open and close. While you carry, they open by themselves after .13 s. Drawers and the basket close 1.3 s after the drop, doors stay open. What the player opened stays open | `room/openers.js` |
+| Tear a vacuum pack | Tap a flat pack, swipe the red strip or press Tear open, it bursts and swells | `unpacking/packs.js`, `items/bedding.js` |
+| Put a cover on | Drop it on its pillow, bolster or bed. Things on the bed hop up while the cover slides under | `hand/covers.js` |
+| Lamp | Tap it for evening; its light goes where it stands | `look/lights.js` |
+| Finish | All placed: one memory line and a photo. Keep decorating, or repack everything | `screens/score.js`, `screens/ending.js` |
 
 A new mechanic must: copy a real action, be findable without reading, show a hint of at most seven words, have a button for people who cannot swipe, never lose an item, reset with "Repack all boxes", and get its own check in `checks/`.
 
@@ -63,7 +63,7 @@ Small surprises make objects worth touching (the fan turns, the duck squeaks, th
 Everything is made in code; no audio files. All of it goes through one limiter. Object sounds sit clearly above the music.
 
 - Every pick-up, landing, drawer and tear has a sound of .08 to .75 s. Soft surfaces are lower and duller, small things higher.
-- `sound(soft, weight, pickup)` for touch, `hiss(...)` for plastic, air and cloth, `voice(t)` for a thing's own small sound (very quiet).
+- `sound(soft, weight, pickup)` for touch, `hiss(...)` for plastic, air and cloth (inside `sound/sounds.js`: give your sound a name there, like `slip`), `voice` on the item for its own small sound (very quiet, at most half a second; its last value `true` means only on something hard, and the stool, bed, rug and drawers are soft).
 - Sound starts with the first press, stops when the tab is hidden, and has its own switch, separate from music.
 - `checks/music.mjs` measures level. A meter is not an ear: always say when nobody has listened.
 
@@ -81,7 +81,7 @@ The screen shows the room. Everything else is paper at the edges.
 | Buttons | round, 44 px, line icons 2.1 px with round ends. At least 44 px on touch |
 | Star | `#ffc456` with a brown edge |
 
-Every button has a `title` and `aria-label` with its key. At most seven round buttons. Nothing covers an object the player needs. With reduced motion, things arrive at once.
+Every button has a `title` and `aria-label` with its key. At most seven round buttons, and there are seven now: a new mechanic shares the big button that Cut tape and Tear open use. Nothing covers an object the player needs. With reduced motion, things arrive at once.
 
 ## Words
 

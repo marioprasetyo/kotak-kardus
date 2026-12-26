@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "Kotak Kardus — Yogyakarta room prototype",
   "scripts": {
-    "test": "node verify.mjs",
+    "test": "node checks/verify.mjs",
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
-    "bench": "node verify.mjs bench",
+    "bench": "node checks/verify.mjs bench",
     "quality": "node checks/quality.mjs"
   },
   "keywords": [],

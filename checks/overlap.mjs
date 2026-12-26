@@ -1,19 +1,13 @@
 // node checks/overlap.mjs: opens each box step by step and measures, in millimetres, whether anything passes through anything else:
 // the letter, the flaps, the things inside (also against each other), the other boxes, and the furniture around them. Needs the dev server. Takes a few seconds.
 import { chromium } from 'playwright'
-// The check needs the boxes themselves, so it adds one line to the game's main file, only inside this test browser.
-const hook = page => page.route(/\/main\.js(\?|$)/, async route => {
-  const answer = await route.fetch()
-  await route.fulfill({ response: answer, body: await answer.text() + '\n;window.__room={boxes,items,poseBox}' })
-})
 const b = await chromium.launch({ channel: 'chrome' })
 const p = await b.newPage({ viewport: { width: 1000, height: 600 } })
 p.on('pageerror', e => { console.log('PAGEERROR', e.message); process.exitCode = 1 })
-await hook(p)
 await p.goto(process.env.URL || 'http://localhost:5173/')
-await p.waitForFunction(() => window.__room && window.roomStats?.().samples.length > 5)
+await p.waitForFunction(() => window.roomParts && window.roomStats?.().samples.length > 5)
 const found = await p.evaluate(() => {
-  const { boxes, items, poseBox } = window.__room
+  const { boxes, items, poseBox } = window.roomParts
   const V = boxes[0].root.position.constructor, M = boxes[0].root.matrixWorld.constructor
   // Points spread over the surface of an object, no more than 7 mm apart, in the space of `home`.
   const cover = (obj, home) => {
@@ -125,12 +119,12 @@ await p.close()
 const spots = [[.222, .3, 1.81], [-.72, .3, 1.866], [1.166, .3, 1.875], [2.11, .3, 1.735], [-1.95, .8, 1.05]]
 await Promise.all(spots.map(async (place, i) => {
   const q = await b.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' })
-  await hook(q); await q.goto(process.env.URL || 'http://localhost:5173/'); await q.waitForFunction(() => window.__room && window.roomStats?.().samples.length > 5); await q.waitForTimeout(400)
+  await q.goto(process.env.URL || 'http://localhost:5173/'); await q.waitForFunction(() => window.roomParts && window.roomStats?.().samples.length > 5); await q.waitForTimeout(400)
   await q.mouse.click(...await q.evaluate(a => roomPoint(...a), place)); await q.waitForTimeout(700); await q.locator('#cut').click()
   await q.waitForSelector('#letter[open]'); await q.locator('#saveLetter').click()
   await q.waitForFunction(i => roomStats().cartons[i] === 'gone', i); await q.waitForTimeout(300)
   const hits = await q.evaluate(i => {
-    const { boxes, items } = window.__room, V = boxes[0].root.position.constructor, v = new V(), worst = []
+    const { boxes, items } = window.roomParts, V = boxes[0].root.position.constructor, v = new V(), worst = []
     for (const t of items) if (t.boxId === i) for (const o of boxes) if (o.id !== i) {
       let most = 0; const into = o.root.matrixWorld.clone().invert()
       t.obj.updateWorldMatrix(true, true)

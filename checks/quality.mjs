@@ -5,7 +5,7 @@
 // Starts the game by itself when it is not running. A check that fails while others run beside it gets one more try alone,
 // because a busy computer can make it miss a moment. Pictures and reports go to OUT, or a new temporary folder.
 import { spawn } from 'child_process'
-import { mkdtempSync, writeFileSync } from 'fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { fileURLToPath } from 'url'
 const home = fileURLToPath(new URL('..', import.meta.url)), part = process.argv[2] || 'all'
@@ -28,10 +28,11 @@ const run = (name, args) => new Promise((done) => {
     done({ name, args, text, ok: code === 0 && !/^\s*(FAIL|STOPPED|OVERLAP|PAGEERROR|CONSOLE)/m.test(text), time: Math.round((Date.now() - began) / 1000) })
   })
 })
+mkdirSync(out, { recursive: true })
 const js = (file, ...more) => ['node', file, ...more]
-const fast = [['objects', js('checks/audit.mjs')], ['placement rules', js('checks/place.mjs')], ['nothing overlaps in the boxes', js('checks/overlap.mjs')], ['nothing lands inside anything', js('checks/landed.mjs')], ['light and colour', js('checks/look.mjs')]]
+const fast = [['code in order', js('checks/code.mjs')], ['objects', js('checks/audit.mjs')], ['placement rules', js('checks/place.mjs')], ['nothing overlaps in the boxes', js('checks/overlap.mjs')], ['nothing lands inside anything', js('checks/landed.mjs')], ['light and colour', js('checks/look.mjs')]]
 const slow = [
-  ['whole game, start to finish', js('verify.mjs')], ['bed, covers, walls, lamp', js('checks/bed.mjs')], ['dragging and storing', js('checks/drag.mjs')],
+  ['whole game, start to finish', js('checks/verify.mjs')], ['bed, covers, walls, lamp', js('checks/bed.mjs')], ['dragging and storing', js('checks/drag.mjs')],
   ['no freeze the first time', js('checks/late.mjs')], ['small phone', js('checks/touch.mjs', 't', 'small')], ['phone', js('checks/touch.mjs', 't', 'wide')],
   ['tablet upright', js('checks/touch.mjs', 't', 'tablet')], ['tablet sideways', js('checks/touch.mjs', 't', 'tabletWide')], ['pictures of everything', js('checks/items.mjs', 'items')], ['music level', js('checks/music.mjs')],
 ]

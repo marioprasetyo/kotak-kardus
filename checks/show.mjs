@@ -7,12 +7,11 @@ const b = await chromium.launch({ channel: 'chrome' })
 const visit = async (phone, fn) => {
   const c = await b.newContext({ reducedMotion: 'reduce', ...(phone ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 }) }), p = await c.newPage()
   p.setDefaultTimeout(9000); p.on('pageerror', (e) => { console.log('PAGEERROR', e.message); process.exitCode = 1 })
-  await p.route(/\/main\.js(\?|$)/, async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()) + '\n;window.__room={items,boxes}' }) })
-  await p.goto(url); await p.waitForFunction(() => window.__room && roomStats().samples.length > 5); await p.waitForTimeout(400)
-  const names = await p.evaluate(() => __room.items.map((t) => t.name)), i = names.findIndex((n) => n.toLowerCase() === wish)
+  await p.goto(url); await p.waitForFunction(() => window.roomParts && roomStats().samples.length > 5); await p.waitForTimeout(400)
+  const names = await p.evaluate(() => roomParts.items.map((t) => t.name)), i = names.findIndex((n) => n.toLowerCase() === wish)
   if (i < 0) { console.log('Say which one: ' + names.join(', ')); process.exitCode = 1; return [] }
   const at = (...a) => p.evaluate((a) => roomPoint(...a), a), s = () => p.evaluate(() => roomStats()), wait = (t) => p.waitForTimeout(t), press = (x, y) => (phone ? p.touchscreen.tap(x, y) : p.mouse.click(x, y))
-  const pictures = [], t = await p.evaluate((i) => { const { kind, wall, boxId } = __room.items[i]; return { kind, wall, boxId } }, i)
+  const pictures = [], t = await p.evaluate((i) => { const { kind, wall, boxId } = roomParts.items[i]; return { kind, wall, boxId } }, i)
   const shoot = async (name, w, h) => {
     const [x, y] = (await s()).screen[i], v = p.viewportSize()
     pictures.push([name, (await p.screenshot({ type: 'jpeg', quality: 88, ...(w ? { clip: { x: Math.max(0, Math.min(v.width - w, x - w / 2)), y: Math.max(0, Math.min(v.height - h, y - h / 2)), width: w, height: h } } : {}) })).toString('base64')])
@@ -20,7 +19,7 @@ const visit = async (phone, fn) => {
   // Its own box last, so that the letter, which comes out of the first one, does not cover it.
   const order = [0, 1, 2, 3, 4].filter((n) => n !== t.boxId).concat(t.boxId)
   for (const [k, n] of order.entries()) {
-    await press(...(await p.evaluate((n) => { const b = __room.boxes[n]; return roomPoint(b.x, b.y + 0.29, b.z) }, n))); await wait(700); await p.locator('#cut').click()
+    await press(...(await p.evaluate((n) => { const b = roomParts.boxes[n]; return roomPoint(b.x, b.y + 0.29, b.z) }, n))); await wait(700); await p.locator('#cut').click()
     if (!k) { await p.waitForSelector('#letter[open]'); await p.locator('#saveLetter').click() }
     if (k === order.length - 1 && !phone) { await p.waitForFunction((n) => roomStats().cartons[n] === 'open', n).then(() => shoot('in its box'), () => {}) }
     await p.waitForFunction((n) => roomStats().cartons[n] === 'gone', n); await wait(400)
