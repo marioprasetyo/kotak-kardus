@@ -1,7 +1,7 @@
 // Puts everything in its box: at the start, and for "Repack boxes". Whatever a new feature remembers is undone here.
 import * as T from 'three'
 import { $, modal } from './core/page.js'
-import { play } from './core/state.js'
+import { motion, play } from './core/state.js'
 import { scene } from './core/stage.js'
 import { folds } from './items/stacking.js'
 import { pose, animateBook, tallness } from './items/pose.js'
@@ -34,6 +34,9 @@ function prepare(t, i) {
     give: [0, 0],
     perk: [0, 0],
     light: [0, 0],
+    // How far a book on a shelf has slid aside, and how far it wants to (hand/parting.js).
+    slide: [0, 0],
+    part: 0,
     plush: t.plush || t.kind === 'clothes' || t.kind === 'socks',
   })
   if (t.sizes) {
@@ -66,6 +69,8 @@ export function begin() {
 }
 
 export function startOver() {
+  motion.parting = motion.pull = null
+  motion.home = { slot: -1, x: 0 }
   ending.done = false
   ending.at = Infinity
   play.opening = null
@@ -76,7 +81,7 @@ export function startOver() {
   bed.reset()
   surfaces[BED].y = 0.572
   for (const t of items) {
-    Object.assign(t, { turn: 0, slot: -1, loose: false, lie: false, on: null, give: [0, 0] })
+    Object.assign(t, { turn: 0, slot: -1, loose: false, lie: false, on: null, give: [0, 0], slide: [0, 0], part: 0 })
     t.rest.copy(t.packed.point)
     settle(t)
   }

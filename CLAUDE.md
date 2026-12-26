@@ -7,4 +7,4 @@ A cosy unpacking game in the browser (three.js, objects made in Blender).
 - `npm run quality` must end with `ALL OK` before you call something finished. `npm run quality quick` while you work. `npm run dev` starts the game.
 - [NOTES.md](NOTES.md) says what is in the game and what comes next.
 - The owner is a designer, new to game development: plain words, pictures, no jargon. Ask only about look, feel, story and money. When they say stop, stop at once.
-- Nothing is published until the owner says so.
+- The code is public at https://github.com/marioprasetyo/kotak-kardus, under a licence that forbids commercial use (`LICENSE`). So never commit a password, a key or a private detail, and nothing made by others that we may not share. The game itself is not published anywhere until the owner says so.

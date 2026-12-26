@@ -4,6 +4,7 @@ import { motion, play } from '../core/state.js'
 import { cam } from '../core/stage.js'
 import { ray, cast } from '../core/pointer.js'
 import { stackTall } from '../items/stacking.js'
+import { isCase } from '../room/zones.js'
 import { desiredPos, aim, closeUp, startMove, views, leaveCloseUp } from './camera.js'
 
 const spot = new T.Vector3()
@@ -95,10 +96,10 @@ export function tickCloseUp(now) {
     }
     // Passing by is not enough, and neither is picking something up from there.
     if (!near) c.fresh = true
-    else if (aim.view === 0 && !play.steer && !play.second && aim.fov > 34 && now - c.since > (c.fresh ? 260 : 900)) stepCloser(near)
+    else if (aim.view === 0 && !play.steer && !play.second && aim.fov > 34 && now - c.since > (c.fresh ? 260 : motion.home.slot >= 0 ? 450 : 900)) stepCloser(near)
   } else if (c.on && !play.active && !play.drag) {
-    // Long enough to see it land.
-    if (!c.back) c.back = now + 750
+    // Long enough to see it land. Whoever is sorting books gets time to take the next one, and then it stays.
+    if (!c.back) c.back = now + (isCase(motion.home.slot) && isCase(motion.zone) ? 2600 : 750)
     else if (now > c.back) stepBack()
   }
 }

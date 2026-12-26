@@ -29,7 +29,7 @@ Finger tolerance: a press moves after 9 px (mouse 5), and a tap also finds thing
 | | Value |
 | --- | --- |
 | Views | six in `views`, 43 to 50 degree lens; C steps through, R goes home |
-| Closer while carrying to storage | starts after .26 s over it (.9 s if you started there), one move of .85 s, then **zero** movement until the drop, back .75 s after it landed |
+| Closer while carrying to storage | starts after .26 s over it (.9 s if you started there, .45 s for a book from a row), one move of .85 s, then **zero** movement until the drop, back .75 s after it landed (2.6 s when you moved a book within the bookcase, so you can take the next one) |
 | Looking around | drag the room by mouse, two fingers on touch; at most .57 rad sideways |
 | Zoom | lens 21 to 62 degrees |
 | Squarer screens | see more from top to bottom, so nothing at the sides is lost |
@@ -46,6 +46,7 @@ Reuse these before inventing one. Each works by drag, tap, keyboard or button, a
 | Place freely | Slides around neighbours to the nearest free spot | `hand/landing.js`, `hand/place.js` |
 | Stack | Book on book, cloth on cloth; point anywhere at the pile. The lowest one carries the pile | `pileAt` in `hand/landing.js`, `items/stacking.js` |
 | Stand or lie | Books stand on shelves and lie elsewhere; Turn switches | `items/books.js`, `items/pose.js` |
+| Sort a row of books | Hold a book over standing books: they slide aside and it goes between any two. Past the middle of a book it changes places. Let go and they stay, move on and they slide back. Where it was taken from, the row closes. A held book waits in front of the row and is pushed in, so it never passes through another | `hand/row.js` (the rule, only numbers), `hand/parting.js` |
 | Hang on the rail | Garments unfold in .18 s, 21 cm apart | `hand/storage.js`, `items/pose.js` |
 | Hang on a wall | Kite and calendar, any free wall, side by side | `hand/walls.js` |
 | Doors, drawers, basket | Tap to open and close. While you carry, they open by themselves after .13 s. Drawers and the basket close 1.3 s after the drop, doors stay open. What the player opened stays open | `room/openers.js` |

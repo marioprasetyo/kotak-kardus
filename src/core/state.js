@@ -21,6 +21,8 @@ export const motion = {
   waits: -1, since: 0, place: '', near: '',
   // What a cover would go over if you let go now.
   dress: null,
+  // The books that slide aside for the held one, with how far. Where the held one stood in a row before (hand/parting.js).
+  parting: null, home: { slot: -1, x: 0 }, pull: null,
 }
 
 // Where on the item you hold it, measured from its base. Where it would land now. Where the held point is in the room.

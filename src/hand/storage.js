@@ -10,11 +10,13 @@ import { items } from '../world.js'
 import { surfaces, ceilings, lying } from '../room/places.js'
 import { sliderAt, blocking, needs, sliders, tray, isOpen, sideDoor } from '../room/openers.js'
 import { span, findSpot } from './place.js'
+import { standAmong } from './parting.js'
 
 const spot = new T.Vector3()
 
 // Keep the player's exact coordinate if clear. When crowded, try the boundaries of neighboring items.
-export function fitStorage(t,id,x,z){
+// `calm` puts a book where no other has to move, when there is such a place.
+export function fitStorage(t,id,x,z,calm){
  const s=surfaces[id]
  if(id===RAIL){
   if(!t.hung||t.wall||riders(t).length)return false
@@ -37,8 +39,12 @@ export function fitStorage(t,id,x,z){
  const [dx,dz]=span(t.w,t.d,lying(t,id)+t.turn)
  const l=s.x0+dx,r=s.x1-dx,n=s.z0+dz,f=s.z1-dz
  if(l>r||n>f){motion.refused='Too big for '+what;return false}
- // Books line up along the front.
- x=clamp(x,l,r);z=stand?f:clamp(z,n,f)
+ if(stand){
+  if(standAmong(t,id,x,calm))return true
+  motion.refused='No room here'
+  return false
+ }
+ x=clamp(x,l,r);z=clamp(z,n,f)
  const taken=items.filter(o=>o!==t&&o.slot===id&&!o.on)
  const xs=[x,l,r],zs=[z,n,f]
  for(const o of taken){
@@ -48,8 +54,7 @@ export function fitStorage(t,id,x,z){
  let best=Infinity
  for(const a of xs)for(const b of zs){
   if(a<l||a>r||b<n||b>f)continue
-  // A book slips against its neighbour or the side when it is almost there.
-  const dist=stand?Math.max(0,Math.abs(x-a)-(a===x?0:.03))+Math.abs(z-b)+(a===x?.0001:0):(x-a)**2+(z-b)**2
+  const dist=(x-a)**2+(z-b)**2
   if(dist>=best||taken.some(o=>Math.abs(a-o.rest.x)<dx+o.dx&&Math.abs(b-o.rest.z)<dz+o.dz))continue
   best=dist;dest.set(a,s.y,b)
  }
@@ -67,7 +72,8 @@ export function storageAt(t) {
   // Aim at a board through its opening. Looking level or upward, use the middle of its depth.
   const put = (id, x) => {
     const s = surfaces[id],
-      p = d.y < -0.06 ? under(s.y, 1) : null
+      // A book goes where its back is seen, at the front of the board.
+      p = d.y < -0.06 && !(t.book && stands(t, id)) ? under(s.y, 1) : null
     motion.refused = ''
     if (fitStorage(t, id, ...(p && p.z < s.z1 + 0.22 ? [p.x, p.z] : [x, (s.z0 + s.z1) / 2]))) return id
     // Shown in red just in front of it.

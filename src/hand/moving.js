@@ -13,12 +13,16 @@ import { isReady, needs, openUp, sliderAt } from '../room/openers.js'
 import { putOn } from './covers.js'
 import { carry, settle, touchDown } from './resting.js'
 import { follow } from './hold.js'
+import { cam } from '../core/stage.js'
+import { part, tickSlide } from './parting.js'
 import { sound, voice } from '../sound/sounds.js'
 import { reward, progress } from '../screens/score.js'
 
 const spot = new T.Vector3(),
   swing = new T.Quaternion(),
-  lean = new T.Euler()
+  lean = new T.Euler(),
+  // Where the camera was in the last picture.
+  eye = new T.Vector3()
 
 // Moves everything that is in the hand, in the air or still wobbling. Returns true while anything moves.
 export function tickItems(dt, cameraMoved) {
@@ -37,6 +41,8 @@ export function tickItems(dt, cameraMoved) {
     // Straight under the pointer in the same frame. Only distance and nudges take time.
     glide(motion.raise, motion.lift, 24, dt)
     cast(motion.pointerX, motion.pointerY - motion.raise[0])
+    // When the camera moves, the thing stays where it is in the room. Without this it would lag behind and dip into the furniture.
+    if (motion.following && cameraMoved) motion.depth[0] -= spot.copy(ray.ray.origin).sub(eye).dot(ray.ray.direction)
     const quick = reduced ? 90 : 1
     ray.ray.at(glide(motion.depth, motion.goalDepth, 17 * quick, dt), held)
     motion.goalOff.toArray().forEach((goal, i) => held.setComponent(i, held.getComponent(i) + glide(motion.off[i], goal, 21 * quick, dt)))
@@ -53,6 +59,16 @@ export function tickItems(dt, cameraMoved) {
     )
     swing.setFromEuler(lean)
     p.copy(held).sub(spot.copy(grip).applyQuaternion(swing))
+    // Coming out of its row a book moves straight to the front first, then sideways.
+    if (motion.pull) {
+      const { x, z, out } = motion.pull,
+        free = clamp(((p.z - z) / out - 0.86) * 9, 0, 1)
+      p.x = x + (p.x - x) * free
+      if (free === 1) {
+        motion.pull = null
+        part()
+      }
+    }
     const yaw = reduced ? motion.goalYaw : sway(motion.yaw, motion.goalYaw, 20, 0.62, dt)
     t.obj.quaternion.setFromAxisAngle(T.Object3D.DEFAULT_UP, yaw).premultiply(swing)
     if (t.shadow.visible) {
@@ -72,13 +88,28 @@ export function tickItems(dt, cameraMoved) {
         carry(t)
       }
     }
+    if (tickSlide(t, dt)) lively = true
     if (t.flight) fly(t, dt)
     if (shape(t, dt) || t === play.active || t.flight) {
       lively = true
       carry(t)
     }
   }
+  eye.copy(cam.position)
   return lively
+}
+
+// Into a row: to the place in front of it, then straight back between the others.
+function pushIn(t, f) {
+  const u = clamp(f.age / f.turn, 0, 1),
+    out = 1 - (1 - u) ** 3,
+    k = clamp((f.age - f.turn * 0.94) / (f.duration - f.turn * 0.94), 0, 1),
+    p = t.obj.position
+  spot.copy(t.rest).z += f.push
+  spot.x += t.slide[0]
+  p.lerpVectors(f.start, spot, out)
+  p.y += f.arc * 4 * u * (1 - u)
+  p.z -= f.push * k * k * (3 - 2 * k)
 }
 
 function fly(t, dt) {
@@ -87,8 +118,11 @@ function fly(t, dt) {
   const u = clamp(f.age / f.duration, 0, 1),
     out = 1 - (1 - u) ** 3
   const p = t.obj.position
-  p.lerpVectors(f.start, t.rest, out)
-  p.y = f.start.y + (t.rest.y - f.start.y) * (f.start.y > t.rest.y ? u * u : out) + f.arc * 4 * u * (1 - u)
+  if (f.push) pushIn(t, f)
+  else {
+    p.lerpVectors(f.start, t.rest, out)
+    p.y = f.start.y + (t.rest.y - f.start.y) * (f.start.y > t.rest.y ? u * u : out) + f.arc * 4 * u * (1 - u)
+  }
   t.obj.quaternion.slerpQuaternions(f.from, f.to, out)
   t.shadow.material.opacity = 0.21 + 0.3 * u * u
   if (u < 1) return

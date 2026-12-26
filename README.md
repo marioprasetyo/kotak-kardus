@@ -1,0 +1,36 @@
+# Kotak Kardus
+
+A cosy unpacking game in the browser. Yogyakarta, 1995: your first own room, a few cardboard boxes, and all the time in the world to make it a home.
+
+![The finished room](.claude/skills/kotak-kardus-design-system/references/pictures/room-finished.jpg)
+
+*Kotak kardus* is Indonesian for cardboard box. Cut the tape, take things out one by one and give each a place. No timer, no wrong answers. It plays on computers, tablets and phones held sideways.
+
+**This is the foundation:** one finished room, on the way to a full story from the first screen to the ending.
+
+## Start it
+
+You need [Node.js](https://nodejs.org).
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+## Find your way
+
+| | |
+| --- | --- |
+| [NOTES.md](NOTES.md) | What is in the game and what comes next |
+| [PLAN.md](PLAN.md) | The plan, step by step |
+| [The design system](.claude/skills/kotak-kardus-design-system/SKILL.md) | The standard for everything you see, hear and touch |
+| [The map](.claude/skills/kotak-kardus-design-system/references/map.md) | Where everything is in the code |
+| `npm run quality` | Every check. It has to end with `ALL OK` |
+
+Made with [three.js](https://threejs.org) and [Blender](https://www.blender.org).
+
+## Licence
+
+You may look, learn, play and change things for yourself. You may not earn money with it: not with the game, the code or the objects. The exact terms are in [LICENSE](LICENSE) (PolyForm Noncommercial 1.0.0). For anything commercial, ask first.

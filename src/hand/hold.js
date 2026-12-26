@@ -14,6 +14,7 @@ import { isReady, sliders, isDeskDrawer, needs, openUp } from '../room/openers.j
 import { poseBox } from '../unpacking/cartons.js'
 import { landAt } from './landing.js'
 import { castShadows, shadowFloor, unloose } from './resting.js'
+import { inRow, pulledOut, part, keepParted, letBack, stillParting } from './parting.js'
 import { aim, roomView } from '../camera/camera.js'
 import { beginCarry } from '../camera/closeup.js'
 import { sound } from '../sound/sounds.js'
@@ -22,6 +23,9 @@ import { offer } from '../screens/actions.js'
 
 const spot = new T.Vector3()
 const LIFT = 0.07
+
+// How much closer to your eye a book has to be to stand in front of its row.
+const toFront = (t) => pulledOut(t) / Math.max(0.3, -ray.ray.direction.z)
 
 export function select(t, x, y) {
   play.active = t
@@ -41,6 +45,15 @@ export function select(t, x, y) {
   held.sub(ray.ray.at(motion.goalDepth, spot))
   motion.off = held.toArray().map((n) => [n, 0])
   motion.goalOff.copy(held).setY(held.y + LIFT)
+  // A book is pulled out of its row to the front, not up through its neighbours.
+  const row = t.upright && inRow(t, t.slot)
+  motion.parting = null
+  motion.home = row ? { slot: t.slot, x: t.rest.x } : { slot: -1, x: 0 }
+  motion.pull = row ? { x: t.rest.x, z: t.rest.z, out: pulledOut(t) } : null
+  if (row) {
+    motion.goalOff.setY(held.y + 0.01)
+    motion.goalDepth -= toFront(t)
+  }
   motion.raise = [0, 0]
   motion.tilt = [[0, 0], [0, 0]]
   motion.last.copy(t.obj.position)
@@ -66,6 +79,8 @@ export function follow(x, y) {
     zone = landAt(t, x, y - motion.lift),
     { direction, origin } = ray.ray
   form(t, zone)
+  part()
+  const row = inRow(t, zone, motion.on)
   const place = zone < 0 ? motion.refused : motion.dress ? 'Put it on the ' + motion.dress.name.toLowerCase() : motion.on ? 'On ' + (motion.on.name.startsWith('School') ? 'the ' : '') + motion.on.name.toLowerCase() : surfaces[zone].name
   if (zone !== motion.zone || place !== motion.place) {
     motion.zone = zone
@@ -75,7 +90,7 @@ export function follow(x, y) {
   const wrong = zone < 0 && motion.refused
   if (zone >= 0 || wrong) {
     held.copy(wrong ? motion.wrong : dest)
-    held.y += zone === RAIL ? 0.027 : isWall(zone) ? 0 : LIFT
+    held.y += zone === RAIL ? 0.027 : isWall(zone) ? 0 : row ? 0.01 : LIFT
     // Pictures float a little in front of their wall.
     if (isWall(zone)) held.addScaledVector(spot.set(Math.sin(surfaces[zone].angle), 0, Math.cos(surfaces[zone].angle)), 0.07)
     // Wait in front of a closed door or drawer until it has opened.
@@ -83,6 +98,8 @@ export function follow(x, y) {
     held.add(grip)
     motion.goalDepth = held.clone().sub(origin).dot(direction)
     motion.goalOff.copy(held).sub(ray.ray.at(motion.goalDepth, spot))
+    // In front of the row, still exactly under the pointer.
+    if (row && isReady(zone)) motion.goalDepth -= toFront(t)
     if (zone !== motion.waits) {
       motion.waits = zone
       motion.since = performance.now()
@@ -121,7 +138,8 @@ export function drop(zone = -1) {
     t.on = on
     if (on) t.spot = motion.spot
     t.rest.copy(dest)
-  }
+    keepParted(t)
+  } else letBack()
   motion.on = t.on
   form(t, t.slot)
   if (!hangs(t.slot)) footprint(t, surfaces[t.slot])
@@ -142,6 +160,17 @@ export function drop(zone = -1) {
     award,
     dress,
     arc: straight ? 0 : Math.min(0.34, p.distanceTo(t.rest) * 0.2),
+  }
+  // A book goes to the front of its row first, waits until the others have made way, and is pushed in.
+  if (inRow(t, t.slot) && reduced) t.flight.duration = 0.001
+  else if (inRow(t, t.slot)) {
+    const f = t.flight,
+      push = pulledOut(t),
+      far = Math.hypot(along, fall)
+    f.push = push
+    f.arc = far > 0.4 ? f.arc : 0
+    f.turn = clamp(0.06 + far * 0.13, 0.08, 0.4) + (stillParting() ? 0.12 : 0)
+    f.duration = f.turn + 0.17
   }
   t.shadow.visible = !hangs(t.slot) && !dress
   t.shadow.position.copy(t.rest).y += shadowFloor

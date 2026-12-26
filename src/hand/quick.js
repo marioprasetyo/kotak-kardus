@@ -44,11 +44,12 @@ function quickHome(){
 export function quickStore(id){
  const t=play.active
  if(!t)return
+ motion.parting=null
  const ids=id===SHELF?[SHELF,SHELF+1,SHELF+2]:id===CASE?[CASE+1,CASE]:id===DRAWER?[DRAWER,LOW,DESK+1,DESK]:[id]
  motion.on=motion.dress=null;motion.refused=''
  for(const i of ids){
   const s=surfaces[i]
-  if(!fitStorage(t,i,i===RAIL?1.67:s.x0+.03,i===RAIL?0:(s.z0+s.z1)/2))continue
+  if(!fitStorage(t,i,i===RAIL?1.67:s.x0+.03,i===RAIL?0:(s.z0+s.z1)/2,true))continue
   drop(i)
   slideTo(isCase(i)?-2:1.75)
   return

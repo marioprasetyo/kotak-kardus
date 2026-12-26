@@ -68,6 +68,9 @@ export function whoosh() {
 
 export const slip = () => hiss(0.42, 520, 1150, 0.075, 0)
 
+// Books sliding over a board.
+export const shuffle = () => hiss(0.13, 620, 420, 0.05, 0)
+
 // A few things answer with their own small voice, about one in five. An item has it as
 // `voice`: [wave, pitch at the start, pitch after .07 s, loudness, length in seconds, only on something hard].
 export function voice(t) {

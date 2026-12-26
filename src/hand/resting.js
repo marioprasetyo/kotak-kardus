@@ -24,11 +24,11 @@ export function castShadows(t, on) {
 
 // Put an item exactly where it belongs, together with everything lying on it.
 export function settle(t) {
-  t.obj.position.copy(t.rest)
+  t.obj.position.copy(t.rest).x += t.slide[0]
   t.obj.scale.setScalar(1)
   t.obj.rotation.set(t.slot < 0 ? t.packed.tilt : 0, t.slot < 0 ? t.packed.yaw : facing(t), 0)
   t.shadow.visible = t.slot >= 0 && !hangs(t.slot)
-  t.shadow.position.copy(t.rest).y += shadowFloor
+  t.shadow.position.copy(t.obj.position).y += shadowFloor
   t.shadow.rotation.z = t.obj.rotation.y
   t.shadow.material.opacity = 0.51
   if (t.book && t.slot < 0) t.upright = !t.packedFlat

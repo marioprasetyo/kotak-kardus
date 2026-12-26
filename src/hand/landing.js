@@ -48,7 +48,7 @@ function pileAt(t) {
 // What the pointer is over, and the closest place there where the item fits. The answer is put in
 // `dest`, with motion.on for the item it would lie on and motion.refused when there is no room.
 export function landAt(t, x, y) {
-  motion.on = null
+  motion.on = motion.parting = null
   motion.refused = ''
   if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) return -1
   cast(x, y)

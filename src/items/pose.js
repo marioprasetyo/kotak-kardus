@@ -51,6 +51,8 @@ function turnBook(t, zone, instant) {
   const up = zone < 0 ? t.upright : stands(t, zone) && !(t === play.active ? motion.on : t.on),
     before = (t.upright ? t.book.up : t.book.flat)[2] / 2
   pose(t, up)
+  // Its soft shadow is as big as the book is now, so it never sticks out of the bookcase.
+  t.shadow.scale.set((t.w + 0.02) * 4, (t.d + 0.02) * 5, 1)
   if (up === t.upright && !instant) return
   t.upright = up
   // In the hand it turns around the point you hold. Falling out of a box it turns in the air.

@@ -30,9 +30,10 @@ const run = (name, args) => new Promise((done) => {
 })
 mkdirSync(out, { recursive: true })
 const js = (file, ...more) => ['node', file, ...more]
-const fast = [['code in order', js('checks/code.mjs')], ['objects', js('checks/audit.mjs')], ['placement rules', js('checks/place.mjs')], ['nothing overlaps in the boxes', js('checks/overlap.mjs')], ['nothing lands inside anything', js('checks/landed.mjs')], ['light and colour', js('checks/look.mjs')]]
+const fast = [['code in order', js('checks/code.mjs')], ['objects', js('checks/audit.mjs')], ['placement rules', js('checks/place.mjs')], ['a row of books', js('checks/row.mjs')], ['nothing overlaps in the boxes', js('checks/overlap.mjs')], ['nothing lands inside anything', js('checks/landed.mjs')], ['light and colour', js('checks/look.mjs')]]
 const slow = [
   ['whole game, start to finish', js('checks/verify.mjs')], ['bed, covers, walls, lamp', js('checks/bed.mjs')], ['dragging and storing', js('checks/drag.mjs')],
+  ['sorting books', js('checks/books.mjs', 'mouse', 'shelf')], ['sorting books by finger', js('checks/books.mjs', 'finger', 'still')],
   ['no freeze the first time', js('checks/late.mjs')], ['small phone', js('checks/touch.mjs', 't', 'small')], ['phone', js('checks/touch.mjs', 't', 'wide')],
   ['tablet upright', js('checks/touch.mjs', 't', 'tablet')], ['tablet sideways', js('checks/touch.mjs', 't', 'tabletWide')], ['pictures of everything', js('checks/items.mjs', 'items')], ['music level', js('checks/music.mjs')],
 ]

@@ -11,8 +11,9 @@
     "quality": "node checks/quality.mjs"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Mario Prasetyo",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
   "type": "module",
   "dependencies": {
     "@fontsource/fraunces": "^6.0.0",

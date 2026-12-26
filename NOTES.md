@@ -6,6 +6,12 @@ Updated 26 December 2026. To continue, in the same session or a new one in this 
 
 [PLAN.md](PLAN.md) has the whole plan. This file only has the work in progress.
 
+## The foundation
+
+This room is the foundation for the full game: a full story, from sign up to the ending. That is the goal you set on 26 December 2026. Sign up, the story after this room and the ending are not started.
+
+Everything is saved online at https://github.com/marioprasetyo/kotak-kardus. Anyone may look and learn from it, nobody but you may earn money with it.
+
 ## Done and saved
 
 - Sneakers and sandals are a real left and right pair.
@@ -21,6 +27,7 @@ Your feedback of 26 December, all in the game:
 | Desk drawers and the wardrobe all open | Two desk drawers, two wardrobe drawers and both doors. Click to open. When you carry something there they open by themselves and close again after the drop |
 | Pull out the basket and put things in it | It slides forward like a drawer and holds small things |
 | Books one by one in a bookcase | Seven separate books and a bookcase above the bed. They stand side by side. The Turn button lays one down |
+| Sort the books in the bookcase | Hold a book over the row and the others slide aside, so it goes between any two. Take one out and put it somewhere else to sort by colour or size. The camera stays close for 2.6 seconds, so you can take the next one |
 | Music | A calm tune of our own, written in code (`src/sound/music.js`). Music button or the M key. The choice is remembered |
 | Zoom to the wardrobe while dragging, and back by itself | One smooth move closer, then the camera holds completely still until you drop the item, and returns to where it was. The same for the bookcase |
 | The box did not look joined | Walls and flaps are one folded sheet now. The long flaps open first, then the short ones |

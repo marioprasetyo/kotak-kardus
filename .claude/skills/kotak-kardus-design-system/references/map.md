@@ -81,6 +81,8 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `hand/walls.js` | Hang on a wall |
 | | `hand/covers.js` | Put a cover on |
 | | `hand/place.js` | Free-spot search. Only numbers, tested without a browser |
+| | `hand/row.js` | Where a book goes in a row and who slides aside. Only numbers, tested without a browser |
+| | `hand/parting.js` | Books on a shelf make way for the one in your hand |
 | | `hand/moving.js` | Each frame: in the hand, in the air, wobbling |
 | | `hand/resting.js` | At rest, touching down, things that hop aside |
 | | `hand/quick.js` | One press puts it where it belongs |
