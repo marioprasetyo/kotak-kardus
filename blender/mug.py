@@ -1,62 +1,88 @@
 from kit import *
 
-GREEN, WHITE, BLUE, IRON, RUST = 0x62a582, 0xfff3dc, 0x526fa0, 0x5a4240, 0xb0714c
-VIEW = dict(aim=(.016, .074, 0), eye=(.21, .32, .67), lens=78)
-WALL, FLOOR = .0500, .0055
+SKY, FUR, PINK, SUN, RED, INK, CREAM = 0x93bfd9, 0xfff0dc, 0xffb3a6, 0xf0c068, 0xdc4c40, 0x43292d, 0xfff3dc
+VIEW = dict(aim=(.018, .070, 0), eye=(.13, .30, .70), lens=78)
+TOP, ROUND = .0840, .0500
 
 
 def mug():
-    """A speckled enamel mug, "blirik" in Yogyakarta: green run through white, a blue rim, knocked about for years."""
-    green, white, blue = paint(GREEN, 'enamel', WHITE), paint(WHITE, 'glaze', crease=.4), paint(BLUE, 'glaze')
-    iron, rust = paint(IRON, 'paper'), paint(RUST, 'paper')
+    """The child's own cup: chubby sky blue enamel with the toy bunny painted on it, one ear up and one hanging."""
+    sky, white, sun = paint(SKY, 'glaze'), paint(CREAM, 'glaze', crease=.4), paint(SUN, 'glaze')
+    fur, pink, red, ink = paint(FUR, 'glaze', crease=.5), paint(PINK, 'glaze'), paint(RED, 'glaze'), paint(INK, 'glaze')
+    nose = paint(0xa9554f, 'glaze')
 
-    def worn(r, y, a):
-        """Not quite round any more, with one dent low on the left where it was dropped."""
-        away = math.atan2(math.sin(a - 2.35), math.cos(a - 2.35))
-        dent = .0048 * math.exp(-(away / .30) ** 2 - ((y - .036) / .015) ** 2)
-        return r * (1 + .009 * math.cos(2 * a + .5)) - (dent if r > .03 else 0), y
+    def belly(y):
+        """Half the width at a height: widest in the middle, rounding in to the foot below 2 cm."""
+        r = .0468 + .0036 * math.sin(PI * (max(0, y) / .088) ** .85)
+        return r - .0135 * (1 - math.sqrt(max(0, 1 - (1 - y / .020) ** 2))) if y < .020 else r
 
-    # The outside. Its inner skin is left out, because the white lining covers it.
-    lathe([(0, .0030), (.0360, .0030), (.0385, .0004), (.0425, .0004), (.0462, .0026), (.0484, .0072), (.0492, .0140), (.0494, .0240), (.0496, .0340), (.0498, .0440), (.0500, .0600), (WALL, .0930),
-           (.0484, .0930), (.0476, .0140), (.0420, .0048), (0, .0048)], green, n=40, wobble=worn, cap=False,
-          hide=lambda c, n: c.x * n.x + c.z * n.z < -.0001 * abs(n.y) and n.y > -.9 or (n.y > .5 and c.y < .02))
-    # The white lining, seen from above.
-    lathe([(0, FLOOR), (.0380, FLOOR), (.0440, .0078), (.0468, .0135), (.0474, .0340), (.0480, .0600), (.0482, .0930), (.0488, .0930), (.0484, .0340), (.0476, .0120), (.0420, .0050), (0, .0050)], white, n=40, wobble=worn, cap=False,
+    def uneven(r, y, a):
+        return r * (1 + .006 * math.cos(2 * a + .5)), y
+
+    # The outside, then the white lining seen from above. Skins that cover each other are left out.
+    heights = (.0004, .0022, .0060, .0120, .0200, .0320, .0460, .0600, .0730, TOP)
+    lathe([(0, .0030), (.0290, .0030), (.0315, .0004)] + [(belly(y), y) for y in heights] + [(.0452, TOP), (.0452, .0800)], sky, n=36, wobble=uneven, cap=False,
+          hide=lambda c, n: c.x * n.x + c.z * n.z < -.0001 or (n.y > .5 and c.y < .02))
+    lathe([(0, .0052), (.0330, .0052), (.0410, .0090), (.0452, .0200), (.0474, .0440), (.0452, TOP), (.0462, TOP), (.0484, .0440), (.0460, .0195), (.0415, .0080), (.0330, .0044), (0, .0044)], white, n=36, wobble=uneven, cap=False,
           hide=lambda c, n: c.x * n.x + c.z * n.z > .0001 or n.y < -.5)
-    # A ring where years of tea have dried.
-    lathe([(.0350, FLOOR + .0004), (.0385, FLOOR + .0009), (.0372, FLOOR + .0012)], paint(0xe2b684, 'paper'), n=40, wobble=worn, cap=False, face=(0, 1, 0))
-    # The rolled rim, dipped in blue.
-    loop(.0500, .0036, blue, at(0, .0935, 0), n=44, m=9)
-    # The handle is a flat strap, pinched where it was welded on.
-    ear = curve([(.0480, .0795, 0), (.0590, .0815, 0), (.0725, .0790, 0), (.0815, .0675, 0), (.0815, .0520, 0), (.0740, .0375, 0), (.0620, .0275, 0), (.0480, .0235, 0)], 3)
-    beam(ear, .0044, .0135, green, smooth=70)
-    for y, lean in ((.0800, -.14), (.0238, .24)):
-        blob(.0030, .0062, .0088, green, at(.0502, y, 0, rz=lean), n=12)
-    # Chips, where the enamel jumped off: a rusty edge with bare iron inside. Each follows the surface it sits on.
-    def chip(skin, a, b, wide, high, seed):
-        dice = random.Random(seed)
-        ragged = [dice.uniform(.62, 1.10) for _ in range(9)]
-        out = (Vector(skin(a, b, .01)) - Vector(skin(a, b, 0))).normalized()
-        for mat, size, lift in ((rust, 1, .00025), (iron, .68, .00045)):
-            def patch(u, t, size=size, lift=lift):
-                k = size * ragged[round(u * 9) % 9] * (.03 + .97 * t)
-                return skin(a + wide * k * math.cos(u * 2 * PI), b + high * k * math.sin(u * 2 * PI), lift)
-            sheet(9, 2, patch, mat, smooth=180, face=out)
+    # A thick rolled rim and a round handle, both easy for small hands.
+    loop(.0468, .0042, sun, at(0, TOP + .0004, 0), n=40, m=8, smooth=180)
+    ear = curve([(.0440, .0690, 0), (.0590, .0740, 0), (.0730, .0670, 0), (.0780, .0510, 0), (.0710, .0350, 0), (.0590, .0265, 0), (.0450, .0265, 0)], 4)
+    tube(ear, lambda t: .0056 + .0012 * abs(2 * t - 1) ** 3, sun, n=9, smooth=180)
 
-    def on_rim(a, b, lift):
-        r = .0500 + (.0036 + lift) * math.cos(b)
-        return r * math.cos(a), .0935 + (.0036 + lift) * math.sin(b), r * math.sin(a)
+    # The picture. Every shape is given flat, in metres from the middle of the front, and lies on the belly of the cup.
+    def on(s, y, lift):
+        a = PI / 2 - s / ROUND
+        r = uneven(belly(y), y, a)[0] + lift
+        return r * math.cos(a), y, r * math.sin(a)
 
-    def on_side(a, y, lift):
-        # Below 14 mm the wall rounds in to the foot.
-        r = worn(.0496 if y > .014 else .0425 + .0070 * math.sqrt(max(0, 1 - (1 - y / .014) ** 2)), y, a)[0] + lift
-        return r * math.cos(a), y - lift * .5, r * math.sin(a)
-    chip(on_rim, 1.20, .75, .090, 1.15, 3)
-    chip(on_rim, 1.42, .55, .040, .70, 5)
-    chip(on_rim, 3.75, 1.10, .070, 1.05, 8)
-    chip(on_rim, 5.20, 1.70, .055, .90, 13)
-    chip(on_side, 1.92, .0075, .115, .0040, 11)
-    chip(on_side, .78, .0580, .042, .0030, 17)
-    # The handle counts too, so the middle of the whole mug lies a little beside the middle of the cup.
-    # Everything above is in real size. A real mug disappears beside the duck, so it is drawn bigger.
-    return finish('mug', 512, pivot=(.016, 0, 0), tris=3200, grow=1.6)
+    def shape(s, y, mat, lift, edge, n=14, rows=1, lean=0):
+        """edge(angle) gives the outline as (across, up)."""
+        c, d = math.cos(lean), math.sin(lean)
+        def fn(u, t):
+            q, w = edge(u * 2 * PI)
+            k = .004 + .996 * t
+            return on(s + k * (q * c - w * d), y + k * (q * d + w * c), lift)
+        sheet(n, rows, fn, mat, smooth=180, face=(Vector(on(s, y, .01)) - Vector(on(s, y, 0))).normalized())
+
+    def spot(s, y, a, b, mat, lift, **k):
+        shape(s, y, mat, lift, lambda u: (a * math.cos(u), b * math.sin(u)), **k)
+
+    def stripe(points, wide, mat, lift, n=9):
+        """A brush stroke along a line, round at both ends."""
+        p = curve([(x, y, 0) for x, y in points], 6)
+        def fn(u, t):
+            f = min(u * (len(p) - 1), len(p) - 1.001)
+            i = int(f)
+            q, way = p[i].lerp(p[i + 1], f - i), (p[i + 1] - p[i]).normalized()
+            w = wide * (max(.0004, 1 - abs(2 * u - 1) ** 3.2)) ** .5 * (2 * t - 1)
+            return on(q.x - way.y * w, q.y + way.x * w, lift)
+        x, y = points[len(points) // 2]
+        sheet(n, 2, fn, mat, smooth=180, face=(Vector(on(x, y, .01)) - Vector(on(x, y, 0))).normalized())
+
+    up, over = [(-.0085, .0440), (-.0110, .0600), (-.0150, .0765)], [(.0085, .0440), (.0135, .0605), (.0225, .0660), (.0300, .0600), (.0315, .0510)]
+    stripe(up, .0062, fur, .0003, n=12)
+    stripe(over, .0060, fur, .0003, n=18)
+    stripe([(-.0102, .0540), (-.0118, .0620), (-.0143, .0725)], .0032, pink, .0005, n=11)
+    stripe([(.0118, .0555), (.0165, .0620), (.0232, .0636), (.0283, .0592), (.0300, .0540)], .0030, pink, .0005, n=15)
+    spot(0, .0345, .0212, .0172, fur, .0004, n=32, rows=3)
+    for k in (-1, 1):
+        spot(.0092 * k, .0362, .0024, .0031, ink, .0007, n=14)
+        spot(.0150 * k, .0302, .0042, .0028, pink, .0006, n=12)
+        stripe([(0, .0290), (.0007 * k, .0268), (.0030 * k, .0256), (.0050 * k, .0266)], .00045, nose, .0006, n=7)
+        # A red bow like the one the toy wears.
+        shape(.0072 * k, .0170, red, .0008, lambda u, k=k: (.0078 * math.cos(u), .0068 * math.sin(u) * (.60 + .40 * k * math.cos(u))), n=16)
+    spot(0, .0305, .0026, .0018, nose, .0007, n=12)
+    spot(0, .0170, .0030, .0034, paint(0xb93c34, 'glaze'), .0010, n=12)
+    # Daisies and dots all the way round, so it is pretty from behind too.
+    petals = lambda size: lambda u: (size * (.66 + .34 * abs(math.cos(2.5 * u))) * math.cos(u), size * (.66 + .34 * abs(math.cos(2.5 * u))) * math.sin(u))
+    for s, y, size in ((-.0400, .0560, .0078), (.0440, .0290, .0070), (-.0830, .0330, .0082), (.1330, .0560, .0084)):
+        shape(s, y, white, .0003, petals(size), n=30, lean=s * 40)
+        spot(s, y, size * .30, size * .30, sun, .0005, n=9)
+    dice = random.Random(7)
+    for s, y in ((-.0330, .0290), (-.0290, .0700), (.0420, .0640), (-.0560, .0360), (-.0570, .0710), (-.0740, .0600), (-.1000, .0560), (-.1130, .0340), (-.1220, .0680), (.1050, .0360), (.1080, .0690), (.1430, .0300), (-.0480, .0160), (.0580, .0130)):
+        size = dice.uniform(.0014, .0021)
+        spot(s, y, size, size, white, .0003, n=8)
+    # The handle counts too, so the middle of the whole cup lies a little beside the middle of the bowl.
+    # Everything above is in real size. A real cup disappears beside the duck, so it is drawn bigger.
+    return finish('mug', 768, pivot=(.016, 0, 0), tris=3600, grow=1.6)

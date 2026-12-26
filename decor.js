@@ -54,12 +54,12 @@ function deskLamp(scene) {
   batch(obj)
   return { obj, name: 'Lamp', kind: 'lamp', size: [0.137, 0.137, 0.19, 30], boxId: 2 }
 }
-// "Blirik": the speckled green kind that stood in every kitchen in Yogyakarta.
+// The child's own cup, with the toy bunny painted on it.
 function mug(scene) {
   const obj = group(scene)
   model(obj, 'mug')
   batch(obj)
-  return { obj, name: 'Enamel mug', kind: 'study', size: [0.112, 0.088, 0.078, 40], boxId: 0 }
+  return { obj, name: 'Bunny mug', kind: 'study', size: [0.111, 0.084, 0.07, 40], boxId: 0 }
 }
 export function decor(scene) {
   const things = [kite(scene), calendars(scene), deskLamp(scene), mug(scene)]

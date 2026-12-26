@@ -123,7 +123,7 @@ Go from 32 things to about 60, in small groups that each tell part of the story.
 | Bed and night | Bunny, bolster, blankets, night lamp, story book |
 | School | Bag, books, pencils, ruler, globe, drawing pinned to the wall |
 | Play | Congklak board, marbles in a jar, spinning top, kite, toy bus, small wayang puppet |
-| From the kitchen | Enamel mug, thermos, a biscuit tin that really holds sewing things |
+| From the kitchen | Enamel mug (a green speckled one is ready in commit `54eeee7`), thermos, a biscuit tin that really holds sewing things |
 | Memories | Family photos, clay piggy bank, cassette radio, Mom's letters |
 
 The room is a little too small for all of it. That gentle squeeze **is** the puzzle, and there is no losing: things can also go under the bed or on top of the wardrobe.

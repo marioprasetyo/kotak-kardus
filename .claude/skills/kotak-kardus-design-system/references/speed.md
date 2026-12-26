@@ -6,7 +6,7 @@ The owner's first brief: high, stable frame rate on average laptops is critical.
 | --- | --- | --- |
 | First download | 10 MB | 8.9 |
 | Draw calls, a picture where nothing changes | 100 | 60 |
-| Triangles, a picture where nothing changes | 200,000 | 189,500 |
+| Triangles, a picture where nothing changes | 200,000 | 189,900 |
 | Draw calls, a picture that also redraws the shadows | 230, may only go down | 186 |
 | Triangles, a picture that also redraws the shadows | 600,000, may only go down | 568,600 |
 | Frame time at 1920 x 1080 | steady 16.7 ms, also with the processor 4 times slower | yes |

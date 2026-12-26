@@ -39,7 +39,7 @@ You asked for a room that starts bare, so you make the bed yourself and hang eve
 - Big furniture, curtains and rug stay where they are.
 - A swipe over a box's tape may start next to the box. A tablet shows a little more of the room, so the bed and the last box fit.
 
-An old enamel mug came with the diary in the toy box: the green speckled kind ("blirik") with a blue rim and a few rusty chips. It clinks when you put it on something hard. It is drawn 1.6 times its real size, so it holds its own beside the duck and the bus.
+The child's own mug came with the diary in the toy box: sky blue, with the toy bunny painted on it (one ear up, one hanging, a red bow), daisies all round, and a yellow rim and handle. It clinks when you put it on something hard. It is drawn 1.6 times its real size, so it holds its own beside the duck and the bus. (An older version, a green speckled enamel mug, is kept in commit `54eeee7` for the kitchen in PLAN.md.)
 
 There are 32 things in 5 boxes now.
 
@@ -53,7 +53,7 @@ The level of this room is written down, so every next room, item and story can m
 
 ## What comes next
 
-1. There is room for one or two small items. After that, make room again: triangles are at 95% (189,500 of 200,000), and a picture that redraws the shadows is heavy (569,000; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
+1. There is room for one or two small items. After that, make room again: triangles are at 95% (189,900 of 200,000), and a picture that redraws the shadows is heavy (569,600; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
 2. Then new items, one at a time.
 3. A second room needs an invisible step first: the description of this room moves out of the engine into its own file, and rooms load one at a time.
 
@@ -71,6 +71,6 @@ The level of this room is written down, so every next room, item and story can m
 - Lights: `fitShadow` in `main.js` fits each light's shadow to the room. `eaves` in `room.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 8.9 MB, 60 draw calls and 189,500 triangles while nothing changes, and 186 and 568,600 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 8.9 MB, 60 draw calls and 189,900 triangles while nothing changes, and 186 and 569,600 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

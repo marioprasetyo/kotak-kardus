@@ -21,7 +21,7 @@
 
 | `boxId` | Stands | Holds (item numbers) |
 | --- | --- | --- |
-| 0 | middle of the rug | toys, diary, clock, enamel mug (0 to 4, 31) |
+| 0 | middle of the rug | toys, diary, clock, bunny mug (0 to 4, 31) |
 | 1 | left, beside the bed | clothes (5 to 8) |
 | 2 | right of the first | shoes, socks, lamp (9 to 12, 30) |
 | 3 | far right | fan, school bag, pencils, books (13 to 22) |

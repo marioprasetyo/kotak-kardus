@@ -29,7 +29,7 @@ Each object: one main colour, one or two companions, one small accent. The room 
 
   | Real width | Drawn | Examples (width x height, cm) |
   | --- | --- | --- |
-  | under 15 cm | 1.5 to 2 times | clock 22 x 32, pencil cup 12 x 26, duck 21 x 27, enamel mug 22 x 16 |
+  | under 15 cm | 1.5 to 2 times | clock 22 x 32, pencil cup 12 x 26, duck 21 x 27, bunny mug 22 x 14 |
   | 15 to 30 cm | about 1.5 times | diary 22 x 31, toy bus 31 x 22, a pair of shoes 25 x 30 |
   | over 30 cm | as in life | school bag 36 x 38, fan 39 x 47, lamp 28 x 45 |
 
