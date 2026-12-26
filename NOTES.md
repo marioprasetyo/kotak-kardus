@@ -76,6 +76,13 @@ You asked for the code to be grouped by subject, so any agent who adds something
 
 The one big file of more than 2,000 lines is now many small ones, none longer than 300. The full map, with "you want to change this, go there", is in the design system ([map.md](.claude/skills/kotak-kardus-design-system/references/map.md)). `node checks/code.mjs` keeps it in order and is part of `npm run quality`.
 
+## Versions, tests and going online
+
+- `main` is the golden branch: it always works. New work goes on a branch like `release/v1.2.0` and comes back through one pull request.
+- The test comes before the code. All tests together use 98% of the game's lines, and it may not go under 95%.
+- GitHub runs the tests for every pull request and writes the result under it. A tag like `v1.2.0` puts the game online with Cloudflare, once the two secrets are there.
+- The rules, step by step: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## What comes next
 
 1. The room is full. Make it lighter before the next item, however small: triangles are at 95% (189,900 of 200,000), and a picture that redraws the shadows is heavy (569,600; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
@@ -92,7 +99,7 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 - Numbers the furniture must keep, because placing depends on them: the `surfaces` and `obstacles` tables in `src/room/places.js`. Hinges: left door `(.81, 0, .713)`, right door `(2.561, 0, .713)`, drawer `(1.68, .405, .696)`, bottom drawer `(1.68, .221, .696)`, basket `(2.24, .562, .392)`, desk drawers `(-.748 and -.152, .678, .645)`. Everything that opens is in `src/room/openers.js`. Box flaps: sides `(±.361, .3565, 0)`, lids `(0, .366, ±.268)`, the same numbers as in `blender/carton.py`; how far they turn is `FLAPS` in `src/unpacking/cartons.js`.
 - Model names: `bed`, `blanket`, `wardrobe`, `doorLeft`, `doorRight`, `drawer`, `drawerLow`, `basket`, `deskDrawer`, `book0` to `book6`, `cartonBody`, `cartonSideLeft`, `cartonSideRight`, `cartonLidBack`, `cartonLidFront`.
 - Build in Blender: `KK_THREADS=5 sh blender/all.sh bed wardrobe`. Two at a time, about a minute each.
-- Tests: `npm test`, then `node checks/` with `drag.mjs`, `closeup.mjs` (the camera must not move while you carry), `place.mjs`, `touch.mjs`, `music.mjs`, `overlap.mjs` (run it after moving a box, a bed or anything packed), `bed.mjs` (packs, covers, walls, lamp), `late.mjs` (nothing may be prepared by the graphics card after loading, because that freezes the picture), and `full.mjs` for speed, alone. Run `closeup.mjs` alone too: with other tests beside it, it can fail because the computer is busy.
+- Tests: `npm test` for the rules, `npm run coverage` for everything that can be played without a screen, then `node checks/` with `verify.mjs` (the whole game), `drag.mjs`, `closeup.mjs` (the camera must not move while you carry), `touch.mjs`, `music.mjs`, `overlap.mjs` (run it after moving a box, a bed or anything packed), `bed.mjs` (packs, covers, walls, lamp), `late.mjs` (nothing may be prepared by the graphics card after loading, because that freezes the picture), and `full.mjs` for speed, alone. Run `closeup.mjs` alone too: with other tests beside it, it can fail because the computer is busy.
 - Lights: `fitShadow` in `src/look/lights.js` fits each light's shadow to the room. `eaves` in `src/room/bedroom.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `checks/verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.

@@ -65,6 +65,8 @@ Each of these cost a round of rework. Check your work against the list.
 
 ## Finished means
 
+Branches, tests first, pull requests and versions: `CONTRIBUTING.md` at the top of the project.
+
 1. `npm run quality` ends with `ALL OK`. It takes about 6 minutes. While you work, use `npm run quality quick` (half a minute) or `npm run quality play` (2 minutes).
 2. You looked at `node checks/show.mjs "<name>"` for each new thing: one sheet with its box, the floor, the hand, the desk, the evening and a phone. You compared it with `references/pictures/`, and it goes to the owner too.
 3. A budget line that says `FULL` was dealt with (speed.md, "Making room"), not passed on.

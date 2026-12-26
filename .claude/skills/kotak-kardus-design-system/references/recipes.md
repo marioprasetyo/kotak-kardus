@@ -2,7 +2,11 @@
 
 For every recipe: look at `pictures/`, read the matching page, do the steps in order, and finish with "Finished means" in SKILL.md. Items are the bricks, a room is a wall of them; a wall cannot be better than its bricks.
 
-## Before any recipe: is there room?
+## Before any recipe
+
+Be on a `release/v…` branch, not on `main`, and write the test before the code (CONTRIBUTING.md).
+
+## Is there room?
 
 Run `npm run quality` once on the untouched game and note the budget lines. If one says `FULL`, choose from "Making room" in speed.md the row that helps that budget, and do that first. `npm run quality play` is enough between the two changes; one complete run at the end covers both. Tell the owner in one sentence why ("The room is full, so I am making it lighter before adding the radio. It will look the same").
 
@@ -64,7 +68,7 @@ A garment has two shapes, `flat` and `hung`. A thing for the wall too, with `wal
 1. Write one sentence: the player does *this real thing*, sees *this*, hears *this*. If the sentence needs "and then" twice, it is two mechanics.
 2. Look in the table in play.md for one that is nearly the same, and extend that.
 3. Make the moment first with one object, and show the owner a few pictures of it before using it widely.
-4. Then: swipe or drag, tap, button, key, reduced motion, repack, hint, one help sentence, one check in `checks/` **and its line in `checks/quality.mjs`, or it never runs**, one line in the table in play.md. Its code gets its own file in the folder of its subject, with a `tick...` when it moves, and undoes itself in `startOver()` (`start.js`).
+4. Then: swipe or drag, tap, button, key, reduced motion, repack, hint, one help sentence, one check in `checks/`, written first and seen failing, **with its line in `checks/quality.mjs` and `checks/coverage.mjs`, or it never runs**, one line in the table in play.md. Its code gets its own file in the folder of its subject, with a `tick...` when it moves, and undoes itself in `startOver()` (`start.js`).
 
 ## A new room
 
