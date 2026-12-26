@@ -65,7 +65,7 @@ try {
    assert.equal(placed[0],0)
  }else{
  for(let i=1;i<4;i++){
-   await click([0,399,895,1140][i],572);await wait(795)
+   await click([0,445,920,1161][i],572);await wait(795)
    await action('cut')
    if(i===1){
     await page.waitForFunction(()=>roomStats().cartons[1]==='open')

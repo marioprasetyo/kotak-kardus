@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleF
 const seen = new Set(); p.on('console', m => { const t = m.text().slice(0, 500); if (['error', 'warning'].includes(m.type()) && !seen.has(t)) { seen.add(t); console.log(t) } }); p.on('pageerror', e => console.log('PAGEERROR', e.message))
 p.setDefaultTimeout(6000)
 await p.goto(process.env.URL || 'http://localhost:5173/'); await p.waitForFunction(() => window.roomStats?.().samples.length > 5); await p.waitForTimeout(500)
-for (const [i, x] of [658, 399, 895, 1140].entries()) {
+for (const [i, x] of [703, 445, 920, 1161].entries()) {
   await p.mouse.click(x, 565); await p.waitForTimeout(500); if (i === 1) await p.screenshot({ path: `${out}/${label}-box.png` }); await p.locator('#cut').click()
   if (!i) { await p.waitForSelector('#letter[open]'); await p.locator('#saveLetter').click() }
   await p.waitForFunction(() => !roomStats().cartons.some(s => ['unsealing', 'opening', 'open', 'pouring'].includes(s))); await p.waitForTimeout(500)

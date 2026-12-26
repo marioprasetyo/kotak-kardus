@@ -42,11 +42,22 @@ cam.lookAt(0.116, 0.839, 0.6)
 scene.background = new T.Color(0xffefdc)
 const hemi = new T.HemisphereLight(0xfffbf7, 0xecd0ca, 1.36)
 const fill = new T.DirectionalLight(0xfff4ec, 1.3)
-fill.position.set(-1.8, 6, 3.6)
+fill.position.set(-0.3, 6, 3.6)
 const sun = new T.DirectionalLight(0xffeccd, 4.6)
 sun.position.set(-1.87, 5.45, -5)
 sun.target.position.set(0.66, 0, 1.54)
 scene.add(sun.target, sun, hemi, fill)
+// A light only works out shadows inside its own frame. The frame is measured from the room, walls and
+// all, so no shadow is ever cut off, and it is no bigger than needed, so shadows stay sharp.
+function fitShadow(light) {
+  const see = new T.Matrix4().lookAt(light.position, light.target.position, light.up).setPosition(light.position).invert(),
+    frame = new T.Box3(),
+    corner = new T.Vector3()
+  for (const x of [-2.86, 2.86]) for (const y of [0, 3.1]) for (const z of [-0.1, 5.3]) frame.expandByPoint(corner.set(x, y, z).applyMatrix4(see))
+  frame.expandByScalar(0.06)
+  Object.assign(light.shadow.camera, { left: frame.min.x, right: frame.max.x, bottom: frame.min.y, top: frame.max.y, near: 0.1, far: 1 - frame.min.z })
+  light.shadow.camera.updateProjectionMatrix()
+}
 r.shadowMap.enabled = true
 r.shadowMap.type = T.PCFShadowMap
 r.shadowMap.autoUpdate = false
@@ -55,16 +66,14 @@ fill.castShadow = true
 fill.target.position.set(0.02, 0, 0.94)
 scene.add(fill.target)
 fill.shadow.mapSize.set(1024, 1024)
-Object.assign(fill.shadow.camera, { left: -3.7, right: 3.7, top: 3.7, bottom: -3.7, near: 0.1, far: 13 })
-fill.shadow.camera.updateProjectionMatrix()
+fitShadow(fill)
 fill.shadow.normalBias = 0.012
 fill.shadow.bias = -0.00045
 fill.shadow.radius = 5
 fill.shadow.intensity = 0.8
 sun.castShadow = true
 sun.shadow.mapSize.set(quality.shadow, quality.shadow)
-Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 0.1, far: 16 })
-sun.shadow.camera.updateProjectionMatrix()
+fitShadow(sun)
 sun.shadow.normalBias = 0.009
 sun.shadow.bias = -0.00024
 sun.shadow.radius = 7
@@ -306,7 +315,6 @@ function tickBoxes(dt){
     sound(true,26)
     for(const t of items)if(t.boxId===b.id){t.obj.visible=true;t.shadow.visible=true}
     b.letter.visible=!read
-    b.letter.position.y=.355
    }
    if(b.state==='open')b.time=0
    r.shadowMap.needsUpdate=true
@@ -1264,6 +1272,8 @@ function fly(t, dt) {
   }
   progress()
 }
+// Large things are packed a little smaller, so that they fit under the flaps. They grow while they pour out.
+const inBox = (t) => !['pouring', 'gone'].includes(boxes[t.boxId].state)
 // Squash, growth under the pointer, and the glow. Returns true until everything is at rest.
 function shape(t, dt) {
   const near = t === hovered && !active ? 1 : 0,
@@ -1284,7 +1294,7 @@ function shape(t, dt) {
   t.light[1] = ease(t.light[1], wrong, fade)
   // Soft things squash. Hard things keep their shape and rock instead.
   const g = clamp(t.give[0], -0.2, 0.2),
-    big = 1 + 0.035 * t.perk[0],
+    big = (inBox(t) ? t.packed.scale : 1) * (1 + 0.035 * t.perk[0]),
     squash = t.plush ? g : g * 0.35
   t.obj.scale.set(big * (1 + squash * 0.45), big * (1 - squash), big * (1 + squash * 0.45))
   if (!t.plush && t !== active && !t.flight && !t.on && t.slot >= 0) t.obj.rotation.set(0, facing(t), g * 0.55)

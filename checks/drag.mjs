@@ -24,7 +24,7 @@ const run = async (name, fn) => {
 }
 const unpack = async ({ p, wait }, which) => {
   for (const i of which) {
-    await p.mouse.click([658, 399, 895, 1140][i], 565); await wait(650); await p.locator('#cut').click()
+    await p.mouse.click([703, 445, 920, 1161][i], 565); await wait(650); await p.locator('#cut').click()
     if (i === which[0]) { await p.waitForSelector('#letter[open]'); await p.locator('#saveLetter').click() }
     await p.waitForFunction((i) => roomStats().cartons[i] === 'gone', i); await wait(350)
   }
@@ -77,7 +77,9 @@ await Promise.all([
     await p.mouse.up(); await wait(800); q = await s(); await snap('piled')
     ok('all three are on the bed: ' + [7, 8, 1].map((i) => q.placed[i]), [7, 8, 1].every((i) => q.placed[i] === 0)); ok('duck still sits on top: ' + rise.toFixed(3) + ' then ' + (q.positions[1][1] - q.positions[7][1]).toFixed(3), Math.abs(q.positions[1][1] - q.positions[7][1] - rise) < 0.03)
     // Take the duck off again.
-    q = await put(1, 640, 640); ok('duck comes off', q.on[1] === -1 && [3, 5].includes(q.placed[1]))
+    q = await put(1, 640, 640); ok('duck comes off onto what lies there: ' + q.on[1], q.on[1] === 2)
+    const [fx, fy] = await p.evaluate(() => { const c = roomPoint(-0.42, 0.014, 2.42); return Array.isArray(c) ? c : [c.x, c.y] })
+    q = await put(1, fx, fy); ok(`duck on the free floor at ${Math.round(fx)},${Math.round(fy)}: ` + q.on[1] + ' ' + q.positions[1].map((n) => n.toFixed(2)), q.on[1] === -1 && [3, 5].includes(q.placed[1]))
   }),
   run('storage', async (k) => {
     const { p, s, wait, move, grab, put, ok, snap } = k

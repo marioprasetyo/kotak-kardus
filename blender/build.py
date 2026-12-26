@@ -18,4 +18,6 @@ for name in names:
         # Objects in one file share an origin, so spread them out for the portrait.
         for o, x in zip([o for o in kit.bpy.data.objects if o.type == 'MESH'], getattr(module, 'SPREAD', [])):
             o.location += kit.g(*x)
+        if hasattr(module, 'POSE'):
+            module.POSE([o for o in kit.bpy.data.objects if o.type == 'MESH'])
         kit.studio(os.path.join(folder, name + '.png'), **getattr(module, 'VIEW', {}))

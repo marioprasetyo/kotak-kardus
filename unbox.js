@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {poseBox} from './packing.js'
+import {poseBox, FLAPS} from './packing.js'
 
 // Interior partitions in carton space. Fit the actual posed geometry, including handles and ears.
 const layouts=[
@@ -27,7 +27,7 @@ export function pack(items,boxes){
    for(let j=0;j<pts.count;j++)bounds.expandByPoint(v.fromBufferAttribute(pts,j).applyMatrix4(m.matrixWorld))
   })
   bounds.getSize(size)
-  const scale=Math.min(1,w/size.x,d/size.z,.297/size.y)
+  const scale=Math.min(1,w/size.x,d/size.z,.284/size.y) // leaves room for the letter under the flaps
   bounds.getCenter(v)
   const origin=new T.Vector3(x-v.x*scale,.035-bounds.min.y*scale,z-v.z*scale)
   const anchor=new T.Vector3(x,.036,z)
@@ -52,8 +52,8 @@ export function animateBox(b,dt,reduced){
   b.cut=Math.min(1,b.cut+dt*(reduced?100:3.3))
   if(b.cut===1)b.state='opening'
  }else if(b.state==='opening'){
-  b.time+=dt*(reduced?100:1.48)
-  b.opening=1-(1-Math.min(1,b.time))**3
+  b.time+=dt*(reduced?100:1.15)
+  b.opening=Math.min(1,b.time)
   if(b.opening>=1)b.state='open'
  }else return false
  poseBox(b)
@@ -71,12 +71,12 @@ export function resetBox(b){
 // Keep landing areas clear until the corresponding box has been emptied.
 // Angles are the resting yaw in radians. The player can move everything afterwards.
 const landings=[
- [-.255,1.56,.34],[.274,1.68,-.18],[-.238,2.071,-.17],[.164,2.139,-.12],[.042,1.67,.13],
- [-.702,1.669,-.036],[-1.11,1.647,.13],[-1.132,2.038,-.08],[-.712,2.069,.085],
+ [-.105,1.56,.34],[.424,1.68,-.18],[-.088,2.071,-.17],[.314,2.139,-.12],[.192,1.67,.13],
+ [-.702,1.669,-.036],[-1.10,1.647,.13],[-1.10,2.038,-.08],[-.712,2.069,.085],
  [.833,1.675,.082],[1.25,1.638,-.13],[.894,2.056,-.087],[1.243,2.05,.22],
- [1.773,1.486,-.09],[2.248,1.54,-.325],[1.640,2.030,.12],[2.330,1.905,.13],
+ [1.830,1.486,-.09],[2.305,1.54,-.325],[1.725,2.030,.12],[2.400,1.905,.13],
  // A fourth number is the item it lands on: the books come out as two small piles.
-[.006,.004,-.16,15],[1.985,2.060,-.10],[-.008,.003,.10,17],[.004,-.004,.13,18],[.007,.002,.17,19],[-.005,.004,-.21,20]
+[.006,.004,-.16,15],[2.055,2.060,-.10],[-.008,.003,.10,17],[.004,-.004,.13,18],[.007,.002,.17,19],[-.005,.004,-.21,20]
 ]
 const smooth=t=>{t=T.MathUtils.clamp(t,0,1);return t*t*(3-2*t)}
 const pourPivot=new T.Vector3(), axisY=new T.Vector3(0,1,0)
@@ -110,7 +110,7 @@ export function pour(b,dt,reduced,land,tip){
  b.root.rotation.set(angle,b.yaw,0,'YXZ')
  b.root.scale.setScalar(Math.max(.01,1-exit))
  b.root.visible=exit<1
- for(const [i,lid] of b.lids.entries()) lid.rotation.x=(i?3.49:-2.57)+(i?.98:-1.9)*rise
+ for(const [i,lid] of b.lids.entries()) lid.rotation.x=(i?FLAPS.front:FLAPS.back)+(i?.6:-2.1)*rise
  for(const t of b.cargo){
    const f=t.spill
    if(f.landed)continue

@@ -11,7 +11,7 @@ Updated 26 December 2026. To continue, in the same session or a new one in this 
 - Sneakers and sandals are a real left and right pair.
 - The bed, wardrobe, desk, cardboard boxes, bookcase and books are made in Blender and in the game.
 - Drag and drop: things follow the pointer, slide around each other, squash when they land, glow under the pointer, and turn red when they do not fit.
-- All words in the game are English: letter, box labels, calendar. The letter sits on its ruled lines.
+- All words in the game are English: letter, calendar. The letter sits on its ruled lines.
 
 Your feedback of 26 December, all in the game:
 
@@ -23,6 +23,10 @@ Your feedback of 26 December, all in the game:
 | Books one by one in a bookcase | Seven separate books and a bookcase above the bed. They stand side by side. The Turn button lays one down |
 | Music | A calm tune of our own, written in code (`music.js`). Music button or the M key. The choice is remembered |
 | Zoom to the wardrobe while dragging, and back by itself | One smooth move closer, then the camera holds completely still until you drop the item, and returns to where it was. The same for the bookcase |
+| The box did not look joined | Walls and flaps are one folded sheet now. The long flaps open first, then the short ones |
+| The shadow by the bed was cut off | Shadows cover the whole room, by day and in the evening |
+| No names on the boxes | Plain cardboard with tape and two arrows |
+| Things overlapped in and around the boxes | The boxes stand further from the bed, tall things are packed smaller, and the letter lies under the flaps. `node checks/overlap.mjs` measures it |
 
 There are 23 things in the room now, up from 17.
 
@@ -33,12 +37,13 @@ There are 23 things in the room now, up from 17.
 
 ## For the builder
 
-- Numbers the furniture must keep, because placing depends on them: the `surfaces` and `obstacles` tables in `main.js`. Hinges: left door `(.81, 0, .713)`, right door `(2.561, 0, .713)`, drawer `(1.68, .405, .696)`, bottom drawer `(1.68, .221, .696)`, basket `(2.24, .562, .392)`, desk drawers `(-.748 and -.152, .678, .645)`. Everything that opens is in `openers` in `main.js`. Box flaps: sides `(±.36, .355, 0)`, lids `(0, .366, ±.271)`.
+- Numbers the furniture must keep, because placing depends on them: the `surfaces` and `obstacles` tables in `main.js`. Hinges: left door `(.81, 0, .713)`, right door `(2.561, 0, .713)`, drawer `(1.68, .405, .696)`, bottom drawer `(1.68, .221, .696)`, basket `(2.24, .562, .392)`, desk drawers `(-.748 and -.152, .678, .645)`. Everything that opens is in `openers` in `main.js`. Box flaps: sides `(±.361, .3565, 0)`, lids `(0, .366, ±.268)`, the same numbers as in `blender/carton.py`; how far they turn is `FLAPS` in `packing.js`.
 - Model names: `bed`, `blanket`, `wardrobe`, `doorLeft`, `doorRight`, `drawer`, `drawerLow`, `basket`, `deskDrawer`, `book0` to `book6`, `cartonBody`, `cartonSideLeft`, `cartonSideRight`, `cartonLidBack`, `cartonLidFront`.
 - Build in Blender: `KK_THREADS=5 sh blender/all.sh bed wardrobe`. Two at a time, about a minute each.
-- Tests: `npm test`, then `node checks/` with `drag.mjs`, `closeup.mjs` (the camera must not move while you carry), `place.mjs`, `touch.mjs`, `music.mjs`, and `full.mjs` for speed, alone.
+- Tests: `npm test`, then `node checks/` with `drag.mjs`, `closeup.mjs` (the camera must not move while you carry), `place.mjs`, `touch.mjs`, `music.mjs`, `overlap.mjs` (run it after moving a box, a bed or anything packed), and `full.mjs` for speed, alone. Run `closeup.mjs` alone too: with other tests beside it, it can fail because the computer is busy.
+- Lights: `fitShadow` in `main.js` fits each light's shadow to the room. `eaves` in `room.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. With everything unpacked: 8.9 MB, 81 and 191,000. With every door and drawer open too: 195,000 triangles, so the next group of items needs lighter models first.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. With everything unpacked: 8.9 MB, 82 and 191,000. With every door and drawer open too: 195,000 triangles, so the next group of items needs lighter models first.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

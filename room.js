@@ -83,6 +83,11 @@ export function makeRoom(scene) {
   // The ceiling shows on upright phones. It throws no shadow, so the room keeps its daylight.
   const ceiling = box(scene, 0xfff6e2, 0, 3.42, 2.5, 5.72, 0.04, 5.1)
   ceiling.castShadow = ceiling.receiveShadow = false
+  // Nothing you can see: it only stops the sun from slipping in over the top of the back wall.
+  const eaves = new T.Mesh(new T.BoxGeometry(12, 5, 0.1), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }))
+  eaves.position.set(0, 5.85, -0.07)
+  eaves.castShadow = true
+  scene.add(eaves)
   wood(room, 0x73a48b, 0, 0.88, 0.03, 5.6, 0.041, 0.04)
   wood(room, dark, 0, 0.054, 0.03, 5.6, 0.108, 0.06)
   wood(room, oak, 0, 2.99, 0.04, 5.6, 0.18, 0.12)

@@ -2,11 +2,12 @@ import * as T from 'three'
 import { group, box, label, batch, shade, model, PI } from './mesh.js'
 import { paint } from './art.js'
 
+// Each box stands where all four flaps can open without touching the bed, the wall or the next box (checks/overlap.mjs).
 const boxes=[
- [.045,1.81,-.13],
- [-.902,1.866,.134],
- [1.066,1.875,-.173],
- [2.025,1.735,-.199]
+ [.222,1.81,-.13],
+ [-.72,1.866,.134],
+ [1.166,1.875,-.173],
+ [2.11,1.735,-.199]
 ]
 const tapePrint=paint(1024,128,(g,r,o,l)=>{
  r(0,0,1024,128,'#ffd78b')
@@ -14,19 +15,6 @@ const tapePrint=paint(1024,128,(g,r,o,l)=>{
  r(0,0,1024,6,'#ffeebc');r(0,119,1024,9,'#b66a32')
  g.setLineDash([22,16]);l([0,64,1024,64],'#994431',6);g.setLineDash([])
  for(let x of [36,891,936])l([x,42,x+26,64,x,86],'#8d4622',9)
-})
-// The labels use the letter's handwriting, so wait for it before drawing them.
-await document.fonts.load('700 92px Kalam').catch(()=>{})
-const names=paint(512,1024,(g,r,o,l)=>{
- g.textAlign='center'
- for(const [i,[word,ink]] of [['Toys','#c4513f'],['Clothes','#3f7d6e'],['Shoes','#3d6697'],['School','#a8662a']].entries()){
-  const y=i*256
-  r(0,y,512,256,'#fff6e2')
-  g.strokeStyle=ink;g.lineWidth=7;g.setLineDash([20,13]);g.strokeRect(17,y+17,478,222);g.setLineDash([])
-  g.fillStyle=ink;g.font='700 104px Kalam,cursive'
-  g.fillText(word,256,y+146)
-  l([130,y+182,205,y+176,290,y+184,384,y+177],ink,6)
- }
 })
 const mailPrint=paint(640,394,(g,r,o,l,type)=>{
  r(0,0,640,394,'#fff4d7')
@@ -42,18 +30,17 @@ export function cartons(scene) {
   const root=group(scene,x,.013,z)
   root.rotation.y=yaw
   model(root,'cartonBody')
-  // A paper label in a child's handwriting. All four share one picture.
-  const name=label(root,names,-.12,.196,.2795,.30,.15),uv=name.geometry.attributes.uv
-  for(let i=0;i<uv.count;i++)uv.setY(i,(uv.getY(i)+3-id)/4)
-  name.rotation.z=[.05,-.035,-.06,.03][id]
   batch(root)
   const sides=[],lids=[]
   for(const [k,side,lid] of [[-1,'Left','Back'],[1,'Right','Front']]){
-   const a=group(root,k*.36,.355,0);model(a,'cartonSide'+side);batch(a);sides.push(a)
-   const b=group(root,0,.366,k*.271);model(b,'cartonLid'+lid);batch(b);lids.push(b)
+   // Each flap turns around the fold it shares with its wall (the same numbers as in blender/carton.py).
+   const a=group(root,k*.361,.3565,0);model(a,'cartonSide'+side);batch(a);sides.push(a)
+   const b=group(root,0,.366,k*.268);model(b,'cartonLid'+lid);batch(b);lids.push(b)
   }
-  const tape=group(root,0,.374,0)
-  label(tape,tapePrint,0,0,0,.74,.113).rotation.x=-PI/2
+  const tape=group(root,0,.3765,0)
+  label(tape,tapePrint,0,0,0,.734,.113).rotation.x=-PI/2
+  // The strip folds down over both ends, to where the rest of it sticks to the side.
+  for(const k of [-1,1])box(tape,0xffdc94,k*.3671,-.0108,0,.0014,.0222,.113)
   batch(tape)
   const letter=group(root,0,.441,0)
   box(letter,0xffe6b8,0,0,0,.48,.015,.292,.007)
@@ -64,15 +51,23 @@ export function cartons(scene) {
   return {id,root,shadow,sides,lids,tape,letter,state:'sealed',time:0,cut:0,opening:0,x,z,yaw}
  })
 }
+// How far the flaps turn: the short ones at the sides, then the long ones at the back and the front.
+export const FLAPS={side:2.07,back:-2.35,front:4}
+// Swings open, goes a touch too far and settles, like stiff card.
+const swing=(u,from,to)=>{u=Math.min(1,Math.max(0,(u-from)/(to-from)))-1;return 1+2.1*u**3+1.1*u**2}
 export function poseBox(b){
- const a=b.opening
+ // The long flaps lie on top, so they go first.
+ const long=swing(b.opening,0,.8),short=swing(b.opening,.26,1)
  b.tape.visible=b.cut<1
  b.tape.scale.x=Math.max(.001,1-b.cut); b.tape.position.x=.37*b.cut*(b.direction||1)
- b.sides[0].rotation.z=2.07*a
- b.sides[1].rotation.z=-2.07*a
- b.lids[0].rotation.x=-2.57*a
- b.lids[1].rotation.x=3.49*a
- b.lids[1].scale.z=1-.59*a
+ b.sides[0].rotation.z=FLAPS.side*short
+ b.sides[1].rotation.z=-FLAPS.side*short
+ b.lids[0].rotation.x=FLAPS.back*long
+ b.lids[1].rotation.x=FLAPS.front*long
+ // The letter lies flat between the things and the short flaps, and comes up once the flaps are out of the way.
+ const up=Math.min(1,Math.max(0,(short-.4)/.6))
+ b.letter.position.y=.334+.054*up
+ b.letter.rotation.x=.18*up
  b.root.visible=b.state!=='gone'
 }
 // Each garment has a folded and a hanging shape, both made in Blender.
