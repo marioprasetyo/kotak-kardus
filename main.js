@@ -146,7 +146,7 @@ function focus(i) {
 // holds completely still until you let go. It moves along the line from the eye through the pointer, so
 // what you point at stays under the pointer, and it stops where the whole piece of furniture is still in
 // view. That way it never has to follow your hand. After the drop it goes back by itself.
-const closeUp = { on: '', near: '', since: 0, fresh: true, back: 0, moving: false, speed: [0, 0, 0] }
+const closeUp = { on: '', near: '', since: 0, fresh: true, back: 0, moving: false, time: 0, from: [], speed: [0, 0, 0] }
 // The corners that must stay in view, and how far to go at most (1 would be all the way).
 const box8 = (x0, x1, y0, y1, z) => [[x0, y0, z], [x1, y0, z], [x0, y1, z], [x1, y1, z]].map((p) => new T.Vector3(...p))
 const PLACES = {
@@ -154,6 +154,11 @@ const PLACES = {
   bookcase: { wall: 0.24, most: 0.6, least: 0.3, see: box8(-2.76, -1.93, 1.17, 1.93, 0.24) },
 }
 const viewer = new T.PerspectiveCamera()
+function startMove() {
+  closeUp.from = ['x', 'y', 'z'].map((k, i) => [cam.position[k], closeUp.speed[i]])
+  closeUp.time = 0
+  closeUp.moving = true
+}
 function stepCloser(place) {
   const { wall, most, least, see } = PLACES[place]
   cast(motion.pointerX, motion.pointerY - motion.lift)
@@ -188,7 +193,7 @@ function stepCloser(place) {
   desiredPos.copy(viewer.position)
   desiredPos.x -= pan
   closeUp.on = place
-  closeUp.moving = true
+  startMove()
   document.body.classList.add('near')
 }
 function leaveCloseUp() {
@@ -199,7 +204,7 @@ function stepBack() {
   desiredPos.fromArray(views[0])
   leaveCloseUp()
   closeUp.fresh = false
-  closeUp.moving = true
+  startMove()
 }
 function tickCloseUp(now) {
   const c = closeUp
@@ -1693,20 +1698,24 @@ function loop(t) {
   eye.copy(desiredPos)
   eye.x += pan
   const changed =
+    closeUp.moving ||
     cam.position.distanceToSquared(eye) > 1e-9 ||
     cam.quaternion.angleTo(destQ) > 0.00002 ||
     cam.fov !== fov
   if (changed) {
     if (closeUp.moving) {
+      // Starts and stops softly and takes exactly this long, so the camera never creeps to a halt.
+      const u = Math.min(1, (closeUp.time += dt / 0.85)),
+        rest = (1 - u) ** 3
       for (const [i, k] of ['x', 'y', 'z'].entries()) {
-        const s = [cam.position[k], closeUp.speed[i]]
-        cam.position[k] = glide(s, eye[k], 8, dt)
-        closeUp.speed[i] = s[1]
+        const [from, speed] = closeUp.from[i],
+          was = cam.position[k]
+        cam.position[k] = eye[k] + (from - eye[k]) * rest * (1 + 3 * u + 6 * u * u) + speed * 0.85 * u * rest * (1 + 3 * u)
+        closeUp.speed[i] = dt ? (cam.position[k] - was) / dt : 0
       }
-      // Arrived: from here on nothing moves.
-      if (cam.position.distanceTo(eye) < 0.0008) {
-        cam.position.copy(eye)
+      if (u === 1) {
         closeUp.moving = false
+        closeUp.speed.fill(0)
       }
     }
     else {

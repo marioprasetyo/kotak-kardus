@@ -34,7 +34,7 @@ const run = async (name, width, height) => {
       const after = await at(x, y, 0.72), dx = Math.abs(after[0] - before[0]), dy = Math.abs(after[1] - before[1])
       // Where the wardrobe starts half outside the picture, the move also goes sideways. Never up or down: that would change the shelf.
       ok(`  what you point at stays put: ${dx.toFixed(0)} px sideways, ${dy.toFixed(0)} px up or down`, dx < width * 0.12 && dy < height * 0.03)
-      const back = f.slice(1).filter((n, i) => n[2] > f[i][2] + 1e-6).length; ok('  one smooth move, never backwards', !back)
+      const steps = f.slice(1).map((n, i) => n[2] - f[i][2]), back = Math.max(...steps); ok(`  one smooth move, never backwards: ${(back * 1000).toFixed(4)} mm at frame ${steps.indexOf(back)} of ${steps.findLastIndex((n) => n)}`, back < 1e-6)
       const seen = await Promise.all(corners.map((c) => at(...c))); ok('  all of the wardrobe is in view ' + seen.map((n) => n.map(Math.round)).join(' '), seen.every(([x, y]) => x > 0 && x < width && y > 0 && y < height))
       // Wave it all over the screen, also over the edges and far away from the wardrobe.
       await film(); const still = q.eye
