@@ -30,7 +30,7 @@ Two flat things closer than 2 mm flicker. Keep that much between them.
 
 `layouts` in `unbox.js`: `[x, z, width, depth, tilt, turn, lift]` in box space. Inside there is .66 by .485 m, and .284 m of height below the letter.
 
-- An item that is too big is shrunk to fit and grows while it pours out. Below about 70% that becomes visible: use another box, another tilt, or a real packing idea (rolled up, vacuum flat, folded).
+- An item that is too big is shrunk to fit and grows while it pours out. Below about 70% that becomes visible (the fan, packed at about 60%, is the one exception and no example): use another box, another tilt, or a real packing idea (rolled up, vacuum flat, folded).
 - Slots do not share space, not even by a corner. At most 5 mm.
 - Heavy and flat things at the bottom, light ones on top. A full box looks packed, with small gaps.
 - The box itself stands where all four flaps can swing open (about .7 m around it) without touching furniture, walls or other boxes.

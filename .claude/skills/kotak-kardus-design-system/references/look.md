@@ -71,7 +71,7 @@ Build and look: `KK_THREADS=5 KK_PORTRAIT=<folder> sh blender/all.sh <name>`. It
 | Small thing (cup, clock, duck) | 3,000 to 4,500 | 512 | 580+ dots a metre |
 | Hero thing you look at closely (Bunny, bus, bag) | up to 9,000 | 512 to 1024 | 580+ |
 | Book | 300 to 1,900 | shared 1024 | 480+ |
-| Folded garment / hanging garment | 5,000 to 8,000 / 7,000 to 10,000 | 768 | 840+ / 310+ |
+| Folded garment / hanging garment | 5,000 to 8,000 / 5,500 to 7,600 | 768 | 840+ / 310+ |
 | Furniture | 4,000 to 9,000 | 1024, only bed and wardrobe 2048 | 200+ |
 
 `node checks/audit.mjs list` prints these numbers for every object and fails outside the limits. The weakest today are the wardrobe (201) and the bedding (209): improve them, don't copy them. Put printed detail that must stay sharp (woven cane, calendar) in a repeating or drawn picture (`art.js`).

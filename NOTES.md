@@ -50,7 +50,7 @@ The level of this room is written down, so every next room, item and story can m
 
 ## What comes next
 
-1. Make room: downloads, draw calls and triangles are nearly full. The order is in the design system, under "Making room".
+1. Make room: the download, draw calls and triangles are nearly full, and a picture that redraws the shadows is heavy (585,000 triangles; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
 2. Then new items, one at a time.
 3. A second room needs an invisible step first: the description of this room moves out of the engine into its own file, and rooms load one at a time.
 
@@ -68,6 +68,6 @@ The level of this room is written down, so every next room, item and story can m
 - Lights: `fitShadow` in `main.js` fits each light's shadow to the room. `eaves` in `room.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.9 MB, 98 draw calls and 194,000 triangles at most. **All three are nearly full, so the next group of items needs room made first**: lighter models, or loading per room.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.7 MB, 98 draw calls and 194,900 triangles while nothing changes, and 224 and 584,600 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

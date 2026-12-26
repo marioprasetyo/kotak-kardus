@@ -188,7 +188,7 @@ def uniform():
     path = [(sx * .0215, -.272 + sy * .0150, z) for sx, sy in ((-1, -.7), (-.7, -1), (.7, -1), (1, -.7), (1, .7), (.7, 1), (-.7, 1), (-1, .7))]
     tube(path, .0034, paint(GOLD, 'metal'), n=6, closed=True)
     tube([(-.021, -.272, z + .001), (.018, -.272, z + .003)], .0022, paint(GOLD, 'metal'), n=6)
-    return finish('uniformHung', 768, tris=9000)
+    return finish('uniformHung', 768, tris=7000)
 
 
 def dress():
@@ -232,7 +232,7 @@ def dress():
             return top.over(p, .0048) if t > .2 else p
         sheet(30, 6, leaf, coral, thick=.0026, smooth=60, cloth=(.12, .045))
         tube([leaf(i / 32, 1) + Vector((0, 0, .0008)) for i in range(33)], .0017, cream, n=5)
-    return finish('dressHung', 768, tris=10000)
+    return finish('dressHung', 768, tris=7600)
 
 
 def mint():
@@ -254,7 +254,7 @@ def mint():
         front = max(0, -math.cos(f))
         return p + Vector((k * abs(math.sin(f)) * .010 * (t - .30), .0060 - .016 * t * (.35 + .65 * front) + .0020 * math.sin(b), (.0030 + .0050 * math.sin(b)) * (1 if front > 0 else -1) * min(1, abs(math.cos(f)) * 3)))
     sheet(60, 6, ring_, rib, thick=.0020, smooth=180, cloth=(.30, .016))
-    return finish('mintHung', 768, tris=7000)
+    return finish('mintHung', 768, tris=5600)
 
 
 def honey():
@@ -274,7 +274,7 @@ def honey():
     top.patch(.040, .104, -.118, -.190, check, rows=7, shape=lambda a: .010 * (1 - abs(2 * a - 1)))
     top.patch(.040, .104, -.118, -.131, paint(0xffe3ae, 'cloth'), out=.0040, rows=2)
     sew(top, .0430, .1010, -.134, -.188, 0xfff0cf)
-    return finish('honeyHung', 768, tris=8500)
+    return finish('honeyHung', 768, tris=6600)
 
 
 def hanging():

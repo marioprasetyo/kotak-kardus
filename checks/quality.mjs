@@ -1,7 +1,7 @@
 // npm run quality          every check, about 6 minutes. This is what "finished" means.
 // npm run quality quick    objects, space, light: about half a minute, for while you work.
 // npm run quality play     quick, and playing the whole game on every screen: about 2 minutes.
-// npm run quality speed    only the camera and the speed, alone, on a computer with nothing else to do: about 4 minutes.
+// npm run quality speed    only the camera and the speed, alone, on a computer with nothing else to do: about 3 minutes.
 // Starts the game by itself when it is not running. A check that fails while others run beside it gets one more try alone,
 // because a busy computer can make it miss a moment. Pictures and reports go to OUT, or a new temporary folder.
 import { spawn } from 'child_process'
@@ -21,7 +21,7 @@ if (!(await reach())) {
 const run = (name, args) => new Promise((done) => {
   const began = Date.now(), p = spawn(args[0], args.slice(1), { cwd: home, env: { ...process.env, URL: url, OUT: out } }); let text = ''
   p.stdout.on('data', (d) => (text += d)); p.stderr.on('data', (d) => (text += d))
-  const stop = setTimeout(() => p.kill(), 150000)
+  const stop = setTimeout(() => { text += '\nSTOPPED after 200 seconds'; p.kill() }, 200000)
   p.on('close', (code) => {
     clearTimeout(stop)
     writeFileSync(`${out}/${name.replace(/\W+/g, '-')}.txt`, text)
@@ -48,9 +48,11 @@ if (part === 'all' || part === 'speed') for (const [n, a] of alone) show(await r
 const speed = results.find((r) => r.name === 'speed')
 if (speed) {
   const rows = [...speed.text.matchAll(/^\s*(.*?) (\{.*\})$/gm)].map((m) => [m[1], JSON.parse(m[2])]), most = (k) => Math.max(...rows.map((r) => r[1][k]))
-  const draws = most('draws'), triangles = most('triangles'), capped = rows.filter((_, i) => i >= 3), late = capped.filter(([, r]) => r.median > 17.5 || r.p99 > 25)
+  const draws = most('draws'), triangles = most('triangles'), capped = rows.filter((_, i) => i >= rows.length / 2), late = capped.filter(([, r]) => r.median > 17.5 || r.p99 > 25)
   const limit = (name, n, max) => { const ok = n <= max; console.log(`${ok ? (n > max * 0.95 ? 'FULL' : 'ok  ') : 'FAIL'} ${name}: ${n} of ${max}`); if (!ok) results.push({ ok }) }
   limit('draw calls', draws, 100); limit('triangles', triangles, 200000)
+  // A picture that also redraws the shadows. These two are what the approved room costs: they may go down, never up.
+  limit('draw calls with shadows', most('peakDraws'), 230); limit('triangles with shadows', most('peakTriangles'), 600000)
   if (late.length) { results.push({ ok: false }); console.log('FAIL not a steady 60 FPS: ' + late.map(([n, r]) => `${n} ${r.median} / ${r.p99} ms`).join('; ')) } else console.log('ok   a steady 60 FPS, also with the processor four times slower')
 }
 console.log(results.find((r) => r.name === 'objects')?.text.match(/download.*/)?.[0] || '')

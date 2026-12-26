@@ -100,7 +100,7 @@ try {
  for(const id of [27,26,25]){await pick(id);await wait(150);await action('shelve');await wait(1250)}
  assert.deepEqual((await stats()).worn.slice(23,28),[false,false,true,true,true])
  await play([[28,'hang'],[29,'hang'],[30,'shelve'],[23,'shelve'],[24,'shelve']])
- assert.deepEqual((await stats()).placed.slice(28),[18,17,1])
+ assert.deepEqual((await stats()).placed.slice(28,31),[18,17,1])
  await snap('bed')
  await play([[5,'hang'],[6,[911,270]],[7,'fold'],[8,[1024,481]]])
  assert.deepEqual((await stats()).placed.slice(5,9),[6,6,7,7])

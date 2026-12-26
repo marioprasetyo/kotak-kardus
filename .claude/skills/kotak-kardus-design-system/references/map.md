@@ -36,7 +36,7 @@ The player may open them in any order. The letter comes out of whichever is open
 - `matched()` decides stars per `kind`. A new kind also needs `select()` (buttons), `homes` (one-press placing) and the F key list in `onkeydown`.
 - The count `0 / 31` stands in `index.html` (twice), `verify.mjs` and `checks/bed.mjs`.
 - `verify.mjs` places every item. A new one must be placed there, or the finish never comes.
-- `checks/overlap.mjs` and `late.mjs`, `bed.mjs`, `full.mjs` hold the five box positions.
+- `checks/overlap.mjs`, `late.mjs`, `bed.mjs`, `full.mjs`, `items.mjs` and `verify.mjs` hold the box positions, the last two in pixels.
 - Hinges are written twice: in `room.js` or `packing.js` and in the Blender file (`carton.py`, `wardrobe.py`, `desk.py`).
 - `look.js` assumes the camera sees from .04 to 25 m (their product must be 1).
 - `mesh.js` contains the position of this room's window (look.md).

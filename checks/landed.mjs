@@ -15,10 +15,12 @@ const run = async (name, open) => {
     const answer = await route.fetch()
     await route.fulfill({ response: answer, body: (await answer.text()) + '\n;window.__room={boxes,items,obstacles,surfaces,facing,hit,RUG}' })
   })
+  let count = 0
   try {
     await p.goto(url)
     await p.waitForFunction(() => window.__room && roomStats().samples.length > 5)
     await p.waitForTimeout(400)
+    count = await p.evaluate(() => __room.boxes.length)
     let first = true // the letter comes out of whichever box is opened first
     for (const i of open ?? (await p.evaluate(() => __room.boxes.map((_, i) => i)))) {
       await p.mouse.click(...(await p.evaluate((i) => { const b = __room.boxes[i]; return roomPoint(b.x, b.y + 0.29, b.z) }, i)))
@@ -67,9 +69,10 @@ const run = async (name, open) => {
   } catch (e) { fail('STOPPED ' + e.message.split('\n')[0]) }
   console.log(log.join('\n'))
   await p.close()
+  return count
 }
-await run('all boxes')
-await Promise.all([1, 2, 3, 4, 0].map((i) => run(`only box ${i}`, [i])))
+const boxes = await run('all boxes')
+await Promise.all(Array.from({ length: boxes || 0 }, (_, i) => i).map((i) => run(`only box ${i}`, [i])))
 console.log(bad ? bad + ' FAILED' : 'all ok')
 if (bad) process.exitCode = 1
 await b.close()

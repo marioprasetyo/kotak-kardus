@@ -1,6 +1,6 @@
 # Kotak Kardus · A beginner’s guide to directing the game
 
-**Today we have a playable prototype.** It answers a small question. Is it satisfying to take five keepsakes out of one box and make a room feel like home?
+**This guide is about giving feedback: what to look for, and which words help.** What is in the game today is in [NOTES.md](NOTES.md).
 
 Open [the local room](http://127.0.0.1:5173/) on a laptop. Click the rabbit, move it to the bed and click again, or drag it in one gesture. Try moving it within the bed. Hold an item and use E or right-click to turn it. Drag the background to look around, scroll to zoom, press C for close-ups and R for the whole room. Use the question mark for settings and to repack. Refreshing the page starts over.
 

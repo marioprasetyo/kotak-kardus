@@ -1970,12 +1970,15 @@ let last = 0,
 const euler = new T.Euler(0, 0, 0, 'YXZ')
 const samples = new Float32Array(1800)
 let total = 0
+// The heaviest picture so far: draw calls and triangles. A picture that also redraws the shadows costs about three times as much.
+const peak = [0, 0]
 window.roomStats = () => ({
   samples: Array.from(samples.slice(0, Math.min(total, samples.length))),
   width: canvas.width,
   height: canvas.height,
   draws: r.info.render.calls,
   triangles: r.info.render.triangles,
+  peak,
   stars: items.filter(matched).length,
   positions: items.map((t) => t.obj.position.toArray()),
   placed: items.map((t) => t.slot),
@@ -2104,6 +2107,10 @@ function loop(t) {
     if (loading.isConnected) rehearse()
     r.info.reset()
     draw(lines.checked, quality.corners)
+    if (!loading.isConnected) {
+      peak[0] = Math.max(peak[0], r.info.render.calls)
+      peak[1] = Math.max(peak[1], r.info.render.triangles)
+    }
     if (quality.watch(ms, t)) resize()
     if (loading.isConnected) loading.remove()
   }

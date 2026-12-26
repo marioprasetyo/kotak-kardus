@@ -7,7 +7,7 @@ let bad = 0
 const fail = (t) => { bad++; console.log('FAIL ' + t) }
 // Limits for one object: most triangles, and fewest picture dots per metre of surface (less looks blurry up close).
 // A new file counts as a thing you hold, the strictest kind. Add it here only when it really is furniture or a hanging garment.
-const LIMITS = { thing: [9000, 480], furniture: [9000, 200], garment: [10000, 300], drape: [12000, 280], soft: [3000, 200] }
+const LIMITS = { thing: [9000, 480], furniture: [9000, 200], garment: [8000, 300], drape: [12000, 280], soft: [3000, 200] }
 const KIND = { bed: 'furniture', wardrobe: 'furniture', desk: 'furniture', stool: 'furniture', bookcase: 'furniture', carton: 'furniture', hanging: 'garment', curtains: 'drape', bedding: 'soft' }
 const BIG = new Set(['bed', 'wardrobe']) // only these may use a 2048 picture
 const width = { 5121: 1, 5120: 1, 5123: 2, 5122: 2, 5125: 4, 5126: 4 }, wide = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }
