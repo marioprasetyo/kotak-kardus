@@ -247,7 +247,7 @@ export const calendar = paint(384, 512, (g, r, o, l, type) => {
   l([0, 166, 127, 182, 312, 129, 384, 148, 384, 218, 0, 218], '#5c9168', 0, true)
   for (let j = 0; j < 5; j++) l([0, 176 + j * 8, 134, 195 + j * 6, 384, 154 + j * 14], '#c1ce69', 5)
   r(0, 218, 384, 64, '#bf4630')
-  type('JULI   1995', 192, 267, 48, '#fffae9', 'Georgia')
+  type('JULY   1995', 192, 267, 48, '#fffae9', 'Georgia')
   for (let n = 1; n <= 31; n++) {
     let d = (n + 5) % 7
     type(n, 33 + d * 53, 318 + Math.floor((n + 5) / 7) * 35, 29, d ? '#785047' : '#d34631')
@@ -258,7 +258,7 @@ export const stamp = paint(512, 210, (g, r, o, l, type) => {
   g.lineWidth = 6
   g.strokeStyle = '#b95737'
   g.strokeRect(10, 10, 492, 190)
-  type('KAMAR', 206, 135, 78, '#794630', 'Georgia')
+  type('ROOM', 206, 135, 78, '#794630', 'Georgia')
   for (let x of [395, 455]) {
     l([x, 143, x, 73], '#bb5032', 12)
     l([x - 17, 90, x, 70, x + 17, 90], '#bb5032', 12)

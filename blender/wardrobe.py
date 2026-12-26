@@ -60,7 +60,7 @@ def body():
         # A scalloped paper edging, like the ones cut for kitchen shelves.
         def edging(u, t, y=y):
             return 1.946 + .590 * u, y - .016 - (.012 + .018 * abs(math.sin(u * PI * 13)) ** .6) * t, .6885
-        sheet(104, 1, edging, paint(0xfff8e6, 'paper'), thick=.0016, smooth=60)
+        sheet(104, 1, edging, paint(0xfff8e6, 'paper'), smooth=180, face=(0, 0, 1))
     # Crown: stepped moulding and a carved crest.
     block(1.880, .034, .690, soft, at(1.680, 2.338, .374), r=.010, seg=2, hide=unseen)
     block(1.930, .030, .735, white, at(1.680, 2.366, .382), r=.013, seg=3, hide=unseen)
@@ -146,11 +146,11 @@ def drawer():
 
 def wardrobe():
     body()
-    piece('wardrobe', tris=17000)
+    piece('wardrobe', tris=12000)
     door(1.095, 1)
-    piece('doorLeft', tris=4200)
+    piece('doorLeft', tris=2800)
     door(.640, -1)
-    piece('doorRight', tris=3800)
+    piece('doorRight', tris=2500)
     drawer()
-    piece('drawer', tris=3600)
+    piece('drawer', tris=2000)
     finish_pieces('wardrobe', 2048)

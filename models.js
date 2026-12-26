@@ -15,11 +15,22 @@ function unpack(m) {
   g.applyMatrix4(m.matrix)
   return m
 }
+// A phone on a weak connection can lose a file. Try each one a few times before giving up.
+async function patiently(load) {
+  for (const pause of [250, 700, 1600, 3000]) {
+    try {
+      return await load()
+    } catch {
+      await new Promise((r) => setTimeout(r, pause))
+    }
+  }
+  return load()
+}
 export async function loadModels() {
   const loader = new GLTFLoader().setPath(import.meta.env.BASE_URL + 'models/')
   await Promise.all(
     names.map(async (name) => {
-      const { scene } = await loader.loadAsync(name + '.glb')
+      const { scene } = await patiently(() => loader.loadAsync(name + '.glb'))
       scene.traverse((m) => {
         if (m.isMesh) parts.set(m.name, unpack(m))
       })

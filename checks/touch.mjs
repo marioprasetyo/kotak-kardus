@@ -17,7 +17,7 @@ await Promise.all(Object.entries(kinds).filter(([n]) => !only || n === only).map
   const s = () => p.evaluate(() => roomStats()), wait = t => p.waitForTimeout(t)
   const snap = m => p.screenshot({ path: `${out}${tag}-${n}-${m}.png` })
   try {
-    await p.goto('http://127.0.0.1:5173/'); await p.waitForFunction(() => window.roomStats?.().samples.length > 8); await wait(700)
+    await p.goto(process.env.URL || 'http://localhost:5173/'); await p.waitForFunction(() => window.roomStats?.().samples.length > 8); await wait(700)
     await snap('start')
     if (process.env.DBG) await p.evaluate(() => { window.ev = []; for (const k of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']) addEventListener(k, e => ev.push(k.slice(7) + ':' + e.pointerId + '@' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + (e.target.id || e.target.tagName)), true) })
     let q = await s(); log.push(`     picture ${q.width}x${q.height}`)

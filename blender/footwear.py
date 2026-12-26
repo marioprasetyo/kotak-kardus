@@ -184,7 +184,7 @@ def sneaker(place, k):
 def sneakers():
     for k in (-1, 1):
         sneaker(at(k * .0660, 0, 0, ry=k * .035), k)
-    return finish('sneakers', 768, tris=11000)
+    return finish('sneakers', 768, tris=7000)
 
 
 def sandals():
@@ -233,7 +233,7 @@ def sandals():
             a = i / 6 * 2 * PI
             blob(.0074, .0020, .0047, paint(0xfff6e2, finish=.4), f @ at(.0082 * math.cos(a), 0, .0082 * math.sin(a), ry=-a), n=10)
         blob(.0050, .0036, .0050, paint(0xf2ab3c, finish=.5), f @ at(0, .0016, 0), n=12)
-    return finish('sandals', 512, tris=7000)
+    return finish('sandals', 512, tris=4400)
 
 
 def socks(name, color, stripe, toe, seed):

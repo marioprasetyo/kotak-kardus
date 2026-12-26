@@ -15,13 +15,15 @@ const tapePrint=paint(1024,128,(g,r,o,l)=>{
  g.setLineDash([22,16]);l([0,64,1024,64],'#994431',6);g.setLineDash([])
  for(let x of [36,891,936])l([x,42,x+26,64,x,86],'#8d4622',9)
 })
+// The labels use the letter's handwriting, so wait for it before drawing them.
+await document.fonts.load('700 92px Kalam').catch(()=>{})
 const names=paint(512,1024,(g,r,o,l)=>{
  g.textAlign='center'
- for(const [i,[word,ink]] of [['Mainan','#c4513f'],['Baju','#3f7d6e'],['Sepatu','#3d6697'],['Sekolah','#a8662a']].entries()){
+ for(const [i,[word,ink]] of [['Toys','#c4513f'],['Clothes','#3f7d6e'],['Shoes','#3d6697'],['School','#a8662a']].entries()){
   const y=i*256
   r(0,y,512,256,'#fff6e2')
   g.strokeStyle=ink;g.lineWidth=7;g.setLineDash([20,13]);g.strokeRect(17,y+17,478,222);g.setLineDash([])
-  g.fillStyle=ink;g.font='92px "Chalkboard SE","Comic Sans MS","Comic Neue",cursive'
+  g.fillStyle=ink;g.font='700 104px Kalam,cursive'
   g.fillText(word,256,y+146)
   l([130,y+182,205,y+176,290,y+184,384,y+177],ink,6)
  }
@@ -79,7 +81,7 @@ function clothing(scene,name,part){
  const obj=group(scene),flat=group(obj),hung=group(obj)
  model(flat,part+'Flat');model(hung,part+'Hung')
  batch(flat);batch(hung);hung.visible=false
- return {obj,name,flat,hung,kind:'clothes',size:[.166,.14,.04,36],boxId:1}
+ return {obj,name,flat,hung,kind:'clothes',size:[.155,.14,.04,36],boxId:1}
 }
 function pair(scene,name,part,kind,size){
  const obj=group(scene)
@@ -100,10 +102,10 @@ export function belongings(scene){
   clothing(scene,'Floral dress','dress'),
   clothing(scene,'Mint shirt','mint'),
   clothing(scene,'Honey shirt','honey'),
-  pair(scene,'Sneakers','sneakers','shoes',[.16,.157,.075,31]),
-  pair(scene,'Sandals','sandals','shoes',[.16,.157,.04,31]),
-  pair(scene,'Peach socks','peachSocks','socks',[.09,.107,.044,43]),
-  pair(scene,'Sage socks','sageSocks','socks',[.09,.107,.044,43])
+  pair(scene,'Sneakers','sneakers','shoes',[.13,.152,.075,31]),
+  pair(scene,'Sandals','sandals','shoes',[.131,.149,.04,31]),
+  pair(scene,'Peach socks','peachSocks','socks',[.084,.112,.044,43]),
+  pair(scene,'Sage socks','sageSocks','socks',[.084,.112,.044,43])
  ]
  for(const t of things){
   t.slot=-1;t.shadow=shade(scene,0,0,0,.5,.4)

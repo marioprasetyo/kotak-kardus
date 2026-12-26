@@ -21,11 +21,26 @@ const glsl = (a) => `vec3(${a.map((n) => n.toFixed(3)).join()})`
 const FINISH = { card: 0.04, wood: 0.34, tile: 0.5, metal: 0.8, cloth: -0.5 }
 const mats = new Map()
 function mat(tex) {
-  if (mats.has(tex)) return mats.get(tex)
+  if (!mats.has(tex)) mats.set(tex, surface(tex, { value: new T.Vector2() }))
+  return mats.get(tex)
+}
+// The item under your pointer or in your hand wears a twin of its surface, which can glow or turn red.
+// The twin reuses the same program, so swapping never causes a pause.
+const twins = new Map()
+export function twin(material) {
+  if (!twins.has(material)) {
+    const touch = { value: new T.Vector2() },
+      m = surface(material.map, touch)
+    m.touch = touch.value
+    twins.set(material, m)
+  }
+  return twins.get(material)
+}
+// touch.x is a warm glow, touch.y is the soft red of "it does not fit here".
+function surface(tex, touch) {
   const material = new T.MeshLambertMaterial({ map: tex || null, vertexColors: true, side: T.DoubleSide })
-  mats.set(tex, material)
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { dusk: mood.dusk, strokes: { value: strokes } })
+    Object.assign(shader.uniforms, { dusk: mood.dusk, strokes: { value: strokes }, touch })
     shader.vertexShader =
       `attribute float _finish;
       varying float vFinish;
@@ -39,6 +54,7 @@ function mat(tex) {
       )
     shader.fragmentShader =
       `uniform float dusk;
+      uniform vec2 touch;
       uniform sampler2D strokes;
       varying float vFinish;
       varying vec3 roomPos,ownPos,ownNormal;
@@ -98,7 +114,9 @@ function mat(tex) {
             outgoingLight+=vec3(1.,.70,.40)*polish*pool*.55*pow(max(dot(N,normalize(L+V)),0.),mix(10.,70.,polish));
             outgoingLight+=vec3(1.45,.92,.42)*thin*dusk*smoothstep(.24,.07,d);
           }
+          outgoingLight+=(paintColor*.16+vec3(1.,.84,.58)*rim*rim*.62)*touch.x*mix(1.,.6,dusk);
           outgoingLight=softLight(outgoingLight);
+          outgoingLight=mix(outgoingLight,vec3(.96,.31,.25)*(.40+.66*dot(outgoingLight,vec3(.333))),touch.y*.74);
           #include <opaque_fragment>`,
         )
   }

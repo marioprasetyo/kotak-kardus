@@ -164,8 +164,8 @@ export function makeRoom(scene) {
   batch(fan)
   for(const [obj,name,size] of [
     [fanBase,'Desk fan',[.196,.149,.207,28]],
-    [satchel,'School bag',[.196,.083,.183,34]],
-    [books,'Schoolbooks',[.19,.095,.126,31]],
+    [satchel,'School bag',[.185,.084,.183,34]],
+    [books,'Schoolbooks',[.18,.095,.126,31]],
     [cup,'Pencils',[.06,.06,.11,37]],
   ]){
    if(obj!==fanBase)batch(obj)

@@ -1,9 +1,9 @@
-// Frame times with every box unpacked while the camera keeps moving. Dev server, 1920x1080.
+// Frame times with every box unpacked while the camera keeps moving. 1920x1080. node checks/full.mjs 1 runs only the first measure.
 
 import { chromium } from 'playwright'
-for (const [name, args, slow] of [['no limit', ['--disable-gpu-vsync', '--disable-frame-rate-limit'], 0], ['normal limit', [], 0], ['normal limit, processor 4x slower', [], 4]]) {
+for (const [name, args, slow] of [['no limit', ['--disable-gpu-vsync', '--disable-frame-rate-limit'], 0], ['normal limit', [], 0], ['normal limit, processor 4x slower', [], 4]].slice(0, +process.argv[2] || 3)) {
   const b = await chromium.launch({ channel: 'chrome', args }), p = await b.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' })
-  p.setDefaultTimeout(9000); await p.goto('http://127.0.0.1:5173/'); await p.waitForFunction(() => window.roomStats?.().samples.length > 5); await p.waitForTimeout(400)
+  p.setDefaultTimeout(9000); await p.goto(process.env.URL || 'http://localhost:5173/'); await p.waitForFunction(() => window.roomStats?.().samples.length > 5); await p.waitForTimeout(400)
   for (let i = 0; i < 4; i++) {
     const [x, y] = [[925, 795], [561, 795], [1258, 795], [1603, 795]][i]; await p.mouse.click(x, y); await p.waitForTimeout(400); await p.locator('#cut').click()
     if (!i) { await p.waitForSelector('#letter[open]'); await p.locator('#saveLetter').click() }

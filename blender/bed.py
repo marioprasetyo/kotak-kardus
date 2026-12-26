@@ -145,7 +145,7 @@ def bolster(place):
     for y in (-.372, .372):
         lathe([(0, -.006), (.018, -.005), (.024, 0), (.018, .005), (0, .006)], paint(CORAL, 'cloth'), lie @ at(0, y, 0), n=16)
     for y, w, c in ((.255, .012, 0x7da7be), (.225, .006, CORAL), (-.255, .012, 0x7da7be), (-.225, .006, CORAL)):
-        lathe([(.1080, y - w), (.1106, y - w * .8), (.1106, y + w * .8), (.1080, y + w)], paint(c, 'cloth'), lie, n=34, cap=False)
+        lathe([(.1070, y - w), (.1135, y - w * .8), (.1135, y + w * .8), (.1070, y + w)], paint(c, 'cloth'), lie, n=34, cap=False)
 
 
 def bed():
@@ -162,7 +162,7 @@ def bed():
         tube(path, .0065, paint(CORAL, 'cloth'), n=6, closed=True)
     pillow(at(0, .668, -.715, rx=.27, ry=-.07))
     bolster(at(-.348, .706, -.100, ry=-.16))
-    piece('bed', tris=15000)
+    piece('bed', tris=10500)
     blanket()
-    piece('blanket', tris=13000)
+    piece('blanket', tris=8000)
     finish_pieces('bed', 2048, together=True)
