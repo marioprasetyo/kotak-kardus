@@ -1,5 +1,7 @@
 # Kotak Kardus: refinement plan
 
+> The standard for everything new is the [design system](.claude/skills/kotak-kardus-design-system/SKILL.md), and [NOTES.md](NOTES.md) says what is in the game now. Where this plan says something else, those two are right.
+
 Status: **Stage 1 in progress.** Written 25 December 2026, updated 26 December 2026.
 
 | Stage | State |
@@ -17,7 +19,7 @@ Status: **Stage 1 in progress.** Written 25 December 2026, updated 26 December 2
 
 ## The goal
 
-Give Kotak Kardus the soft, cosy look of *Camper Van: Make it Home* and the same pleasure of finding a home for every little thing. Keep what is already yours: Yogyakarta in 1995, a child's first room, a letter from Ibu, and belongings that carry a story.
+Give Kotak Kardus the soft, cosy look of *Camper Van: Make it Home* and the same pleasure of finding a home for every little thing. Keep what is already yours: Yogyakarta in 1995, a child's first room, a letter from Mom, and belongings that carry a story.
 
 We borrow the **feeling**, not the content. Every model, pattern, icon and character stays our own.
 
@@ -122,7 +124,7 @@ Go from 31 things to about 60, in small groups that each tell part of the story.
 | School | Bag, books, pencils, ruler, globe, drawing pinned to the wall |
 | Play | Congklak board, marbles in a jar, spinning top, kite, toy bus, small wayang puppet |
 | From the kitchen | Enamel mug, thermos, a biscuit tin that really holds sewing things |
-| Memories | Family photos, clay piggy bank, cassette radio, Ibu's letters |
+| Memories | Family photos, clay piggy bank, cassette radio, Mom's letters |
 
 The room is a little too small for all of it. That gentle squeeze **is** the puzzle, and there is no losing: things can also go under the bed or on top of the wardrobe.
 
@@ -194,9 +196,8 @@ The words from [GUIDE.md](GUIDE.md) still apply.
 **Our starting budgets (my call, revisit after Stage 1):** first download 10 MB, 100 draw calls, 200k triangles. 60 FPS on an integrated-graphics laptop at 1080p, 60 FPS on a recent phone and never under 30 on an older one. Lowered on 26 December, when phones and tablets joined the goal.
 
 **Before Stage 2 adds items:**
-- `main.js` holds input, camera, placement, sound, scoring and the frame loop in 956 lines. Split it along those lines.
+- `main.js` holds input, camera, placement, sound, scoring and the frame loop in more than 2,000 lines. Split it along those lines.
 - Items are identified by their position in an array (`favorites[t.index]`, `layouts[i]`, `landings[t.index]`, `t.index===0`). Adding one in the middle breaks the rest. Move everything about an item into one record with a named id: box, size, allowed surfaces, whether it stacks, holds or hangs.
-- `clear()` and `fitStorage()` test flat rectangles on a fixed list of surfaces. Stacking and containers need surfaces that belong to items and move with them.
 - `verify.mjs` clicks fixed pixel positions at 1366×768. A new camera breaks it. Use the positions reported by `roomStats()`.
 - Save to `localStorage` with a version number, so old saves survive updates.
 

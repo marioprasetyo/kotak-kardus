@@ -51,8 +51,6 @@ For example, “When I drag the school shirt, it moves like a wooden board. I wa
 
 You can also send a screenshot and circle one problem. You never need to name a shader, a physics algorithm or a 3D modeling tool.
 
-## Prototype boundaries
+## Where the game is now
 
-Only five objects are movable. The clothes and furniture are part of the scenery. The toy motion uses a spring while held and a short animated landing. A simple footprint checks for free space on supported surfaces. There is no full fabric simulation, stacking, persistence or second chapter yet. The game currently favors desktop and landscape screens.
-
-Stars follow the current layout. The rabbit likes the bed or stool, the duck likes the mat or wardrobe, the diary and clock like the desk or wardrobe, and the bus likes the floor or mat. These are initial design choices. Every clear supported location counts toward completion.
+This guide was written for the first prototype. [NOTES.md](NOTES.md) says what is in the game today. The standard for everything new is in the [design system](.claude/skills/kotak-kardus-design-system/SKILL.md).

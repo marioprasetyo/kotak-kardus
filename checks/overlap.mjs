@@ -1,5 +1,5 @@
 // node checks/overlap.mjs: opens each box step by step and measures, in millimetres, whether anything passes through anything else:
-// the letter, the flaps, the things inside, the other boxes, and the furniture around them. Needs the dev server. Takes a few seconds.
+// the letter, the flaps, the things inside (also against each other), the other boxes, and the furniture around them. Needs the dev server. Takes a few seconds.
 import { chromium } from 'playwright'
 // The check needs the boxes themselves, so it adds one line to the game's main file, only inside this test browser.
 const hook = page => page.route(/\/main\.js(\?|$)/, async route => {
@@ -101,14 +101,22 @@ const found = await p.evaluate(() => {
         for (const other of boxes) if (other !== box) note(`${f.name} / box ${other.id}`, depth(f.pts, f.f, other.root, [new V(-.365, 0, -.272), new V(.365, .371, .272)]), i)
       }
     }
+    // Things in the same box: how far the space one takes up reaches into the space of another, along the easiest way out.
+    // Leaning things may share a corner of that space without touching, so 5 mm is allowed.
+    const inside = []
+    for (const [i, t] of things.entries()) for (const o of things.slice(i + 1)) {
+      const [a, c] = edges(t.pts), [d, e] = edges(o.pts), mm = Math.min(...['x', 'y', 'z'].map(k => Math.min(c[k], e[k]) - Math.max(a[k], d[k]))) * 1000
+      if (mm > 1) inside.push([`${t.name} / ${o.name}`, mm])
+    }
     for (const t of cargo) t.obj.visible = false
     box.letter.visible = false; box.state = 'sealed'; box.opening = box.cut = 0; poseBox(box); box.root.updateMatrixWorld(true)
-    report.push({ box: box.id, highest: Math.max(...things.map(t => edges(t.pts)[1].y)) * 1000, worst: Object.entries(worst).filter(([, w]) => w.mm > .05).sort((a, b) => b[1].mm - a[1].mm).slice(0, 8) })
+    report.push({ inside, box: box.id, highest: Math.max(...things.map(t => edges(t.pts)[1].y)) * 1000, worst: Object.entries(worst).filter(([, w]) => w.mm > .05).sort((a, b) => b[1].mm - a[1].mm).slice(0, 8) })
   }
   return report
 })
 const allowed = 1.5
-for (const { box, highest, worst } of found) {
+for (const { box, highest, worst, inside } of found) {
+  for (const [what, mm] of inside) { console.log(`  ${mm > 5 ? 'OVERLAP' : 'touches'} ${what}: ${mm.toFixed(0)} mm`); if (mm > 5) process.exitCode = 1 }
   console.log(`box ${box}: things reach ${highest.toFixed(0)} mm`)
   for (const [what, { mm, at }] of worst) { console.log(`  ${mm > allowed ? 'OVERLAP' : 'touches'} ${what}: ${mm.toFixed(1)} mm at ${Math.round(at / .6)}%`); if (mm > allowed) process.exitCode = 1 }
 }

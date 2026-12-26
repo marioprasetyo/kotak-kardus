@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
-    "bench": "node verify.mjs bench"
+    "bench": "node verify.mjs bench",
+    "quality": "node checks/quality.mjs"
   },
   "keywords": [],
   "author": "",

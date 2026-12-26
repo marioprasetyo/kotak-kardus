@@ -1,0 +1,56 @@
+{
+ "room day": {
+  "light": 186.9,
+  "dark": 146,
+  "bright": 225.2,
+  "colour": 29.3,
+  "warm": 57.4,
+  "burnt": 0,
+  "dead": 0
+ },
+ "floor day": {
+  "light": 189.7,
+  "dark": 143.7,
+  "bright": 227.9,
+  "colour": 33.5,
+  "warm": 72.4,
+  "burnt": 0,
+  "dead": 0
+ },
+ "wardrobe day": {
+  "light": 180.9,
+  "dark": 143.5,
+  "bright": 217.2,
+  "colour": 27.6,
+  "warm": 50.8,
+  "burnt": 0,
+  "dead": 0
+ },
+ "desk day": {
+  "light": 177.4,
+  "dark": 127.9,
+  "bright": 223.2,
+  "colour": 31.3,
+  "warm": 52.7,
+  "burnt": 0,
+  "dead": 0
+ },
+ "bed day": {
+  "light": 185.3,
+  "dark": 139.3,
+  "bright": 241.1,
+  "colour": 25.7,
+  "warm": 46.6,
+  "burnt": 0,
+  "dead": 0
+ },
+ "room evening": {
+  "light": 88.1,
+  "dark": 67.4,
+  "bright": 114.1,
+  "colour": 21,
+  "warm": 12.3,
+  "burnt": 0,
+  "dead": 0
+ }
+}

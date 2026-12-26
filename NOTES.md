@@ -41,6 +41,19 @@ You asked for a room that starts bare, so you make the bed yourself and hang eve
 
 There are 31 things in 5 boxes now.
 
+## The design system
+
+The level of this room is written down, so every next room, item and story can match it. It is a skill: any Claude that works in this folder finds it by itself.
+
+- It lives in [.claude/skills/kotak-kardus-design-system](.claude/skills/kotak-kardus-design-system/SKILL.md): the standard on one page, then pages for look, play, space, speed, recipes and a map of the code, with six pictures of the approved room.
+- `npm run quality` checks everything, about 6 minutes. `npm run quality quick` takes about half a minute. New things it measures: how sharp and how heavy every object is, whether things land inside each other, whether things share space in a box, and whether the light and colours drifted from the approved look.
+
+## What comes next
+
+1. Make room: downloads, draw calls and triangles are nearly full. The order is in the design system, under "Making room".
+2. Then new items, one at a time.
+3. A second room needs an invisible step first: the description of this room moves out of the engine into its own file, and rooms load one at a time.
+
 ## Not checked yet
 
 - Nobody has listened to the music, or to the new sounds of tearing, puffing up and cloth. They were only measured.
