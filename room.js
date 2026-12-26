@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { group, PI, box, wood, ball, cyl, rod, ring, cloth, label, shade, batch, model, mood, LAMP } from './mesh.js'
+import { makeBook } from './books.js'
 import { rand, pick, mat, batik, bloom, calendar, sky, cane } from './art.js'
 const cream = 0xfff1d0,
   oak = 0xd49665,
@@ -41,6 +42,9 @@ export function makeRoom(scene) {
     door = group(scene, 0.81, 0, 0.713),
     rightDoor = group(scene,2.561,0,.713),
     drawer = group(scene, 1.68, 0.405, 0.696),
+    drawerLow = group(scene, 1.68, 0.221, 0.696),
+    basket = group(scene, 2.24, 0.562, 0.392),
+    deskDrawers = [-0.748, -0.152].map((x) => group(scene, x, 0.678, 0.645)),
     study = [], fanBase=group(scene), fan = group(fanBase, 0, 0.274, 0)
   const bed = group(room, -1.96, 0, 1.33)
   const floor = 0xefe0c6
@@ -109,9 +113,9 @@ export function makeRoom(scene) {
   model(bed, 'bed')
   model(bed, 'blanket')
   shade(room, -1.92, 0.003, 1.3, 2.14, 3.4, 0.52)
-  // A paper kite, its knotted tail and a satchel.
-  const kite = group(room, -2.18, 2.056, 0.084)
-  kite.rotation.z = -0.27
+  // A paper kite with its tail, hung on the right wall across from the calendar.
+  const kite = group(room, 2.735, 1.93, 1.14)
+  kite.rotation.set(0, -PI / 2, -0.2, 'YXZ')
   for (let i = 0; i < 4; i++) {
     let a = [
         [0, 0.412],
@@ -157,21 +161,23 @@ export function makeRoom(scene) {
   shade(room, -0.46, 0.002, 0.28, 2.48, 1.68)
   model(fanBase, 'fan')
   model(fan, 'fanBlades')
-  const books = group(scene),
-    cup = group(scene)
-  model(books, 'schoolbooks')
+  const cup = group(scene)
   model(cup, 'cup')
   batch(fan)
-  for(const [obj,name,size] of [
-    [fanBase,'Desk fan',[.196,.149,.207,28]],
-    [satchel,'School bag',[.185,.084,.183,34]],
-    [books,'Schoolbooks',[.18,.095,.126,31]],
-    [cup,'Pencils',[.06,.06,.11,37]],
-  ]){
-   if(obj!==fanBase)batch(obj)
-   else obj.children.forEach(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
-   study.push({obj,name,kind:'study',size,boxId:3,slot:-1,shadow:shade(scene,0,0,0,.5,.4)})
+  const addStudy = (obj, name, more) => study.push({ obj, name, kind: 'study', boxId: 3, slot: -1, shadow: shade(scene, 0, 0, 0, .5, .4), ...more })
+  const addBook = (name, i) => {
+    const obj = group(scene),
+      book = makeBook(obj, 'book' + i)
+    addStudy(obj, name, { book, size: [book.flat[0], book.flat[1], book.flat[2] / 2, 31] })
   }
+  for (const m of fanBase.children) if (m.isMesh) m.castShadow = m.receiveShadow = true
+  batch(satchel)
+  batch(cup)
+  addStudy(fanBase, 'Desk fan', { size: [.196, .149, .207, 28] })
+  addStudy(satchel, 'School bag', { size: [.185, .084, .183, 34] })
+  addBook('Fairy tales', 0)
+  addStudy(cup, 'Pencils', { size: [.06, .06, .11, 37] })
+  ;['Songbook', 'Atlas', 'Math book', 'Nature book', 'Puzzle book', 'Dictionary'].forEach((name, i) => addBook(name, i + 1))
   // Wardrobe. The doors and drawer are separate so they can move. Their woven panels are drawn
   // here as a repeating picture, which stays sharp up close.
   model(room, 'wardrobe')
@@ -185,8 +191,12 @@ export function makeRoom(scene) {
     }
   }
   model(drawer, 'drawer')
+  model(drawerLow, 'drawerLow')
+  model(basket, 'basket')
+  for (const d of deskDrawers) model(d, 'deskDrawer')
+  model(room, 'bookcase')
   shade(room, 1.67, 0.002, 0.449, 3.2, 1.64, 0.55)
   box(room, 0xffffff, 0.06, 0.006, 1.925, 2.027, 0.009, 1.53, 0, mat)
-  for (const part of [room,drawer,door,rightDoor]) batch(part)
-  return {fan,drawer,door,rightDoor,study,lamp,vista}
+  for (const part of [room,drawer,drawerLow,basket,...deskDrawers,door,rightDoor]) batch(part)
+  return {fan,drawer,drawerLow,basket,deskDrawers,door,rightDoor,study,lamp,vista}
 }

@@ -8,7 +8,7 @@ try {
     if (msg.type() === 'error' || msg.type() === 'warning') console.log(msg.text().slice(0, 200))
   })
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.goto(process.env.URL || 'http://127.0.0.1:5173/')
+  await page.goto(process.env.URL || "http://localhost:5173/")
   await page.waitForFunction(() => window.roomStats?.().samples.length > 5)
   console.log(
     await page.evaluate(() => {
@@ -56,7 +56,7 @@ try {
  assert((await stats()).loose[1])
  if(bench){
    for(let i=0;i<6;i++){await key('c');await wait(770)}
-   for(const [x,y] of [[917,261],[1110,264],[978,479]]){await click(x,y);await wait(765)}
+   for(const [x,y] of [[917,261],[1110,264],[978,479],[1110,395],[512,392],[600,392]]){await click(x,y);await wait(765)}
    await pick(0);await wait(210)
    await page.mouse.move(248,447,{steps:30});await click(248,447);await wait(700)
    const {samples,width,height,draws,triangles,placed}=await stats()
@@ -74,7 +74,7 @@ try {
    await gone(i)
  }
  assert((await stats()).loose.every(Boolean))
- assert.equal(await page.locator('#count').innerText(),'0 / 17')
+ assert.equal(await page.locator('#count').innerText(),'0 / 23')
  assert.equal((await stats()).stars,0)
  await snap('spilled')
  const play=async list=>{
@@ -93,6 +93,8 @@ try {
  await pick(5);await key('f');await wait(670)
  assert.equal((await stats()).placed[5],7)
  await key('c');await key('c');await key('c');await key('c');await key('c');await wait(820)
+ // The drawer closed by itself, so open it to take the shirt out again.
+ await click(...await page.evaluate(()=>roomPoint(1.4,.42,.72)));await wait(765)
  await pick(5);await key('h');await wait(665)
  assert((await stats()).forms[5])
  await key('r');await wait(775)
@@ -103,7 +105,11 @@ try {
  await drag(x,y,248,447);await wait(675)
  assert.equal((await stats()).placed[0],0)
  await play([[1,[403,626]],[2,[496,388]],[3,[900,641]],[4,[907,427]]])
- await play([[13,[637,381]],[14,[982,427]],[15,[1056,264]],[16,[560,380]]])
+ await play([[13,[637,381]],[14,[982,427]],[16,[560,380]]])
+ // The piles of books come apart from the top, one by one, into the bookcase.
+ await play([21,19,17,15,22,20,18].map(i=>[i,'shelve']))
+ const books=await stats()
+ for(const i of [15,17,18,19,20,21,22])assert(books.placed[i]>=15&&books.upright[i],'book '+i+' stands in the bookcase')
  await page.waitForSelector('#finish[open]');await wait(480);await snap('completion')
  assert((await stats()).placed.every(x=>x>=0))
  await action('keep');await wait(260);await snap('decorated')

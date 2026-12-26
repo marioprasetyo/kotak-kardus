@@ -82,16 +82,49 @@ await Promise.all([
   run('storage', async (k) => {
     const { p, s, wait, move, grab, put, ok, snap } = k
     await unpack(k, [0, 1, 3]); let q = await s()
+    const at = (...a) => p.evaluate((a) => roomPoint(...a), a), to = async (...a) => { await move(...await at(...a)); await wait(1300) }
+    const drop = async () => { await p.mouse.up(); await wait(2000); return s() }
     ok('heights ' + q.tall.map((n) => n.toFixed(2)), true)
     // The doors open by themselves, and stay shut when you only pass by.
-    await grab(5); await move(985, 230, 10); await wait(700); q = await s(); await snap('rail'); ok('left door opens by itself', q.door < -1.5); ok('it unfolds onto the rail', q.zone === 6)
-    await p.mouse.up(); await wait(650); q = await s(); ok('hangs', q.placed[5] === 6)
-    await grab(6); await move(1010, 480, 10); await wait(700); q = await s(); ok('drawer opens by itself', q.drawer > 1.15); await snap('drawer'); await p.mouse.up(); await wait(650); ok('lies in the drawer', (await s()).placed[6] === 7)
-    await grab(13); await move(1110, 380, 12); await wait(600); q = await s(); await snap('too-tall'); ok('fan is too tall for the lowest shelf: ' + q.refused, q.zone === -1 && /tall/.test(q.refused))
-    await p.mouse.up(); await wait(800); q = await s(); ok('and goes back', q.placed[13] === 5 && q.loose[13])
-    await grab(0); await move(990, 480, 12); await wait(500); q = await s(); ok('Bunny is too big for the drawer: ' + q.refused, /drawer/.test(q.refused)); await p.keyboard.press('Escape'); await p.mouse.up(); await wait(600)
-    q = await put(16, 1110, 270); await snap('shelf'); ok('pencils on a shelf: ' + q.placed[16], q.placed[16] >= 8)
-    q = await put(2, 1105, 400); ok('diary on a shelf: ' + q.placed[2], q.placed[2] >= 8)
+    await grab(5); await to(1.35, 1.7, 0.7); q = await s(); await snap('rail'); ok('left door opens by itself', q.door < -1.5); ok('it unfolds onto the rail', q.zone === 6)
+    q = await drop(); ok('hangs', q.placed[5] === 6)
+    await grab(6); await to(1.3, 0.42, 0.72); q = await s(); ok('drawer opens by itself', q.drawer > 1.15); await snap('drawer'); q = await drop(); ok('lies in the drawer', q.placed[6] === 7); ok('and the drawer closes again', q.drawer < 0.72)
+    await grab(13); await to(2.24, 0.7, 0.7); q = await s(); await snap('too-tall'); ok('fan is too tall for the basket: ' + q.refused, q.zone === -1 && /tall/.test(q.refused))
+    q = await drop(); ok('and goes back', q.placed[13] === 5 && q.loose[13])
+    await grab(0); await to(1.4, 0.42, 0.72); q = await s(); ok('Bunny is too big for the drawer: ' + q.refused, /drawer/.test(q.refused)); await p.keyboard.press('Escape'); await p.mouse.up(); await wait(2000)
+    await grab(16); await to(2.25, 1.55, 0.6); await snap('shelf'); q = await drop(); ok('pencils on a shelf: ' + q.placed[16], [8, 9, 10].includes(q.placed[16]))
+  }),
+  // Every drawer, the basket and the bookcase, and piles inside them.
+  run('organise', async (k) => {
+    const { p, s, wait, move, grab, ok, snap } = k
+    await unpack(k, [0, 1, 3]); let q = await s()
+    const at = (...a) => p.evaluate((a) => roomPoint(...a), a), to = async (...a) => { await move(...await at(...a)); await wait(900) }, click = async (...a) => { await p.mouse.click(...await at(...a)); await wait(750) }
+    const drop = async (more = 1900) => { await p.mouse.up(); await wait(more); return s() }
+    const names = ['wardrobe drawer', 'bottom drawer', 'basket', 'left desk drawer', 'right desk drawer'], places = [[1.4, 0.42, 0.72], [1.4, 0.22, 0.72], [2.24, 0.64, 0.62], [-0.6, 0.69, 0.66], [0, 0.69, 0.66]]
+    const shut = q.slides, out = (q) => q.slides.map((n, i) => n - shut[i] > 0.15)
+    await click(2.3, 1.5, 0.72)
+    for (const i of [4, 3, 2, 1, 0]) { await click(...places[i]); q = await s(); ok('opens: ' + names[i], out(q)[i]) }
+    await p.mouse.move(4, 745); await snap('all-open')
+    // Push them back: what you opened yourself stays open until you close it.
+    await wait(1500); ok('they stay open', out(await s()).every(Boolean))
+    for (const [i, x, y, z] of [[0, 1.4, 0.42, 1.21], [1, 1.4, 0.2, 1.21], [2, 2.24, 0.64, 1.06], [3, -0.75, 0.69, 0.98], [4, -0.15, 0.69, 0.98]]) { await click(x, y, i ? z : (await s()).slides[0] + 0.02); q = await s(); ok('closes: ' + names[i], !out(q)[i]) }
+    // Two shirts in one pile in the bottom drawer, carried in one after the other.
+    await grab(8); await to(1.5, 0.22, 0.72); q = await s(); ok('bottom drawer opens by itself: ' + q.zone, q.zone === 11 && out(q)[1]); q = await drop(400)
+    await grab(7); const [x, y] = (await s()).screen[8]; await move(x, y); await wait(900); q = await s(); await snap('pile-in-drawer')
+    q = await drop(); ok('mint shirt is in there too: ' + q.placed[7] + (q.on[7] === 8 ? ' on the honey shirt' : ''), q.placed[7] === 11)
+    const inside = q.positions[8]; ok('both went in with the drawer', !out(q)[1] && inside[2] < 0.75 && Math.abs(q.positions[7][2] - inside[2]) < 0.6)
+    // Small things in the basket. It slides with what is in it.
+    await grab(1); await to(2.24, 0.72, 0.6); q = await s(); ok('basket comes out for the duck', q.zone === 14 && out(q)[2]); await snap('basket'); q = await drop(3200); ok('the duck went back in with the basket: z ' + q.positions[1][2].toFixed(2), q.placed[1] === 14 && !out(q)[2] && q.positions[1][2] < 0.5)
+    // The diary in a desk drawer.
+    await grab(2); await to(-0.7, 0.69, 0.66); q = await s(); ok('desk drawer opens for the diary: ' + q.zone, q.zone === 12); q = await drop(2600); ok('diary is in the desk', q.placed[2] === 12 && !out(q)[3])
+    // Books: one by one off the pile, onto a shelf, standing side by side.
+    for (const [n, i] of [21, 19, 17].entries()) { await grab(i); await to(-2.6 + n * 0.07, 1.4, 0.24); q = await s(); ok('book ' + i + ' stands up', q.zone === 15 && q.upright[i]); q = await drop() }
+    const xs = [21, 19, 17].map((i) => q.positions[i][0]); ok('side by side, not inside each other: ' + xs.map((n) => n.toFixed(3)), xs[1] - xs[0] > 0.03 && xs[2] - xs[1] > 0.03 && xs[2] - xs[0] < 0.2); await snap('bookcase')
+    // Laid down with the Turn key, and piled on the desk.
+    await grab(22); await to(-2.2, 1.7, 0.24); await p.keyboard.press('e'); await wait(350); q = await s(); ok('E lays a book down', !q.upright[22] && q.zone === 16); await p.keyboard.press('e'); await wait(350); ok('and stands it up again', (await s()).upright[22]); q = await drop(); ok('in the bookcase', q.placed[22] === 16)
+    await grab(20); await to(-0.2, 0.77, 0.4); q = await drop(700); ok('atlas pile on the desk: ' + q.placed[20], q.placed[20] === 1)
+    await grab(18); const [X, Y] = (await s()).screen[20]; await move(X, Y); await wait(400); q = await drop(700); await snap('desk-pile'); ok('one book on the other: ' + q.on[18], q.on[18] === 20 && Math.abs(q.positions[18][1] - q.positions[20][1] - q.tall[20]) < 0.012)
+    ok('stars for all of it: ' + q.stars, q.stars >= 9)
   }),
 ])
 await b.close()

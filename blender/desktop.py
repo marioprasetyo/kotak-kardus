@@ -1,6 +1,7 @@
 from kit import *
 
 VIEW = dict(aim=(0, .12, 0), eye=(.35, .50, 1.1), lens=50)
+SPREAD = [(-.42, 0, 0), (.40, 0, .12)] + [(-.26 + i * .085, 0, -.05 * (i % 2)) for i in range(7)]
 CREAM, GOLD, PAPER = 0xfff1d6, 0xe9b04f, 0xfbeccb
 
 
@@ -59,16 +60,73 @@ def bound(w, h, d, color, place=Matrix(), band=GOLD, label=False, flat=False):
             strip(h * .52, h * .52 + .044, paint(CREAM, 'paper'), .0011, .80)
 
 
-def schoolbooks():
-    list_ = [(.050, .254, 0xc9473b, True), (.034, .214, 0xf6e6c4, False), (.052, .268, 0x5786ad, True), (.040, .232, 0xf0b04e, False),
-             (.054, .246, 0x74957f, True), (.036, .222, 0xc77a63, False), (.044, .262, 0xf3e3c2, True)]
-    x = -.176
-    for i, (w, h, c, tag) in enumerate(list_):
-        lean = -.105 if i == len(list_) - 1 else 0
-        shift = .012 if lean else 0
-        bound(w, h, .168, c, at(x + w / 2 + shift + (.012 if lean else 0), 0, .004 * ((i * 7) % 3 - 1), rz=-lean), band=0xb8763e if c > 0xf00000 else GOLD, label=tag)
-        x += w + .0012
-    finish('schoolbooks', 1024)
+# Thickness, height and colour of each schoolbook, and what is painted on its cover.
+BOOKS = [(.050, .254, 0xc9473b, True, 'flower'), (.034, .214, 0xf6e6c4, False, 'song'), (.052, .268, 0x5786ad, True, 'globe'), (.040, .232, 0xf0b04e, False, 'sum'),
+         (.054, .246, 0x74957f, True, 'leaf'), (.036, .222, 0xc77a63, False, 'squares'), (.044, .262, 0xf3e3c2, True, 'plate')]
+
+
+def cover(w, h, art, light):
+    """The front cover looks toward +X. In the game that side faces up when the book lies down."""
+    cream, coral, gold, green, navy = paint(CREAM, 'paper'), paint(0xd4604a, 'paper'), paint(GOLD, 'metal'), paint(0x5b9a78, 'paper'), paint(0x3f5f7d, 'paper')
+    x = w / 2 + .0004
+    def plate(z, y, wide, tall, mat, out=0):
+        sheet(1, 1, lambda u, t: (x + out, y + (t - .5) * tall, z + (.5 - u) * wide), mat, face=(1, 0, 0))
+    def disc(z, y, r, mat, tall=None, turn=0):
+        blob(r, tall or r, .0011, mat, at(x + .0002, y, z, ry=PI / 2) @ at(rz=turn), n=14)
+    line, mid, top = coral if light else gold, h * .43, h * .80
+    # A thin painted border and a title label with two lines of writing.
+    for y in (.016, h - .016):
+        plate(-.002, y, .132, .0022, line)
+    for z in (-.067, .063):
+        plate(z, h / 2, .0022, h - .032, line)
+    plate(-.002, top, .096, .036, line)
+    plate(-.002, top, .091, .031, cream, .0004)
+    ink = paint(0x7a4c3a, 'paper')
+    plate(-.002, top + .006, .062, .0042, ink, .0008)
+    plate(-.002, top - .006, .040, .0030, ink, .0008)
+    if art == 'flower':
+        flower(at(x, mid, -.002, ry=PI / 2), .040, cream, n=6)
+        for s in (-1, 1):
+            disc(-.002 + s * .046, mid - .040, .007, green, .018, s * .7)
+    elif art == 'song':
+        for z, y in ((.024, -.026), (-.022, -.018)):
+            disc(z, mid + y, .013, coral, .010, .3)
+            plate(z - .011, mid + y + .034, .0040, .068, coral)
+        plate(-.010, mid + .046, .050, .0110, coral)
+    elif art == 'globe':
+        disc(-.002, mid, .047, cream)
+        disc(-.002, mid, .043, paint(0x9fc7d6, 'paper'))
+        for z, y, r, t, a in ((.012, .014, .017, .012, .4), (-.020, .004, .012, .020, -.3), (.010, -.020, .010, .013, .2)):
+            blob(r, t, .0014, green, at(x + .0008, mid + y, z, ry=PI / 2) @ at(rz=a), n=10)
+    elif art == 'sum':
+        for z, y, c in ((.026, .026, coral), (-.030, .026, navy), (.026, -.030, navy), (-.030, -.030, coral)):
+            plate(z, mid + y, .030, .0070, c)
+            if z * y > 0:
+                plate(z, mid + y, .0070, .030, c, .0002)
+    elif art == 'leaf':
+        plate(-.002, mid - .004, .0034, .098, cream)
+        for k in range(3):
+            for s in (-1, 1):
+                disc(-.002 + s * .020, mid - .026 + k * .028, .010, cream, .021, s * .85)
+        disc(-.002, mid + .052, .011, cream, .020)
+    elif art == 'squares':
+        for a in range(4):
+            for b in range(4):
+                if (a + b) % 2:
+                    plate(-.002 + (a - 1.5) * .023, mid + (b - 1.5) * .023, .023, .023, cream)
+    else:
+        plate(-.002, mid, .070, .092, coral)
+        flower(at(x + .0004, mid, -.002, ry=PI / 2), .026, cream)
+
+
+def books():
+    """Seven books, each an item of its own, sharing one picture."""
+    for i, (w, h, c, tag, art) in enumerate(BOOKS):
+        light = c > 0xf00000
+        bound(w, h, .168, c, band=0xb8763e if light else GOLD, label=tag)
+        cover(w, h, art, light)
+        piece(f'book{i}')
+    finish_pieces('books', 1024)
 
 
 def diary():
@@ -98,6 +156,6 @@ def desktop():
     cup()
     for o in bpy.data.objects:
         o.hide_render = True
-    schoolbooks()
     diary()
+    books()
     # Set them apart for the portrait only; the game places them itself.

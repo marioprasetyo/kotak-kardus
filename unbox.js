@@ -7,7 +7,9 @@ const layouts=[
  [.254,-.132,.165,.231,0],[.254,.124,.169,.234,0,Math.PI/2],[.07,.123,.173,.233,-.56],
  [.17,-.13,.328,.243,.91],[-.17,-.13,.328,.243,.87],[-.17,.12,.328,.241,.9],[.17,.12,.328,.241,.89],
  [-.17,-.093,.331,.301,0],[.17,-.093,.332,.302,0],[-.15,.161,.23,.161,0],[.16,.161,.23,.161,0],
- [-.163,-.103,.346,.29,-.24],[.188,-.099,.296,.283,-.28],[-.094,.154,.42,.185,0],[.242,.154,.16,.18,0]
+ [-.163,-.103,.346,.29,-.24],[.188,-.099,.296,.283,-.28],[-.262,.154,.052,.185,0],[.242,.154,.16,.18,0],
+ // The other schoolbooks stand in a row beside the first.
+ [-.218,.154,.036,.185,0],[-.173,.154,.054,.185,0],[-.125,.154,.042,.185,0],[-.076,.154,.056,.185,0],[-.029,.154,.038,.185,0],[.013,.154,.046,.185,0]
 ]
 export function pack(items,boxes){
  const bounds=new T.Box3(),v=new T.Vector3(),size=new T.Vector3()
@@ -72,7 +74,9 @@ const landings=[
  [-.255,1.56,.34],[.274,1.68,-.18],[-.238,2.071,-.17],[.164,2.139,-.12],[.042,1.67,.13],
  [-.702,1.669,-.036],[-1.11,1.647,.13],[-1.132,2.038,-.08],[-.712,2.069,.085],
  [.833,1.675,.082],[1.25,1.638,-.13],[.894,2.056,-.087],[1.243,2.05,.22],
- [1.773,1.486,-.09],[2.248,1.54,-.325],[1.737,2.006,.084],[2.08,1.911,.13]
+ [1.773,1.486,-.09],[2.248,1.54,-.325],[1.640,2.030,.12],[2.330,1.905,.13],
+ // A fourth number is the item it lands on: the books come out as two small piles.
+[.006,.004,-.16,15],[1.985,2.060,-.10],[-.008,.003,.10,17],[.004,-.004,.13,18],[.007,.002,.17,19],[-.005,.004,-.21,20]
 ]
 const smooth=t=>{t=T.MathUtils.clamp(t,0,1);return t*t*(3-2*t)}
 const pourPivot=new T.Vector3(), axisY=new T.Vector3(0,1,0)
@@ -83,16 +87,22 @@ export function startPour(b,items){
  b.letter.visible=false
  b.cargo=items.filter(t=>t.boxId===b.id)
  for(const [j,t] of b.cargo.entries()){
-   const [x,z,angle]=landings[t.index]
-   const mat=x>=-.95&&x<=1.074
-   t.rest.set(x,mat?.014:.002,z)
-   t.spill={local:b.root.worldToLocal(t.packed.point.clone()),angle,mat,delay:.34+j*.032,landed:false,rotation:new T.Quaternion().setFromAxisAngle(axisY,-b.yaw).multiply(t.obj.quaternion),target:new T.Quaternion().setFromAxisAngle(axisY,angle)}
+   let [x,z,angle,on]=landings[t.index]
+   const below=on===undefined?null:items[on],turn=angle,spot={x,z}
+   if(below){
+    const {rest,spill}=below,c=Math.cos(spill.angle),s=Math.sin(spill.angle)
+    t.rest.set(rest.x+x*c+z*s,rest.y+below.book.flat[2],rest.z-x*s+z*c)
+    angle+=spill.angle
+   }
+   const mat=below?below.spill.mat:x>=-.95&&x<=1.074
+   if(!below)t.rest.set(x,mat?.014:.002,z)
+   t.spill={below,turn,spot,local:b.root.worldToLocal(t.packed.point.clone()),angle,mat,delay:.34+j*.032,landed:false,rotation:new T.Quaternion().setFromAxisAngle(axisY,-b.yaw).multiply(t.obj.quaternion),target:new T.Quaternion().setFromAxisAngle(axisY,angle)}
    t.obj.traverse(m=>{if(m.isMesh)m.castShadow=false})
    t.shadow.visible=false
  }
 }
 // Rotate the loaded carton about its base before releasing each item over the lip.
-export function pour(b,dt,reduced,land){
+export function pour(b,dt,reduced,land,tip){
  const time=b.time+=reduced?2:dt
  const rise=smooth(time/.44),exit=smooth((time-.755)/.445)
  const angle=1.79*smooth((time-.08)/.49)
@@ -107,6 +117,7 @@ export function pour(b,dt,reduced,land){
    const o=t.obj,u=T.MathUtils.clamp((time-f.delay)/.65,0,1)
    // Stay in carton space until the entire mesh has cleared the rim.
    const slide=smooth(u/.41),fall=Math.max(0,(u-.41)/.59)
+   if(fall&&!f.tipped){f.tipped=true;tip(t)}
    pourPivot.copy(f.local)
    pourPivot.y+=.513*slide
    pourPivot.applyQuaternion(b.root.quaternion).add(b.root.position)
@@ -121,5 +132,6 @@ export function pour(b,dt,reduced,land){
    t.shadow.material.opacity=.13+.38*u*u
    if(u===1){f.landed=true;land(t,f)}
  }
- if(exit===1){b.state='gone';b.cargo=null}
+ // The last things may still be falling when the box itself is gone.
+ if(exit===1&&b.cargo.every(t=>t.spill.landed)){b.state='gone';b.cargo=null}
 }

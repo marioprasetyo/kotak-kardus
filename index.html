@@ -27,6 +27,9 @@
         <button id="time" title="Evening light (T)" aria-label="Evening light (T)" aria-pressed="false">
           <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z" /></svg>
         </button>
+        <button id="music" title="Music off (M)" aria-label="Music off (M)" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" /><circle cx="6.500" cy="18" r="2.500" /><circle cx="17.500" cy="16" r="2.500" /><path class="off" d="M3 3l18 18" /></svg>
+        </button>
         <button id="home" title="Reset view (R)" aria-label="Reset view">
           <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></svg>
         </button>
@@ -52,9 +55,9 @@
     <button id="cut" hidden><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 12M8 16 21 4"/></svg>Cut tape</button>
     <footer>
       <div id="progress" class="paper" aria-live="polite">
-        <b id="count">0 / 17</b>
+        <b id="count">0 / 23</b>
         <div id="dots"></div>
-        <div class="score" aria-label="0 out of 17 stars"><em>★</em><b id="stars">0</b></div>
+        <div class="score" aria-label="0 out of 23 stars"><em>★</em><b id="stars">0</b></div>
       </div>
       <div id="hint" role="status">Choose a box to open</div>
       <button id="memory" hidden>View memory</button>
@@ -66,9 +69,9 @@
       <button id="close" aria-label="Close">×</button>
       <span>Kotak Kardus &nbsp;·&nbsp; Room study</span>
       <h2>Make yourself at home</h2>
-      <p>Tap a box and swipe the tape. Once the items land, drag one, or tap to pick it up and tap again to place it. Tap a wardrobe door, the drawer or the lamp to use it.</p>
+      <p>Tap a box and swipe the tape. Once the items land, drag one, or tap to pick it up and tap again to place it. Tap a door, any drawer, the basket or the lamp to use it.</p>
       <p>
-        Drag clothes to the rail to hang them or to the drawer to fold them. Try the side shelves for shoes. The diary and folded clothes can carry other things. Favorite places earn stars. Any score finishes the room.
+        Hang clothes on the rail or fold them into a drawer. Stand books in the bookcase one by one, or pile them up. Shirts pile up too, and small things fit in the basket. When you carry something to the wardrobe or the bookcase, the view comes closer and goes back by itself. Favorite places earn stars. Any score finishes the room.
       </p>
       <dl class="touch">
         <dt>Move an item</dt>
@@ -82,7 +85,7 @@
       </dl>
       <dl class="mouse">
         <dt>Wheel, right-click, E or Q</dt>
-        <dd>Turn the item in your hand</dd>
+        <dd>Turn the item, or lay a book down</dd>
         <dt>H / F</dt><dd>Hang / Fold into drawer</dd>
         <dt>Drag the room</dt>
         <dd>Look around</dd>
@@ -92,9 +95,12 @@
         <dd>Close-ups / Reset view</dd>
         <dt>T, or click the lamp</dt>
         <dd>Evening light</dd>
+        <dt>M</dt>
+        <dd>Music on or off</dd>
         <dt>Esc</dt>
         <dd>Put back / Close</dd>
       </dl>
+      <label><input id="tune" type="checkbox" checked /> Music</label>
       <label><input id="foley" type="checkbox" checked /> Object sounds</label>
       <label><input id="lines" type="checkbox" /> Drawn outlines</label>
       <label><input id="meter" type="checkbox" /> Show frame rate</label>

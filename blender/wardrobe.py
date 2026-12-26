@@ -49,9 +49,9 @@ def body():
     for i in range(12):
         shade_ = (BACK, 0xe2b68d, 0xd6a67c)[(i * 5) % 3]
         block(.1500, 2.180, .030, paint(shade_, 'wood', strength=.8), at(.854 + i * .1512, 1.210, .100), r=.006, seg=1, grain='y', hide=unseen)
-    # Sides and the divider.
-    for x in (.788, 1.913, 2.568):
-        block(.057, 2.192, .617, white, at(x, 1.213, .378), r=.009, seg=2, grain='y', hide=unseen)
+    # Sides, and a divider that stops above the drawers, which run the whole width.
+    for x, low in ((.788, .117), (1.913, .540), (2.568, .117)):
+        block(.057, 2.309 - low, .617, white, at(x, (2.309 + low) / 2, .378), r=.009, seg=2, grain='y', hide=unseen)
         tube([(x, .60 + 1.64 * i / 5, .6870) for i in range(6)], .0060, soft, n=6, grain='y')
     for y, m in ((.132, white), (.310, white), (.535, white), (2.299, white)):
         block(1.835, .052, .640, m, at(1.680, y, .376), r=.009, seg=2, hide=unseen)
@@ -76,33 +76,33 @@ def body():
     tube([(.802, 2.112, .370), (1.350, 2.112, .370), (1.902, 2.112, .370)], .0180, oak, n=14)
     for x, k in ((.816, 1), (1.886, -1)):
         lathe([(.018, 0), (.034, 0), (.034, .008), (.024, .014), (.0205, .026), (.018, .026)], paint(BRASS, 'metal'), at(x, 2.112, .370, rz=-k * PI / 2), n=18)
-    # Below the drawer: a carved board. It has no handles, because it does not open.
-    block(1.748, .134, .050, white, at(1.680, .223, .690), r=.010, seg=2, hide=unseen)
-    raised(1.680, .223, .7130, 1.610, .076, soft, paint(OAK, 'wood'))
-    for x in (1.120, 1.680, 2.240):
-        spray(at(x, .223, .7260, rx=PI / 2), .95)
-    basket(2.249, 1.876, .390)
 
 
-def basket(x, y, z):
-    """Woven from rattan, with a folded blanket looking out."""
+def basket():
+    """Woven from rattan with a sewn lining. It stands on the lowest side shelf and slides out to be filled."""
     cane, dark = paint(0xe3ac66, 'cloth', finish=.15), paint(0xc98a4c, 'cloth', finish=.15)
-    W, D, H = .232, .205, .205
-    def wall(a, t, out=0):
-        k = .93 + .07 * t
-        bump = .0042 * math.sin(a * 20 + (PI if round(t * 12) % 2 else 0))
-        q = .30
-        return Vector((x + (W * k + bump + out) * power(math.cos(a), q), y + .004 + H * t, z + (D * k + bump + out) * power(math.sin(a), q)))
-    bag(80, 12, lambda a, t: wall(a, t), cane, cap=False, smooth=60)
-    for t, r in ((0, .0095), (1, .0125)):
-        tube([wall(i / 48 * 2 * PI, t) for i in range(48)], r, dark, n=6, closed=True)
-    for i in range(48):
-        a, b = i / 48 * 2 * PI, (i + 1.6) / 48 * 2 * PI
-        if math.sin(a) > -.2:
-            tube([wall(a, .955, .010), wall((a + b) / 2, 1.06, .004), wall(b, 1.0, -.012)], .0030, cane, n=4)
-    tube(curve([(x - .062, y + .150, z + D + .012), (x - .058, y + .186, z + D + .026), (x, y + .198, z + D + .031), (x + .058, y + .186, z + D + .026), (x + .062, y + .150, z + D + .012)], 4), .0075, dark, n=7)
-    slab(.196, .165, .052, paint(0x8fb7a4, 'cloth'), at(x - .004, y + .160, z), seed=3, wrinkle=.006)
-    slab(.186, .158, .046, paint(0xfff0d6, 'print', CORAL, repeat=2.2), at(x + .004, y + .203, z - .004, ry=.05), seed=8, wrinkle=.007)
+    W, D, H, q = .232, .205, .200, .30
+    def ring(a, y, out=0):
+        k = .93 + .07 * y / H
+        return Vector(((W * k + out) * power(math.cos(a), q), y, (D * k + out) * power(math.sin(a), q)))
+    def weave(a, t):
+        return ring(a, .004 + H * .96 * t, .0042 * math.sin(a * 20 + (PI if round(t * 12) % 2 else 0)))
+    bag(80, 12, weave, cane, cap=False, smooth=60)
+    tube([ring(i / 48 * 2 * PI, .008) for i in range(48)], .0095, dark, n=6, closed=True)
+    # The lining is one closed skin: across the floor, up the inside, over the rim and a little way down the outside.
+    path = [(.02, .016, 0), (.55, .016, 0), (.94, .016, 0), (1, .022, -.014), (1, .070, -.012), (1, .130, -.012), (1, .186, -.011), (1, .206, -.004), (1, .208, .005), (1, .200, .0125), (1, .176, .0140), (1, .150, .0135), (1, .147, .008), (1, .180, .003), (1, .100, -.005), (1, .010, -.006), (.02, .010, 0)]
+    def lining(a, t):
+        wide, y, out = path[round(t * (len(path) - 1))]
+        if .1465 < y < .151 and out > 0:
+            y += .013 * abs(math.sin(a * 9)) ** .7
+        p = ring(a, y, out)
+        return Vector((p.x * wide, p.y + (.0016 * math.sin(a * 5) if wide < 1 else 0), p.z * wide))
+    bag(108, len(path) - 1, lining, paint(0xfff0d8, 'print', CORAL, repeat=1.5), smooth=50)
+    tube([ring(i / 72 * 2 * PI, .1655 + .0010 * math.sin(i), .0148) for i in range(72)], .0017, paint(CORAL, 'cloth'), n=4, closed=True)
+    z = D + .010
+    for s in (-1, 1):
+        blob(.013, .013, .006, dark, at(s * .062, .118, z - .004), n=10)
+    tube(curve([(-.062, .118, z), (-.058, .090, z + .016), (0, .078, z + .022), (.058, .090, z + .016), (.062, .118, z)], 5), .0075, dark, n=8)
 
 
 def door(width, sign):
@@ -144,6 +144,21 @@ def drawer():
     block(1.650, .124, .022, oak, at(0, .010, -.550), r=.006, seg=2)
 
 
+def drawer_low():
+    """The shallow bottom drawer, around its own middle. The carving stays, now between two handles."""
+    white, oak = frame(), paint(OAK, 'wood')
+    block(1.752, .122, .050, white, at(0, 0, .004), r=.012, seg=3)
+    raised(0, 0, .0270, 1.600, .062, trim(), oak)
+    for x in (-.560, .560):
+        pull(x, .016, .0400)
+    spray(at(0, 0, .0410, rx=PI / 2), .95)
+    block(1.700, .012, .530, oak, at(0, -.052, -.285), r=.003, seg=1, hide=lambda c, n: n.y > .5)
+    sheet(12, 4, lambda u, t: (-.822 + 1.644 * u, -.0440 + .0010 * math.sin(u * 19) * math.sin(t * 8), -.548 + .530 * t), paint(0xeaf1df, 'floral', 0x9dbb95, repeat=.95), smooth=180, face=(0, 1, 0), cloth=(1.644, .53))
+    for x in (-.834, .834):
+        block(.026, .098, .530, oak, at(x, -.006, -.285), r=.005, seg=2, grain='z')
+    block(1.650, .088, .022, oak, at(0, -.010, -.550), r=.005, seg=2)
+
+
 def wardrobe():
     body()
     piece('wardrobe', tris=12000)
@@ -153,4 +168,8 @@ def wardrobe():
     piece('doorRight', tris=2500)
     drawer()
     piece('drawer', tris=2000)
+    drawer_low()
+    piece('drawerLow', tris=2200)
+    basket()
+    piece('basket', tris=3600)
     finish_pieces('wardrobe', 2048)

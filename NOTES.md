@@ -22,7 +22,7 @@ Updated 26 December 2026. To continue, in the same session or a new one in this 
 | Pull out the basket and put things in it | It moves to the lowest side shelf, slides forward like a drawer, and holds small things | Not started |
 | Books one by one in a bookcase | A small bookcase on the wall above the bed. Books stand side by side in it. The kite moves to the right wall | Not started |
 | Music | A calm tune of our own, made in code, with an on and off button | Not started |
-| Zoom to the wardrobe while dragging, without pressing C | The camera moves closer around your pointer when you carry something there, and goes back afterwards. The same for the bookcase | Not started |
+| Zoom to the wardrobe while dragging, without pressing C | The camera moves closer around your pointer when you carry something there. Once the item is dropped, the camera returns by itself to where it was before. The same for the bookcase | Not started |
 
 Then: test (`npm test`, `node checks/place.mjs`, `node checks/drag.mjs`, `node checks/touch.mjs`, `node checks/full.mjs`), pictures in `previews/`, update `PLAN.md`, commit on `look-test`.
 

@@ -538,3 +538,11 @@ dialog { overscroll-behavior: contain; touch-action: pan-y; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
   #actions { left: auto; right: max(var(--pad), env(safe-area-inset-right)); top: auto; bottom: calc(var(--pad) + 58px); transform: none; flex-direction: column; align-items: flex-end; }
 }
+
+/* While the camera is close to the wardrobe or the bookcase, the title makes room for it. */
+header .paper { transition: opacity 0.25s; }
+.near header .paper { opacity: 0; pointer-events: none; }
+
+/* The note is crossed out while the music is off. */
+#music .off { display: none; }
+#music[aria-pressed='false'] .off { display: inline; }
