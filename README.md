@@ -27,6 +27,9 @@ Then open http://localhost:5173.
 | [PLAN.md](PLAN.md) | The plan, step by step |
 | [The design system](.claude/skills/kotak-kardus-design-system/SKILL.md) | The standard for everything you see, hear and touch |
 | [The map](.claude/skills/kotak-kardus-design-system/references/map.md) | Where everything is in the code |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How we work: branches, tests first, pull requests, versions |
+| `npm test` | The fast tests, a second |
+| `npm run coverage` | How much of the game the tests use, about 4 minutes |
 | `npm run quality` | Every check. It has to end with `ALL OK` |
 
 Made with [three.js](https://threejs.org) and [Blender](https://www.blender.org).

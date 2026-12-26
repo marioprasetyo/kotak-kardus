@@ -32,11 +32,11 @@ const visit = (f, way) => {
 }
 for (const f of files) visit(f, [])
 // The pages: `folder/file.js` must exist, and so must `functionName()`.
-const code = [...files, ...all('checks', '.mjs'), ...all('blender', '.py'), ...all('blender', '.sh'), 'index.html'].map(read).join('\n'), later = ['rooms/bedroom.js']
-for (const page of [...all(skill, '.md'), 'NOTES.md', 'CLAUDE.md']) {
+const code = [...files, ...all('checks', '.mjs'), ...all('tests', '.mjs'), ...all('blender', '.py'), ...all('blender', '.sh'), 'index.html'].map(read).join('\n'), later = ['rooms/bedroom.js']
+for (const page of [...all(skill, '.md'), 'NOTES.md', 'CLAUDE.md', 'CONTRIBUTING.md']) {
   const text = read(page).replace(/```[\s\S]*?```/g, '')
   for (const [, name] of text.matchAll(/`((?:[\w-]+\/)*[\w-]+\.(?:js|mjs|py|sh|css|html|jpg))`/g))
-    if (!later.includes(name) && !['', 'src/', 'checks/', 'blender/', skill + 'references/', skill + 'references/pictures/'].some((d) => existsSync(home + d + name))) fail(`${page} names \`${name}\`, which does not exist. Code is named from src/, like \`hand/place.js\``)
+    if (!later.includes(name) && !['', 'src/', 'checks/', 'tests/', 'blender/', skill + 'references/', skill + 'references/pictures/'].some((d) => existsSync(home + d + name))) fail(`${page} names \`${name}\`, which does not exist. Code is named from src/, like \`hand/place.js\``)
   for (const [, name] of text.matchAll(/`(\w+)\([^`]*\)`/g)) if (!new RegExp(`\\b${name}\\b`).test(code)) fail(`${page} names \`${name}()\`, which does not exist`)
 }
 console.log(bad ? `${bad} to repair` : `code ok: ${files.length} files, the longest has ${Math.max(...files.map((f) => read(f).trimEnd().split('\n').length))} lines, no circles`)

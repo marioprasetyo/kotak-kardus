@@ -97,7 +97,7 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `screens/score.js` | Stars, count, are we done |
 | | `screens/ending.js` | The last page |
 
-Outside `src/`: `index.html` (the page), `public/models/` (finished objects), `blender/` (one Python file per object, `kit.py` the tools, `all.sh` builds, `pack.py` shrinks), `checks/` (the tests).
+Outside `src/`: `index.html` (the page), `public/models/` (finished objects), `blender/` (one Python file per object, `kit.py` the tools, `all.sh` builds, `pack.py` shrinks), `tests/` (fast tests of the rules, `npm test`), `checks/` (robots that play the game, and measurements; `coverage.mjs` counts what all of them use), `.github/workflows/` (what GitHub does for a pull request and for a version tag), `wrangler.jsonc` and `public/_headers` (how it is put online).
 
 ## Keep it in order
 

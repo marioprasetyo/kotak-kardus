@@ -1,0 +1,90 @@
+# Every pull request: is the code in order, do all tests pass, and how much of the game do they cover?
+# The report is written under the pull request. release.yml runs this too, before it publishes.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      report: ${{ steps.keep.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # With the history, to see what the branch changes.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # main only takes branches like release/v1.2.0, with that same version in package.json.
+      - name: Branch and version belong together
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$BRANCH" != "release/$version" ]; then
+            echo "::error::The branch is called $BRANCH, and package.json says $version. The branch has to be release/$version."
+            exit 1
+          fi
+
+      - name: Code in order
+        run: node checks/code.mjs
+      - name: Build
+        run: npm run build
+      # After the build, because it also weighs the download.
+      - name: Objects within their limits
+        run: node checks/audit.mjs
+      - name: Fast tests, players and coverage
+        run: npm run coverage
+
+      - name: Show the report
+        if: ${{ !cancelled() && hashFiles('coverage/report.md') != '' }}
+        run: cat coverage/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the report
+        id: keep
+        if: ${{ !cancelled() && hashFiles('coverage/report.md') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            coverage/report.md
+            coverage/lines
+          retention-days: 30
+
+  # Apart from the tests, so that the code of a pull request never holds the right to write.
+  comment:
+    name: Report under the pull request
+    needs: test
+    if: ${{ !cancelled() && needs.test.outputs.report != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: coverage
+      # One comment that is renewed, not a new one every time.
+      - run: gh pr comment "$PR" --edit-last --create-if-none --body-file report.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}

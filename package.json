@@ -1,9 +1,11 @@
 {
   "name": "kotak-kardus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Kotak Kardus — Yogyakarta room prototype",
   "scripts": {
-    "test": "node checks/verify.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:watch": "node --test --watch \"tests/*.test.mjs\"",
+    "coverage": "node checks/coverage.mjs",
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
@@ -22,6 +24,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "monocart-coverage-reports": "3.3.2",
     "playwright": "^1.66.1",
     "vite": "^8.4.6"
   }

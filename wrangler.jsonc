@@ -1,0 +1,9 @@
+// How the game is put online: a Cloudflare Worker that only hands out the built files. .github/workflows/release.yml uses it.
+{
+  "$schema": "https://unpkg.com/wrangler@4.174.0/config-schema.json",
+  "name": "kotak-kardus",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./dist" }
+}
