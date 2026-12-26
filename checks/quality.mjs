@@ -44,18 +44,22 @@ const queue = part === 'speed' ? [] : part === 'quick' ? fast : [...slow.slice(0
 await Promise.all([0, 1, 2].map(async () => { while (queue.length) { const r = await run(...queue.shift()); r.ok ? show(r) : again.push(r) } }))
 for (const r of again) show(await run(r.name, r.args), ', second try, alone')
 if (part === 'all' || part === 'speed') for (const [n, a] of alone) show(await run(n, a))
-// The limits for one picture and for slow frames, taken from the speed check. Nearly full counts as a warning.
+// The limits for one picture and for slow frames. Nearly full counts as a warning.
+const limit = (name, n, max, unit = '') => { const ok = n <= max; console.log(`${ok ? (n > max * 0.95 ? 'FULL' : 'ok  ') : 'FAIL'} ${name}: ${n} of ${max}${unit}`); if (!ok) results.push({ ok }) }
 const speed = results.find((r) => r.name === 'speed')
 if (speed) {
   const rows = [...speed.text.matchAll(/^\s*(.*?) (\{.*\})$/gm)].map((m) => [m[1], JSON.parse(m[2])]), most = (k) => Math.max(...rows.map((r) => r[1][k]))
   const draws = most('draws'), triangles = most('triangles'), capped = rows.filter((_, i) => i >= rows.length / 2), late = capped.filter(([, r]) => r.median > 17.5 || r.p99 > 25)
-  const limit = (name, n, max) => { const ok = n <= max; console.log(`${ok ? (n > max * 0.95 ? 'FULL' : 'ok  ') : 'FAIL'} ${name}: ${n} of ${max}`); if (!ok) results.push({ ok }) }
   limit('draw calls', draws, 100); limit('triangles', triangles, 200000)
   // A picture that also redraws the shadows. These two are what the approved room costs: they may go down, never up.
   limit('draw calls with shadows', most('peakDraws'), 230); limit('triangles with shadows', most('peakTriangles'), 600000)
   if (late.length) { results.push({ ok: false }); console.log('FAIL not a steady 60 FPS: ' + late.map(([n, r]) => `${n} ${r.median} / ${r.p99} ms`).join('; ')) } else console.log('ok   a steady 60 FPS, also with the processor four times slower')
 }
-console.log(results.find((r) => r.name === 'objects')?.text.match(/download.*/)?.[0] || '')
+// Without the speed check: what the room costs with every box open. Clothes on the rail and moving shadows cost more.
+const cost = !speed && results.find((r) => r.name === 'nothing lands inside anything')?.text.match(/cost (\d+) (\d+) (\d+) (\d+)/)?.slice(1).map(Number)
+if (cost) { limit('draw calls, everything on the floor', cost[0], 100); limit('triangles, everything on the floor', cost[1], 200000) }
+const load = results.find((r) => r.name === 'objects')?.text.match(/download ([\d.]+)/)?.[1]
+if (load) limit('download', +load, 10, ' MB')
 const bad = results.filter((r) => !r.ok).length
 console.log(`\n${bad ? bad + ' FAILED' : part === 'all' ? 'ALL OK' : `THE PART "${part}" IS OK, the rest was not checked`}. Pictures to look at: ${out}`)
 if (server) process.kill(-server.pid)

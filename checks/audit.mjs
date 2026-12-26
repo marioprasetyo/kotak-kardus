@@ -1,5 +1,6 @@
 // node checks/audit.mjs: reads the finished object files, without a browser, and holds them to the standard: not too heavy,
 // sharp enough, painted with the shared toolkit, and listed everywhere they must be. Takes a second.
+// node checks/audit.mjs list also prints every object: triangles, picture, sharpness, and width x height x depth.
 import { readFileSync, readdirSync, statSync, existsSync } from 'fs'
 import { fileURLToPath } from 'url'
 const home = fileURLToPath(new URL('..', import.meta.url)), folder = home + 'public/models/'
@@ -37,8 +38,10 @@ for (const file of files) {
     if (node.mesh === undefined) continue
     const mesh = doc.meshes[node.mesh], big = node.scale || [1, 1, 1]
     let tris = 0, area = 0, dots = 0, px = 0
+    const low = [9, 9, 9], high = [-9, -9, -9]
     for (const p of mesh.primitives) {
       const at = read(p.attributes.POSITION).map((v) => v.map((n, i) => n * big[i])), ix = read(p.indices).flat()
+      for (const v of at) v.forEach((n, i) => { low[i] = Math.min(low[i], n); high[i] = Math.max(high[i], n) })
       if (!('_FINISH' in p.attributes)) fail(`${node.name} has no finish: make it with blender/kit.py`)
       if (!('TEXCOORD_0' in p.attributes)) { fail(`${node.name} has no painted picture`); continue }
       const uv = read(p.attributes.TEXCOORD_0), t = doc.materials[p.material]?.pbrMetallicRoughness?.baseColorTexture?.extensions?.KHR_texture_transform?.scale || [1, 1]
@@ -52,14 +55,14 @@ for (const file of files) {
     }
     const sharp = Math.sqrt(dots / area)
     all += tris
-    rows.push([node.name, file, tris, px, Math.round(sharp)])
+    rows.push([node.name, file, tris, px, Math.round(sharp), high.map((n, i) => ((n - low[i]) * 100).toFixed(0)).join(' x ')])
     const kind = KIND[file] || 'thing', [most, least] = LIMITS[kind]
     if (tris > most) fail(`${node.name} has ${tris} triangles, more than ${most} for a ${kind}`)
     if (sharp < least) fail(`${node.name} is blurry: ${sharp.toFixed(0)} dots a metre, at least ${least} for a ${kind}. Use a larger picture or fewer hidden surfaces`)
     if (px > (BIG.has(file) ? 2048 : 1024)) fail(`${file} uses a ${px} picture`)
   }
 }
-if (process.argv.includes('list')) for (const [n, f, t, p, s] of rows.sort((a, b) => a[4] - b[4])) console.log(`${n.padEnd(18)}${f.padEnd(11)}${String(t).padStart(6)} triangles ${String(p).padStart(5)} px ${String(s).padStart(5)} dots/m`)
+if (process.argv.includes('list')) for (const [n, f, t, p, s, size] of rows.sort((a, b) => a[4] - b[4])) console.log(`${n.padEnd(18)}${f.padEnd(11)}${String(t).padStart(6)} triangles ${String(p).padStart(5)} px ${String(s).padStart(5)} dots/m   ${size} cm`)
 // Every object file must be listed in the loader and in the build script, with a Blender source.
 const listed = readFileSync(home + 'models.js', 'utf8').match(/const names = \[([^\]]*)\]/)[1].match(/[\w]+/g), built = readFileSync(home + 'blender/all.sh', 'utf8').match(/set -- (.*)/)[1].split(/\s+/)
 for (const f of files) {

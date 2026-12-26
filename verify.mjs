@@ -1,5 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+const out=process.env.OUT||'/tmp'
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } })
@@ -22,7 +23,7 @@ try {
   const stats = () => page.evaluate(() => window.roomStats())
  const bench=process.argv[2]==='bench'
  const action=id=>page.locator('#'+id).click()
- const snap=async name=>{if(!bench){await page.mouse.move(4,745);await wait(110);await page.screenshot({path:'/tmp/kk-'+name+'.png'})}}
+ const snap=async name=>{if(!bench){await page.mouse.move(4,745);await wait(110);await page.screenshot({path:out+'/game-'+name+'.png'})}}
  const drag=async(x,y,X,Y)=>{
    await page.mouse.move(x,y);await page.mouse.down()
    await page.mouse.move(X,Y,{steps:17});await page.mouse.up()
@@ -77,7 +78,7 @@ try {
  const at=(...q)=>page.evaluate(q=>roomPoint(...q),q)
  await click(...await at(-1.95,.8,1.05));await wait(795);await action('cut');await gone(4)
  assert((await stats()).loose.every(Boolean))
- assert.equal(await page.locator('#count').innerText(),'0 / 31')
+ assert.equal(await page.locator('#count').innerText(),'0 / '+(await stats()).placed.length)
  assert.equal((await stats()).stars,0)
  await snap('spilled')
  const play=async list=>{
@@ -138,7 +139,7 @@ try {
  }catch(e){
  const {samples,positions,...state}=await stats()
  console.error(state,errors)
- await page.screenshot({path:'/tmp/kk-failed.png'})
+ await page.screenshot({path:out+'/game-failed.png'})
  throw e
  }
 }finally{await browser.close()}

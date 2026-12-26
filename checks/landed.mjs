@@ -65,6 +65,8 @@ const run = async (name, open) => {
       for (const box of closed) if (box.high ? t.slot === 0 : ground(t.slot)) into(box, 'a closed box')
       for (const [zone, x, z, w, d, a, under] of fixed) if ((zone === t.slot || (ground(zone) && ground(t.slot))) && !(under && t.tall <= under)) into({ x, z, w, d, a }, 'the furniture')
     }
+    const cost = await p.evaluate(() => { const s = roomStats(); return [s.draws, s.triangles, ...s.peak] })
+    if (!open) log.push(`cost ${cost.join(' ')}`)
     log.push(`${name}: ${things.length} things, hardest to press ${things.map((t) => [t.reach, t.name]).sort((x, y) => x[0] - y[0]).slice(0, 2).map(([n, w]) => `${w} ${Math.round(n * 100)}%`).join(', ')}`)
   } catch (e) { fail('STOPPED ' + e.message.split('\n')[0]) }
   console.log(log.join('\n'))

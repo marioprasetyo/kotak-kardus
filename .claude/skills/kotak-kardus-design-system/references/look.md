@@ -20,11 +20,20 @@ Start from these. A new colour must sit between them, at the same softness.
 | Dark details | ink `4a3032` `43292d`, rubber `47343a`. Never pure black |
 | White | at most `fff3dc`-like. Large white things need `e9e0d0`, or they burn out in the sun |
 
-Each object: one main colour, one or two companions, one small accent. Green and coral belong to the room; the brightest colours belong to things you can hold.
+Each object: one main colour, one or two companions, one small accent. The room itself is mostly soft green, coral and cream; the brightest colours belong to things you can hold. A thing that is green in real life may be green: make it clearly darker or stronger than the walls.
 
 ## Shape
 
-- Work in metres, Y up, +Z toward the player, base at y = 0, centred on x and z. Use the real object's size (a clock is 21 cm wide, a shoe pair 26 cm).
+- Work in metres, Y up, +Z toward the player, base at y = 0, centred on x and z.
+- **Small things are bigger than life, large things are true.** Otherwise a cup disappears in the room, above all on a phone:
+
+  | Real width | Drawn | Examples (width x height, cm) |
+  | --- | --- | --- |
+  | under 15 cm | 1.5 to 2 times | clock 22 x 32, pencil cup 12 x 26, duck 21 x 27 |
+  | 15 to 30 cm | about 1.5 times | diary 22 x 31, toy bus 31 x 22, a pair of shoes 25 x 30 |
+  | over 30 cm | as in life | school bag 36 x 38, fan 39 x 47, lamp 28 x 45 |
+
+  Nothing you can hold is under 12 cm in its largest direction. Put it on the floor beside the duck and the bus and judge the size there, on a phone picture too.
 - Study two or three photos first. Decide what makes the silhouette recognisable at 60 pixels high, and exaggerate that a little.
 - Every edge is rounded: `block(..., r=)` at least 2 mm on small things, 5 to 12 mm on furniture.
 - Show how it is made: seams, stitches, feet, hinges, handles, thickness at every open edge.
@@ -48,7 +57,9 @@ One file per object, `blender/<name>.py`, with a function of the same name. `clo
 | Wires, handles, piping | `tube(curve(points), r, paint)`, `loop` |
 | Cloth, paper | `sheet(cols, rows, fn, paint, thick=)` |
 | Place something | `at(x, y, z, rx, ry, rz)`, `between(a, b)` |
-| One object | `finish(name, size, tris=)` |
+| Not quite round, with a dent | `lathe(..., wobble=fn(r, y, angle))` |
+| Leave out faces nobody can see (the skin inside a cup) | `hide=fn(centre, normal)` on any shape. It saves triangles and gives the rest more picture |
+| One object | `finish(name, size, tris=, pivot=)`. With a handle or spout on one side, `pivot` puts the middle of the whole thing at the middle of its footprint |
 | Several that share a picture | `piece(...)` for each, then `finish_pieces(name, size)`. `together=True` when they never part, `'below'` when one is put over another later |
 
 Paint kinds: `plain wood cloth print glaze metal plush leather paper card check rib floral picture`. Each kind also sets how the surface takes light:

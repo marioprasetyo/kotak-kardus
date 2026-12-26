@@ -66,10 +66,10 @@ Each of these cost a round of rework. Check your work against the list.
 ## Finished means
 
 1. `npm run quality` ends with `ALL OK`. It takes about 6 minutes. While you work, use `npm run quality quick` (half a minute) or `npm run quality play` (2 minutes).
-2. You opened the pictures it saved, plus a day, an evening and a phone view of what you added, and compared them with `references/pictures/`.
+2. You looked at `node checks/show.mjs "<name>"` for each new thing: one sheet with its box, the floor, the hand, the desk, the evening and a phone. You compared it with `references/pictures/`, and it goes to the owner too.
 3. A budget line that says `FULL` was dealt with (speed.md, "Making room"), not passed on.
 4. The owner saw a picture, in plain words, with anything unproven said openly: sounds nobody has heard, real phones, Safari.
-5. NOTES.md is up to date, and so are these pages when a rule changed.
+5. NOTES.md is up to date, and so are these pages when a rule or a number changed. `pictures/floor-day.jpg` shows every object, so renew it when one is added and approved.
 
 | Thought | Answer |
 | --- | --- |

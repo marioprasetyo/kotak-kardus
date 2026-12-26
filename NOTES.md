@@ -46,11 +46,12 @@ There are 31 things in 5 boxes now.
 The level of this room is written down, so every next room, item and story can match it. It is a skill: any Claude that works in this folder finds it by itself.
 
 - It lives in [.claude/skills/kotak-kardus-design-system](.claude/skills/kotak-kardus-design-system/SKILL.md): the standard on one page, then pages for look, play, space, speed, recipes and a map of the code, with six pictures of the approved room.
+- `node checks/show.mjs "Clock"` makes one sheet of pictures of any thing: in its box, on the floor, in the hand, on the desk, in the evening, on a phone.
 - `npm run quality` checks everything, about 6 minutes. `npm run quality quick` takes about half a minute. New things it measures: how sharp and how heavy every object is, whether things land inside each other, whether things share space in a box, and whether the light and colours drifted from the approved look.
 
 ## What comes next
 
-1. Make room: the download, draw calls and triangles are nearly full, and a picture that redraws the shadows is heavy (585,000 triangles; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
+1. Make room: the download, draw calls and triangles are nearly full, and a picture that redraws the shadows is heavy (585,000 triangles; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room". A lighter version is already made and checked, but not in the game: git branch `trial-item`, together with a green enamel mug.
 2. Then new items, one at a time.
 3. A second room needs an invisible step first: the description of this room moves out of the engine into its own file, and rooms load one at a time.
 

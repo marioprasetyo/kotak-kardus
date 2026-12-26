@@ -11,7 +11,7 @@ const run = async (name, options, fn) => {
   const drag = async (from, to) => { await p.mouse.move(...from); await p.mouse.down(); await p.mouse.move(...to, { steps: 12 }); await wait(220) }
   const carry = async (i, to) => { await drag((await s()).screen[i], to); const q = await s(); await p.mouse.up(); await wait(750); return q }
   const open = async (i, place, first) => { const spot = await at(...place); await (options.hasTouch ? p.touchscreen.tap(...spot) : p.mouse.click(...spot)); await wait(700); await p.locator('#cut').click(); if (first) { await p.waitForSelector('#letter[open]'); await p.locator('#saveLetter').click() } await p.waitForFunction((i) => roomStats().cartons[i] === 'gone', i); await wait(450) }
-  try { await p.goto(url); await p.waitForFunction(() => window.roomStats?.().samples.length > 5); await wait(400); await fn({ p, c, ok, wait, s, at, hint, drag, carry, open }) } catch (e) { ok('STOPPED ' + e.message.split('\n')[0], false); await p.screenshot({ path: `/tmp/kk-bed-${name.replace(/\W/g, '')}.png` }) }
+  try { await p.goto(url); await p.waitForFunction(() => window.roomStats?.().samples.length > 5); await wait(400); await fn({ p, c, ok, wait, s, at, hint, drag, carry, open }) } catch (e) { ok('STOPPED ' + e.message.split('\n')[0], false); await p.screenshot({ path: `${process.env.OUT || '/tmp'}/bed-${name.replace(/\W/g, '')}.png` }) }
   console.log('== ' + name + '\n' + log.join('\n')); await c.close()
 }
 const NEW = [-1.95, 0.8, 1.05], SHOES = [1.166, 0.3, 1.875]
@@ -41,7 +41,7 @@ await Promise.all([
     await p.mouse.click(...(await s()).screen[LAMP]); await wait(200); ok('a tap switches it on', (await p.locator('#time').getAttribute('aria-pressed')) === 'true' && (await s()).selected === undefined)
     await carry(PILLOW, await at(-1.96, 0.6, 0.7)); q = await s(); ok('the pillow goes to the head of the bed', q.placed[PILLOW] === 0 && q.positions[PILLOW][2] < 0.9)
     await p.keyboard.press('t'); await wait(200); await p.locator('#info').click(); await p.locator('#again').click(); await wait(900); q = await s()
-    ok('repacking undoes all of it', q.cartons.every((c) => c === 'sealed') && !q.visible.some(Boolean) && q.sealed[PILLOW] && q.sealed[BOLSTER] && !q.worn.some(Boolean) && q.tall[PILLOW] === flat && await p.locator('#count').innerText() === '0 / 31')
+    ok('repacking undoes all of it', q.cartons.every((c) => c === 'sealed') && !q.visible.some(Boolean) && q.sealed[PILLOW] && q.sealed[BOLSTER] && !q.worn.some(Boolean) && q.tall[PILLOW] === flat && await p.locator('#count').innerText() === '0 / ' + q.placed.length)
     await open(4, NEW, true); q = await s(); ok('and the box can be opened again', q.placed[PILLOW] === 0 && q.positions[PILLOW][1] < 0.58)
   }),
   run('phone, one finger', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, async ({ p, c, ok, wait, s, open }) => {

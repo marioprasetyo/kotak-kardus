@@ -4,13 +4,13 @@ For every recipe: look at `pictures/`, read the matching page, do the steps in o
 
 ## Before any recipe: is there room?
 
-Run `npm run quality` once on the untouched game and note the budget lines. If one says `FULL`, choose from "Making room" in speed.md and do that first, as its own change with its own check. Tell the owner in one sentence why ("The room is full, so I am making it lighter before adding the radio. It will look the same").
+Run `npm run quality` once on the untouched game and note the budget lines. If one says `FULL`, choose from "Making room" in speed.md the row that helps that budget, and do that first. `npm run quality play` is enough between the two changes; one complete run at the end covers both. Tell the owner in one sentence why ("The room is full, so I am making it lighter before adding the radio. It will look the same").
 
 ## A new item
 
 1. **Know it.** What is it, whose was it, what year, what does it do when touched? Ask the owner for a photo when it comes from their memory. Otherwise study real ones.
 2. **Model it.** `blender/<name>.py` with a function `<name>()`, written like `clock.py`. Add the name to `blender/all.sh` and to `names` in `models.js`. Build it with a portrait. Compare the portrait with a photo: can you name the object at the size of a thumbnail? Repeat until yes; three rounds is normal.
-3. **Measure it.** `node checks/audit.mjs list` for triangles and sharpness, and take the real width, depth and height, handles included.
+3. **Measure it.** `node checks/audit.mjs list` prints triangles, sharpness and size, handles included. Compare them with the size table in look.md.
 4. **Declare it** at the end of the list of the file it belongs to. The order of files in `items` counts too, so today that is the end of `decor()`:
 
    ```js
@@ -31,15 +31,15 @@ Run `npm run quality` once on the untouched game and note the budget lines. If o
    | `clothes` | Hang, Fold | rail, drawers, shelves |
    | `socks` | Put in drawer | drawers, shelves, basket |
    | `shoes` | Put on shelf | shelves, wardrobe floor, floor |
-   | `study` | only for books | desk, wardrobe floor, stool, shelves, bookcase |
+   | `study`, also for household things | only for books | desk, wardrobe floor, stool, shelves, bookcase |
    | `decor` with `wall: true` | Hang | walls |
    | `lamp`, `bedding`, `linen` | its own, in `homes` | see `matched()` |
    | none (toys) | none | `favorites`, by number |
 
-   Items without a button are placed by tapping: tap the item, tap the place. Give new kinds a button in `homes`.
+   Items without a button are placed by tapping: tap the item, tap the place. The F key puts `study` things in a drawer when they fit. Give new kinds a button in `homes`.
 5. **Pack it.** Add a row at the end of `layouts` and of `landings` in `unbox.js` (space.md). `node checks/overlap.mjs`, `node checks/landed.mjs`.
-6. **Let it be used.** A tap on it does something small, with a sound. Then the count (`31` to `32`) in `index.html` twice, `verify.mjs`, `checks/bed.mjs`, and place it in `verify.mjs` (add it to a `play([...])` list there).
-7. **Look at it** in the game: in its box, on the floor, in your hand, on two pieces of furniture, in the evening, on a phone.
+6. **Let it be used.** A tap picks it up, as with everything. If it has a sound or a trick of its own (about one thing in five), that happens as it lands: `voice()` in `main.js`. Then place it in `verify.mjs` (add it to a `play([...])` list there).
+7. **Look at it:** `node checks/show.mjs "Radio"` makes one sheet of it in its box, on the floor, in the hand, on the desk, in the evening and on a phone. Ask of every picture: would I see that this one came later? White things need the evening picture most, because they turn grey first.
 
 A book takes less: one more entry in `books.js`, cover art in `art.js` with its own `generator(seed)`.
 

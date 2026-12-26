@@ -56,7 +56,7 @@ Reuse these before inventing one. Each works by drag, tap, keyboard or button, a
 
 A new mechanic must: copy a real action, be findable without reading, show a hint of at most seven words, have a button for people who cannot swipe, never lose an item, reset with "Repack all boxes", and get its own check in `checks/`.
 
-Small surprises make objects worth touching (the fan turns, the duck squeaks, the clock rings once). Give one to roughly every fifth item.
+Small surprises make objects worth touching (the fan turns, the duck squeaks, the clock rings once). Give one to roughly every fifth item. A tap always picks the thing up first; its surprise comes as it lands or while it stands.
 
 ## Sound
 
