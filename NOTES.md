@@ -1,8 +1,8 @@
 # Notes: where we are, and what comes next
 
-Updated 26 December 2026. If a session stops, open a new one in this folder and say:
+Updated 26 December 2026. To continue, in the same session or a new one in this folder, type:
 
-> Read NOTES.md and continue from there.
+> Read NOTES.md and continue
 
 [PLAN.md](PLAN.md) has the whole plan. This file only has the work in progress.
 
@@ -16,20 +16,18 @@ Updated 26 December 2026. If a session stops, open a new one in this folder and 
 
 | Work | State |
 | --- | --- |
-| Sneakers and sandals: new shape, left and right, hole closed | Made and in the game. Not yet checked from the game's camera |
-| Bed, blanket, pillow, bolster | Made in Blender (`bed.glb`). **Not in the game yet** |
-| Wardrobe, two doors, drawer, basket | Made in Blender (`wardrobe.glb`). **Not in the game yet** |
-| Cardboard box with four moving flaps | Made in Blender (`carton.glb`). **Not in the game yet** |
-| Drag and drop | Designed below. **Not started** |
+| Sneakers and sandals: new shape, left and right, hole closed | Done, and checked in the game |
+| Bed, blanket, pillow, bolster | In the game |
+| Wardrobe, two doors, drawer, basket | In the game |
+| Cardboard box with four moving flaps | In the game, with a paper label on each box |
+| Drag and drop | **In progress.** Design below. New files: `place.js` (where things fit) and `feel.js` (how they move), used by `main.js` |
 | Tests, speed, download size | Not run since these changes |
 
 ## Next steps
 
-1. **Put the furniture in the game.** Add `bed`, `wardrobe`, `carton` to the list in `models.js`. In `room.js`, replace the code that draws the bed, wardrobe, doors, drawer and basket with `model(...)`. Keep the woven door panels, with a softer weave in `art.js`. In `packing.js`, use the carton parts and give each box a paper label: Mainan, Baju, Sepatu, Sekolah. `fabric.js` can then go.
-2. **Look at it** in the morning and evening, with doors, drawer and boxes open. Compare with the old pictures.
-3. **Drag and drop** (below).
-4. **Test:** `npm test`, the finger check, speed, download size.
-5. **Save:** before and after pictures in `previews/`, update `PLAN.md`, commit on the branch `look-test`.
+1. **Drag and drop** (below).
+2. **Test:** `npm test`, the finger check, speed, download size.
+3. **Save:** before and after pictures in `previews/`, update `PLAN.md`, commit on the branch `look-test`.
 
 ## Drag and drop: the design
 

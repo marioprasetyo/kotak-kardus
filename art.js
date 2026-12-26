@@ -101,22 +101,21 @@ export const strokes = paint(512, 512, (g, r) => {
   }
 })
 strokes.colorSpace = T.NoColorSpace
-export const cane = paint(
-  128,
-  128,
-  (g, r, o, l) => {
-    r(0, 0, 128, 128, '#995935')
-    for (let i = -2; i < 7; i++) {
-      for (const z of [1, -1]) l([i * 32, 0, i * 32 + 128 * z, 128], '#d89757', 4)
-      r(i * 32 - 4, 0, 9, 128, '#edb576')
-      r(0, i * 32 - 4, 128, 9, '#ffc988')
-      r(i * 32 - 3, 0, 2, 128, '#ffdb99')
-      r(0, i * 32 - 4, 128, 2, '#ffe3ae')
-    }
-  },
-  7,
-  12,
-)
+// Rattan caning: pairs of straight strands crossed by diagonals, which leaves small eight-sided holes.
+export const cane = paint(128, 128, (g, r, o, l) => {
+  r(0, 0, 128, 128, '#b98152')
+  const strand = (points, colour, light) => {
+    l(points.map((p, i) => p + (i % 2 ? 2.5 : 0)), '#8f5c3866', 13)
+    l(points, colour, 11)
+    l(points.map((p, i) => p - (i % 2 ? 2.5 : 0)), light, 3)
+  }
+  for (const k of [-128, 0, 128]) {
+    strand([k - 20, -20, k + 148, 148], '#e0ad72', '#f3cc97')
+    strand([k - 20, 148, k + 148, -20], '#e6b57b', '#f5d1a0')
+  }
+  for (const x of [-10, 10, 118, 138]) strand([x, -20, x, 148], '#edc18a', '#fbdcae')
+  for (const y of [-10, 10, 118, 138]) strand([-20, y, 148, y], '#f3ca95', '#ffe6bf')
+})
 export const mat = paint(1024, 768, (g, r, o, l) => {
   r(0, 0, 1024, 768, '#ebc486')
   for (let i = 0; i < 5; i++) {

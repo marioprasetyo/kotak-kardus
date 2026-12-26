@@ -154,6 +154,8 @@ def bed():
     ticking = paint(0xfff0d6, 'cloth')
     covered = lambda c, n: n.y < -.5 or (c.y > .50 and -.36 < c.z < .84 and abs(c.x) < .50) or (c.y > .40 and abs(c.x) < .55 and abs(c.z) < .95 and n.y < .3)
     block(1.170, .220, 1.965, ticking, at(0, .458, 0), r=.070, seg=5, smooth=180, hide=covered)
+    # The part of the top that shows beside the pillow.
+    sheet(10, 6, lambda u, t: ((u - .5) * 1.034, .5682 + .003 * math.sin(u * 11) * math.sin(t * PI), -.914 + .60 * t), ticking, smooth=180, face=(0, 1, 0), cloth=(1.03, .60))
     for y in (.500, .400):
         r = .5865
         path = [(sx * (r - .072 * (1 - math.cos(q))), y, sz * (.984 - .072 * (1 - math.sin(q)))) for sx, sz, qs in ((1, 1, (0, 1, 2)), (-1, 1, (2, 1, 0)), (-1, -1, (0, 1, 2)), (1, -1, (2, 1, 0))) for q in [i * PI / 4 for i in qs]]

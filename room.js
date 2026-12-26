@@ -1,4 +1,3 @@
-import { pillow } from './fabric.js'
 import * as T from 'three'
 import { group, PI, box, wood, ball, cyl, rod, ring, cloth, label, shade, batch, model, mood, LAMP } from './mesh.js'
 import { rand, pick, mat, batik, bloom, calendar, sky, cane } from './art.js'
@@ -107,66 +106,9 @@ export function makeRoom(scene) {
         -0.77 + j * 0.055 + 0.06 * Math.sin(u * PI),
       ])
     }
-  // Bed frame, mattress, tucked batik cover and piping
-  for (let z of [-1.01, 1.01]) {
-    for (let x of [-0.584, 0.584]) {
-      wood(bed, oak, x, 0.46, z, 0.085, 0.91, 0.085, 0.018)
-      ball(bed, honey, x, 0.936, z, 0.059, 0.061, 0.059)
-    }
-    wood(bed, honey, 0, 0.37, z, 1.14, 0.271, 0.06, 0.022)
-    wood(bed, oak, 0, 0.377, z + 0.034, 1.046, 0.187, 0.024, 0.012)
-    wood(bed, 0xf9c797, 0, 0.377, z + 0.046, 1.009, 0.153, 0.022, 0.011)
-    for (let x of [-0.584, 0.584]) for (let y of [0.799, 0.872]) cyl(bed, 0xb8794e, x, y, z, 0.052, 0.023)
-    if (z < 0) {
-      wood(bed, oak, 0, 0.837, z, 1.2, 0.08, 0.062)
-      for (let i = -5; i <= 5; i++) wood(bed, honey, i * 0.099, 0.634, z, 0.057, 0.36, 0.034)
-    }
-  }
-  wood(bed, oak, 0, 0.29, 0, 1.21, 0.18, 2.03)
-  box(bed, cream, 0, 0.46, 0, 1.18, 0.22, 1.976, 0.089)
-  pillow(bed)
-  const sheet = (u, t) => {
-    const a = (u - 0.5) * 1.62,
-      side = Math.max(0, Math.abs(a) - 0.515),
-      f = Math.min(PI * 0.5, side * 15)
-    return [
-      Math.sign(a) *
-        (Math.min(0.515, Math.abs(a)) +
-          0.138 * Math.sin(f) +
-          0.022 * Math.sin(t * 19) +
-          0.01 * Math.sin(t * 33)),
-      0.595 -
-        0.101 * (1 - Math.cos(f)) -
-        Math.max(0, side - 0.106) +
-        0.009 * Math.sin(u * 31 + t * 6) +
-        0.009 * Math.cos(14 * u - 6 * t) +
-        0.017 * Math.sin(u * 28) * Math.exp(-t * 9),
-      -0.443 + t * 1.425 + 0.031 * Math.cos(u * 13),
-    ]
-  }
-  cloth(bed, 0xffffff, 56, 28, sheet, batik)
-  cloth(bed, 0xb3c9de, 56, 5, (u, t) => {
-    let p = sheet(u, t * 0.105)
-    p[1] += 0.021 + 0.007 * Math.sin(t * PI)
-    p[0] *= 1.017
-    return p
-  })
-  cloth(bed, cream, 56, 3, (u, t) => {
-    let p = sheet(u, 0.094 + t * 0.009)
-    p[1] += 0.034
-    p[0] *= 1.028
-    return p
-  })
-  const bolster = group(bed, -0.348, 0.701, -0.1)
-  bolster.rotation.y = -0.16
-  cyl(bolster, cream, 0, 0, 0, 0.108, 0.7).rotation.x = PI / 2
-  for (let z of [-0.311, 0.311]) ring(bolster, 0x7da7be, 0, 0, z, 0.109, 0.009)
-  for (let z of [-0.359, 0.359]) {
-    ball(bolster, cream, 0, 0, z, 0.109, 0.109, 0.045)
-    ring(bolster, 0xd07952, 0, 0, z, 0.107, 0.006)
-  }
+  model(bed, 'bed')
+  model(bed, 'blanket')
   shade(room, -1.92, 0.003, 1.3, 2.14, 3.4, 0.52)
-  shade(bed, 0, 0.576, -0.71, 1.2, 0.73)
   // A paper kite, its knotted tail and a satchel.
   const kite = group(room, -2.18, 2.056, 0.084)
   kite.rotation.z = -0.27
@@ -230,56 +172,20 @@ export function makeRoom(scene) {
    else obj.children.forEach(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
    study.push({obj,name,kind:'study',size,boxId:3,slot:-1,shadow:shade(scene,0,0,0,.5,.4)})
   }
-  // Wardrobe with an opening woven door, hanging uniforms and shelves
-  const frame = 0xffe4be,
-    trim = 0xffeabe
-  for (let x of [0.851, 2.52]) for (let z of [0.17, 0.6]) wood(room, oak, x, 0.092, z, 0.092, 0.18, 0.092)
-  wood(room, 0xdbad87, 1.68, 1.21, 0.084, 1.819, 2.18, 0.065)
-  for (let x of [0.788, 1.913, 2.568]) wood(room, frame, x, 1.213, 0.378, 0.057, 2.192, 0.617)
-  for (let y of [0.132, 0.31, 0.535, 2.299]) wood(room, frame, 1.68, y, 0.376, 1.835, 0.052, 0.64)
-  wood(room, trim, 1.68, 2.34, 0.376, 1.896, 0.056, 0.72, 0.016)
-  for (let y of [0.956, 1.409, 1.853]) wood(room, trim, 2.236, y, 0.378, 0.612, 0.04, 0.616)
-  function wovenDoor(panel,width,sign) {
-    const weave=cane.clone()
-    weave.repeat.x *= width/1.09
-    weave.needsUpdate=true
-    for (const x of [.02,width-.035]) wood(panel,frame,x*sign,1.422,0,.07,1.68,.056)
-    for (const y of [.62,2.229,1.352])wood(panel,frame,width*.5*sign,y,0,width,.075,.057)
-    box(panel,0xffefd1,width*.5*sign,1.42,0,width-.074,1.573,.02,0,weave)
-    for(const y of [.766,2.12])cyl(panel,brass,0,y,0,.019,.107)
-    ball(panel,brass,(width-.042)*sign,1.31,.052,.039,.039,.044)
-  }
-  wovenDoor(door,1.095,1)
-  wovenDoor(rightDoor,.64,-1)
-  const handle = (p, x, y, z) => {
-    for (let q of [-0.106, 0.106]) rod(p, dark, 0.013, [x + q, y, z], [x + q, y, z + 0.051])
-    for (let k of [-1, 1]) ball(p, brass, x + k * 0.106, y, z + 0.005, 0.026, 0.026, 0.011)
-    for (let i = 0; i < 10; i++) {
-      const pt = (t) => [x + 0.213 * (t - 0.5), y - 0.038 * Math.sin(PI * t), z + 0.051]
-      rod(p, brass, 0.012, pt(i * 0.1), pt((i + 1) * 0.1))
-      ball(p, brass, ...pt(i * 0.1), 0.012, 0.012, 0.012, 8)
+  // Wardrobe. The doors and drawer are separate so they can move. Their woven panels are drawn
+  // here as a repeating picture, which stays sharp up close.
+  model(room, 'wardrobe')
+  for (const [panel, name, width, sign] of [[door, 'doorLeft', 1.095, 1], [rightDoor, 'doorRight', 0.64, -1]]) {
+    model(panel, name)
+    const across = (width - 0.12) / 0.046
+    for (const [y, h] of [[0.99, 0.66], [1.788, 0.806]]) {
+      const weave = box(panel, 0xffffff, (width / 2 - 0.007) * sign, y, 0, width - 0.12, h, 0.012, 0, cane),
+        uv = weave.geometry.attributes.uv
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * across, uv.getY(i) * h / 0.046)
     }
   }
-  wood(room, oak, 1.68, 0.232, 0.697, 1.76, 0.144, 0.057)
-  wood(drawer, frame, 0, 0.014, 0, 1.758, 0.182, 0.064, 0.021)
-  wood(drawer, oak, 0, 0.014, 0.032, 1.664, 0.129, 0.013, 0.006)
-  wood(drawer, trim, 0, 0.014, 0.041, 1.641, 0.109, 0.016)
-  wood(drawer, oak, 0, -0.051, -0.29, 1.72, 0.034, 0.54)
-  for (let x of [-0.834, 0.834]) wood(drawer, oak, x, 0.027, -0.29, 0.028, 0.145, 0.52)
-  for (let x of [-0.464, 0.464]) {
-    handle(drawer, x, 0, 0.032)
-    handle(room, x + 1.68, 0.232, 0.726)
-  }
-  wood(drawer,oak,0,.012,-.553,1.64,.124,.021)
+  model(drawer, 'drawer')
   shade(room, 1.67, 0.002, 0.449, 3.2, 1.64, 0.55)
-  rod(room, oak, 0.019, [0.8, 2.112, 0.37], [1.91, 2.112, 0.37])
-  function basket(x, y, z, w, h, d) {
-    box(room, 0xffefdc, x, y + h / 2, z, w, h, d, 0.018, cane)
-    for (let b of [0, h]) wood(room, honey, x, y + b, z, w + 0.018, 0.034, d + 0.016)
-    box(room, dark, x, y + h * 0.64, z + d * 0.51, 0.131, 0.038, 0.009, 0.004)
-  }
-  basket(2.249, 1.886, 0.387, 0.485, 0.253, 0.449)
-
   box(room, 0xffffff, 0.06, 0.006, 1.925, 2.027, 0.009, 1.53, 0, mat)
   for (const part of [room,drawer,door,rightDoor]) batch(part)
   return {fan,drawer,door,rightDoor,study,lamp,vista}

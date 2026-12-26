@@ -15,6 +15,17 @@ const tapePrint=paint(1024,128,(g,r,o,l)=>{
  g.setLineDash([22,16]);l([0,64,1024,64],'#994431',6);g.setLineDash([])
  for(let x of [36,891,936])l([x,42,x+26,64,x,86],'#8d4622',9)
 })
+const names=paint(512,1024,(g,r,o,l)=>{
+ g.textAlign='center'
+ for(const [i,[word,ink]] of [['Mainan','#c4513f'],['Baju','#3f7d6e'],['Sepatu','#3d6697'],['Sekolah','#a8662a']].entries()){
+  const y=i*256
+  r(0,y,512,256,'#fff6e2')
+  g.strokeStyle=ink;g.lineWidth=7;g.setLineDash([20,13]);g.strokeRect(17,y+17,478,222);g.setLineDash([])
+  g.fillStyle=ink;g.font='92px "Chalkboard SE","Comic Sans MS","Comic Neue",cursive'
+  g.fillText(word,256,y+146)
+  l([130,y+182,205,y+176,290,y+184,384,y+177],ink,6)
+ }
+})
 const mailPrint=paint(640,394,(g,r,o,l,type)=>{
  r(0,0,640,394,'#fff4d7')
  for(let x=-12;x<680;x+=44)for(let y of [0,374])l([x,y,x+23,y,x+9,y+20,x-14,y+20],x%88>0?'#df8065':'#59958c',1,true)
@@ -28,22 +39,16 @@ export function cartons(scene) {
  return boxes.map(([x,z,yaw],id)=>{
   const root=group(scene,x,.013,z)
   root.rotation.y=yaw
-  box(root,0xc38045,0,.017,0,.718,.035,.54)
-  for(const k of [-1,1]){
-    box(root,0xd69253,0,.178,k*.271,.739,.356,.016)
-    box(root,0xe8a764,k*.36,.178,0,.017,.356,.539)
-    box(root,0xe7ba73,k*.31,.178,.281,.047,.354,.005)
-    box(root,0xb3793a,k*.36,.356,0,.016,.002,.54)
-  }
+  model(root,'cartonBody')
+  // A paper label in a child's handwriting. All four share one picture.
+  const name=label(root,names,-.12,.196,.2795,.30,.15),uv=name.geometry.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setY(i,(uv.getY(i)+3-id)/4)
+  name.rotation.z=[.05,-.035,-.06,.03][id]
   batch(root)
   const sides=[],lids=[]
-  for(const k of [-1,1]){
-   const side=group(root,k*.36,.355,0)
-   box(side,0xe7aa67,-k*.103,0,0,.206,.01,.529);batch(side)
-   sides.push(side)
-   const lid=group(root,0,.366,k*.271)
-   box(lid,k===1?0xefae6a:0xf6be7e,0,0,-k*.134,.733,.012,.268)
-   batch(lid);lids.push(lid)
+  for(const [k,side,lid] of [[-1,'Left','Back'],[1,'Right','Front']]){
+   const a=group(root,k*.36,.355,0);model(a,'cartonSide'+side);batch(a);sides.push(a)
+   const b=group(root,0,.366,k*.271);model(b,'cartonLid'+lid);batch(b);lids.push(b)
   }
   const tape=group(root,0,.374,0)
   label(tape,tapePrint,0,0,0,.74,.113).rotation.x=-PI/2
