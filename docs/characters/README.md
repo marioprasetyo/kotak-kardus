@@ -1,0 +1,495 @@
+# A Little Piece of Home · Character Bible
+
+Kotak Kardus · Draf 02 · 1995–2025 · **Spoiler cerita**
+
+Panduan untuk ilustrasi. Prototipe yang bisa dimainkan saat ini mencakup kamar pertama di Yogyakarta.
+
+Lia dikenali dari bahunya yang terangkat saat menggambar. Seo-jun dari senyum sesaat sebelum tertawa. Anak mereka dari sebuah kursi yang ia tambahkan sendiri.
+
+## Daftar isi
+
+- [Lia](#lia)
+- [Han Seo-jun](#han-seo-jun)
+- [Lia dan Seo-jun](#lia-dan-seo-jun)
+- [Mom dan Dad](#mom-dan-dad)
+- [Anak Lia dan Seo-jun](#anak-lia-dan-seo-jun)
+- [Orang di luar rumah](#orang-di-luar-rumah)
+- [Benda yang mengenal mereka](#benda-yang-mengenal-mereka)
+- [Dua jendela](#dua-jendela)
+- [Dari kursi ke koper](#dari-kursi-ke-koper)
+- [Tiga lembar foto](#tiga-lembar-foto)
+- [Hidup berdua](#hidup-berdua)
+- [Dari dua jadi tiga](#dari-dua-jadi-tiga)
+- [Dari cerita ke gambar](#dari-cerita-ke-gambar)
+
+## Yang sudah dipilih
+
+Lia, seorang arsitek Indonesia, selalu hadir tanpa memperlihatkan wajah. Suaminya Han Seo-jun adalah fotografer arsitektur Korea yang tampan, hangat dan jahil. Mereka pindah ke Jepang karena pekerjaan dan membesarkan putri mereka di sana.
+
+Panduan kreatif untuk 30 bab. Usia dan kejadian mengikuti draf cerita pertama. Warna, tampilan keluarga dan adegan foto adalah usulan untuk ditinjau. Seo-jun mengikuti wajah A dan rambut ikal dari foto Seoul.
+
+## Lia
+
+*Arsitek · 1988 · Indonesia · Kebiasaan kecil yang bertahan sejak usia tujuh tahun*
+
+![Lia dari belakang, dari seragam SD hingga tas kuliah](lia-1995-2006.png)
+
+![Lia dewasa membawa denah, menikah, membawa baju bayi lalu buku](lia-2011-2025.png)
+
+Palet · `#aac7af` `#fff1d6` `#d9775f` `#526fa0` `#47343a`
+
+Lia selalu memindahkan kursi sedikit ke arah jendela. Di rumah pertama ia ingin melihat pohon. Di rumah terakhir, ia menunggu anaknya memilih sendiri arah kursinya.
+
+**Yang ia inginkan** Membawa rasa akrab ke tempat yang baru. Saat kecil ia takut melupakan rumah. Setelah berhasil menjadi arsitek, ia justru terlalu cepat menentukan apa yang nyaman bagi orang lain.
+
+**Cara mengenalinya** Rambut cokelat sangat gelap dengan belahan agak ke kiri. Ujung pensil sering ia ketukkan dua kali sebelum menarik garis. Saat berkonsentrasi, bahu kirinya sedikit naik. Pakai dua ciri per foto, tak harus ketiganya.
+
+**Titik balik** Di bab 24 semua lensa sudah tersusun rapi, tetapi Seo-jun harus menggelar foto di lantai. Lia menghapus garis pembatas di denah, lalu menggeser satu lampu ke tengah meja. Di bab 30 ia mengetuk pintu sebelum masuk.
+
+> I left a little room by the window. What would you put there?
+>
+> — Suara Lia · kalimat usulan
+
+- **1995 · 7** · Dua kuncir rendah. Seragam putih dan merah mengikuti model yang sudah ada. Ia duduk bertumpu pada tumit, Bunny terselip di siku.
+
+- **2000 · 12** · Kuncir tunggal, ujung rambut tidak rata. Handuk bersulam L. Di jendela Bandung, telapak tangannya mengikuti aliran titik hujan.
+
+- **2003 · 15** · Rambut sebahu, jepit bata kecil. Kaos longgar dan map sketsa. Ia mengukur sandaran kursi Ayah dengan rentang jari.
+
+- **2006 · 18** · Rambut dicepol asal dengan beberapa helai lepas. Kemeja biru pudar, tas kanvas, bekas grafit pada sisi tangan.
+
+- **2011 · 23** · Cepol rendah lebih rapi, kemeja gading dan celana longgar. Di lokasi kerja, kamera melihat punggung dan gulungan denah di lengannya.
+
+- **2016 · 28** · Sanggul rendah saat menikah. Tengkuk dan lipatan kain menjadi pusat foto. Di rumah, sweater krem kebesaran menutupi ujung jarinya.
+
+- **2018 · 30** · Cepol longgar dan lengan baju digulung sebelah. Tangan yang dulu menjepit penggaris kini menopang kepala bayi.
+
+- **2025 · 37** · Rambut sebahu diselipkan ke belakang telinga. Manset biru dan pensil yang lebih pendek. Ia menunggu di ambang pintu, lalu duduk sejajar dengan anaknya.
+
+## Han Seo-jun
+
+*Fotografer arsitektur · 1986 · Korea Selatan · Pria di kursi dekat jendela*
+
+![Wajah A dari depan di usia 25, 30, 33 dan 39 dengan poni ikal yang sama](seo-jun-front.png)
+
+![Ekspresi Seo-jun dalam album, dari senyum di Seoul hingga menjadi ayah](seo-jun-album.png)
+
+Palet · `#43292d` `#fff3dc` `#b97747` `#38536a` `#94aa98`
+
+Dalam foto bangunan, ia sengaja meninggalkan satu tanda bahwa ada manusia yang tinggal di sana. Pertama kali Lia melihat wajahnya, tanda itu adalah Seo-jun sendiri.
+
+**Daya tarik** Tampan, hangat, dan jahil. Ia sangat teliti ketika bekerja. Saat orang lain kaku di depan kamera, ia membuat dirinya sendiri terlihat konyol lebih dulu. Kegugupannya paling mudah terlihat ketika menyangkut Lia.
+
+**Wajah A · Seoul** Pipi berisi, dagu membulat, alis lembut dan ujung hidung bulat. Mata menyipit saat tertawa. Sudut bibir kiri naik lebih dulu, satu lesung pipi di kiri. Semua sisi mengacu ke tubuh Seo-jun, termasuk di foto cermin.
+
+**Rambut dan tubuh** Acuan A di semua usia. Belah tengah, dua ikal gelap menyentuh alis, sisi mengembang sampai telinga. Tubuh tinggi, ramping dan aktif. Bahu santai, satu kaki sering maju. Tinggi 185 cm hanya acuan proporsi. Wajah asli dan konsisten tanpa meniru aktor.
+
+> I tested the chair. Twice.
+>
+> — Suara Seo-jun · cetakan ketiga
+
+- **2011 · 25** · Wajah pertama yang terlihat jelas. Kemeja gading berlengan gulung, rambut jatuh ke dahi. Senyum kecil, kabel pemicu di tangan. Jangan munculkan potretnya sebelum cetakan ketiga di bab 17.
+
+- **2012–14 · 26–28** · Sweater rajut krem, tali kamera warna kulit, poni ikal tetap di alis. Ia membungkuk agar masuk bingkai. Saat bercanda matanya mencari reaksi Lia.
+
+- **2015 · 29** · Mantel biru tua. Saat melamar, genggaman kaku dan senyumnya belum lepas. Foto kepalanya terpotong karena ia salah mengatur kamera sendiri.
+
+- **2016 · 30** · Jas gelap, poni tetap berbelah dan ikal di dahi. Tertawa sambil berkaca-kaca ketika kain pengantin tersangkut di jasnya.
+
+- **2018–19 · 32–33** · Atasan katun, dua ikal di dahi. Mata sedikit lelah. Ia sering menaruh kamera untuk menggendong anak. Pertahankan senyum dan lesung pipi.
+
+- **2025 · 39** · Garis senyum halus, poni ikal tetap sama. Di foto terakhir ia memilih berada di belakang kamera. Sentuhannya ada pada cara ia membingkai dua orang dan satu kursi.
+
+## Lia dan Seo-jun
+
+*Dua cara melihat ruang · Dari satu kursi sampai meja yang dipakai berdua*
+
+Palet · `#526fa0` `#eed4aa` `#a5573d` `#73a48b`
+
+Lia mengosongkan ruangan agar bisa memikirkan tata letaknya. Seo-jun menunggu seseorang masuk supaya ia tahu di mana harus memotret. Keduanya perlu belajar kapan harus berhenti mengatur.
+
+**Pertemuan · bab 17** Mereka bertemu saat pemotretan proyek di Seoul. Lia membiarkan sebuah kursi di jendela. Semua cetakan datang melalui amplop studio. Baru cetakan ketiga memperlihatkan siapa yang mencoba kursi itu.
+
+**Perhatian kecil · bab 18–19** Ada busa kopi di bibirnya. Lia memilih mencetak foto sebelum ia sempat menghapusnya. Di halaman, Seo-jun mengatur kamera tiga kali supaya Lia juga ada di foto. Pemain bebas memilih cetakan yang dipajang.
+
+**Keputusan bersama · bab 20** Tawaran kerja Lia dan dua kalender berisi pekerjaan mereka muncul sebelum cincin. Seo-jun sudah menandai pekerjaan yang dapat ia bawa ke Jepang. Pemain paham bahwa keduanya ikut menentukan keputusan pindah.
+
+> I had one job.
+>
+> — Tulisan di balik foto lamaran
+
+- **Bab 21 · Menikah** · Foto resmi berdampingan dengan foto kain tersangkut kancing. Pilih salah satu untuk dinding. Yang lain tetap aman di album. Lihat keduanya untuk memahami permintaan ibu Seo-jun akan dua belas cetakan.
+
+- **Bab 22 · Berbagi** · Sweater krem milik Seo-jun terselip di antara pakaian Lia. Di sakunya ada tulisan “Please tell my jumper I miss it.” Kembalikan atau simpan dekat baju Lia. Keduanya sah.
+
+- **Bab 24 · Gesekan** · Lia merapikan studio untuk satu orang. Seo-jun diam-diam pindah ke lantai kamar mandi. Biarkan pemain melihat hasil cetak di lantai dulu, baru menemukan meja yang seluruhnya dipenuhi maket.
+
+- **Bab 25 · Jawaban** · Di dua kertas terpisah, keduanya menggambar kursi yang sama. Tepi kertas membentuk jendela utuh jika didekatkan. Pemain tetap boleh menyimpannya terpisah.
+
+- **Bab 27 · Orang tua** · Lia mengambil alih kamera ketika Seo-jun tertidur menggendong bayi. Ujung jari Lia menyentuh kepala bayi di pinggir bingkai. Kali ini orang yang biasanya memotret ikut dirawat.
+
+- **Bab 30 · Penutup** · Foto terakhir diambil dari ambang pintu. Seo-jun menyisakan ruang di kiri seperti pada cetakan proyek pertama. Ia menyesuaikan sudut kamera dengan posisi kursi yang dipilih anaknya.
+
+## Mom dan Dad
+
+*Orang tua Lia · Indonesia · Orang yang tahu isi kardus pertama*
+
+![Mom dan Dad pada 1995, 2016 dan 2025](parents.png)
+
+Palet · `#d9775f` `#f6d592` `#ecd0ca` `#73a48b` `#5b6871`
+
+Pekerjaan dinas Dad membuat keluarga beberapa kali pindah. Mom dan Dad punya cara berbeda untuk menyelamatkan hal-hal kecil yang Lia kira harus ditinggalkan.
+
+**Mom · menyimpan ukuran** Mom ingat detail melalui tangan. Ia menjahit, menandai handuk dan menyimpan pita ukur. Ia ingin Lia merasa aman, tetapi kadang mengemas terlalu banyak. Wajah bulat lembut, belahan rambut samping, tawa dengan kepala sedikit miring. Usulan warna koral dan krem.
+
+**Dad · menyimpan tempat** Dad mudah menjelaskan jarak dua kota, sulit mengatakan bahwa ia merasa bersalah. Ia menggeser kursi, menggambar panah, lalu duduk mendengarkan. Usulan kacamata persegi membulat, alis tebal dan kemeja biru kelabu. Jangan beri pangkat, seragam atau instansi tertentu.
+
+**Bagaimana mereka menulis** Mom memakai kalimat pendek, satu benda yang ia ingat, satu hal yang bisa dilakukan malam itu. Dad menulis lebih sedikit, huruf terpisah dan sketsa kecil di pinggir. Surat keduanya tidak boleh bisa saling ditukar begitu saja.
+
+> Perfect.
+>
+> — Dad · di balik denah ruang keluarga
+
+- **1995 · Yogyakarta** · Foto keluarga pertama menampilkan Mom dari samping ketika menjahit telinga Bunny. Dad mengambil fotonya. Tangan kecil Lia menahan kaki boneka. Ini usulan cetakan album, bukan tambahan wajib di kamar awal.
+
+- **2000 · Pindah** · Mom memindahkan garis tinggi anak ke pita kain. Dad menahan pita di kusen dengan ibu jarinya. Kenali orang tua dari cara mereka bekerja sebelum memperlihatkan potret penuh.
+
+- **2003–04 · Jakarta** · Potret lama Mom pada usia lima belas berada di belakang cermin lepas. Kuncirnya mirip Lia. Di ruang keluarga, kacamata Dad menindih sketsa kursi. Lipatan koran selalu menghadap keluar.
+
+- **2006–10 · Singapura** · Kunci rumah, catatan memasak dan paket saat kelulusan menjembatani jarak. Foto kiriman diambil di ruang keluarga Jakarta. Biarkan sedikit uban di pelipis, pertahankan bentuk wajah.
+
+- **2016 · Jepang** · Orang tua Lia datang makan. Dad mengajari Seo-jun cara melipat koran di bangku pintu. Mom mengabadikan mereka. Sisakan satu piring dengan makanan terakhir yang akan dibagi.
+
+- **2018–25 · Kakek nenek** · Tulisan “Grandma” muncul di surat untuk keluarga baru. Pita yang sama mendapat garis generasi berikutnya. Di foto jarak jauh, Mom masih memiringkan kepala saat tertawa, Dad masih memegang koran.
+
+## Anak Lia dan Seo-jun
+
+*Putri mereka · 2018 · Jepang · Ia ingin mencobanya sendiri*
+
+![Putri Lia dan Seo-jun dari bayi hingga usia tujuh tahun memeluk Bunny](daughter.png)
+
+Palet · `#f6d592` `#63b0b3` `#fff1d6` `#dc4c40`
+
+Anak ini tumbuh di rumah yang sudah lama diatur dengan teliti. Hal pertama yang ia ubah adalah tinggi gantungan. Hal terakhir adalah untuk siapa kursi kecil di samping ranjang itu disediakan.
+
+**Nama dan wajah** Nama belum diputuskan. Usulan nama kerja “Hana” hanya untuk diskusi. Pakai “anak Lia” dalam rencana produksi sampai disetujui. Wajah anak boleh terlihat. Usulan satu lesung pipi seperti ayahnya, dua kuncir pendek dan rambut gelap seperti ibu.
+
+**Kepribadian** Ingin tahu, terus mencoba, senang membuat pintu untuk benda kecil. Lia kecil menggambar yang ia lihat. Putrinya menggambar sesuatu yang belum ada, lalu mencoba membuatnya. Ia harus punya selera sendiri.
+
+**Bahasa gambar** Tanda khasnya lingkaran kuning yang ditambahkan pada sebuah gambar saat ia puas. Pada usia tiga tahun bentuknya masih terbuka. Di gambar terakhir lingkarannya menutup tepat di sekitar kursi Mom.
+
+> Mom sits here.
+>
+> — Catatan anak · bab 30
+
+- **2018 · Bayi** · Tangan mengepal, kepala ditopang, kaki sebesar sepasang kaus kaki kecil. Jangan menyederhanakan bayi menjadi anak SD dengan ukuran lebih kecil. Bunny tetap di rak dalam adegan bayi.
+
+- **2019 · 1 tahun** · Tangan menyentuh hidung Seo-jun ketika dia tertidur. Satu jepit kuning, rambut mulai panjang. Dalam foto berikutnya buku kain terbuka terbalik.
+
+- **2021 · 3 tahun** · Dua kuncir dan sandal kecil. Ia naik ke bangku untuk mencari handuk. Kamera setinggi mata anak memperlihatkan rak yang dulu terasa rendah bagi Lia.
+
+- **2022 · 4 tahun** · Ia melubangi sisi kardus untuk pintu Bunny. Tepi potong tidak rata. Gambar rumah pertamanya disimpan bersama denah pertama Lia tanpa menyamakan gaya gambar keduanya.
+
+- **2025 · 7 tahun** · Tahun pertama SD. Pilih momen setelah ulang tahun ketujuh. Rambut diikat sendiri, satu sisi lebih tinggi. Tangannya kini bisa menyeret kursi, menulis tiga kata dan memilih tempat Bunny.
+
+- **Sudut pandang** · Saat bab terakhir dimulai, tombol dan kontrol tetap akrab. Tangan kecil dalam foto dan tulisan Lia bertanda “Mom” memberi tahu pemain bahwa sekarang mereka mengatur kamar sebagai anaknya. Tidak perlu layar penjelasan.
+
+## Orang di luar rumah
+
+*Tokoh pendukung dan aturan potret · Siapa yang memegang kamera?*
+
+Palet · `#cc8454` `#fff1d6` `#526fa0` `#aac7af`
+
+Satu foto perlu punya alasan untuk diambil, seseorang yang memegang kamera, dan satu detail yang tetap bisa dikenali saat cetakannya hanya sebesar prangko di meja.
+
+**Teman SD · bab 04** Tetangga di Yogyakarta yang mencari pensil hijau di rumah lama Lia. Suaranya sedikit cerewet, suka mencoret kata yang salah. Dua anak berjinjit memandang keluar jendela. Foto tetap berarti meski hanya bagian tumit yang terlihat jelas.
+
+**Teman SMP · bab 06** Orang pertama yang menginap di Bandung. Tawanya membuat Lia berani berpose konyol. Pipi teman boleh mengintip di sela handuk, wajah Lia tetap tertutup. Mereka memakai handuk berbeda. Ini teman baru, bukan teman SD yang pindah bersamanya.
+
+**Keluarga dan teman dewasa** Teman kampus meninggalkan coretan singkat di pinggir foto. Ibu Seo-jun meminta dua belas cetakan foto pernikahan yang lucu. Beri tiap orang satu tindakan yang berkesan. Simpan nama, profesi dan kisah mereka sampai diperlukan.
+
+> I found the pencil in my own bag.
+>
+> — Contoh tulisan teman SD
+
+- **Aturan Lia** · Gunakan belakang kepala, punggung, bahu, tangan atau sudut pandang Lia. Jika bagian depan kepala masuk bingkai, seluruh wajah mesti tertutup secara wajar. Jangan buat wajah kosong, kabut atau coretan sensor.
+
+- **Pantulan** · Periksa cermin, kaca jendela, layar, lensa mengilap dan foto kecil di dalam foto. Di bab 18, kamera menutup wajah Lia sampai dagu. Hindari sudut profil yang memperlihatkan mata atau hidung.
+
+- **Potret keluarga** · Sebelum Seo-jun hadir, Mom, Dad, teman atau petugas studio bisa memotret. Setelah pertemuan, bedakan foto hasil kerja Seo-jun yang rapi dari jepretan Lia yang spontan. Jika semua masuk bingkai, pastikan ada pengatur waktu atau orang lain.
+
+- **Teknik ilustrasi** · Usulan potret ilustratif semi-realistis. Proporsi alami, cahaya hangat, tepi lembut, bayangan merah muda dan warna gading. Periksa foto dalam kamar pagi, malam dan saat diperbesar. Gunakan wajah orisinal.
+
+- **Keluarga lintas negara** · Bedakan tempat melalui rumah, cuaca dan benda yang sudah diteliti. Jangan menebak agama, bahasa sehari-hari, jabatan dinas, atau adat pernikahan berdasarkan asal keluarga.
+
+- **Album** · Foto keluarga dibuat khusus untuk cerita. Foto ruangan mengikuti susunan pemain. Jika sebuah cetakan turun dari dinding, ia kembali ke album. Urutan kemunculan potret harus tetap terjaga saat pemain membuka bab lama.
+
+## Benda yang mengenal mereka
+
+*Kelanjutan antarusia · Periksa kedua sisi setiap benda*
+
+Palet · `#ffeed6` `#c44640` `#559b8c` `#e79e46`
+
+Bekas pakai dan foto menceritakan waktu. Satu jahitan yang dikenali pemain lebih berguna daripada menambahkan lima aksesori baru.
+
+**Bunny · usia cerita 30 tahun** Ikuti bentuk model yang sudah disetujui, arah telinga yang tertekuk, pipi dan pita merah. Tahun 1995 ada jahitan Mom. Pada 2010 bulu sedikit kusam. Tahun 2025 Lia menambah jahitan di dekat benang lama. Jangan menukar sisi telinga demi komposisi.
+
+**Dua pita berbeda** Pita ukur kain menyimpan tinggi Lia dan anaknya. Pita merah adalah milik Bunny. Jika Mom mengirim pita pengganti di bab 15, pita merah lamanya boleh menjadi pembatas buku. Jika Bunny yang dikirim, pita lama tetap di lehernya.
+
+**Kursi dan mug** Kursi Ayah di Jakarta, kursi proyek Seoul dan kursi anak di Jepang terhubung secara cerita. Bentuk dan ukurannya boleh berbeda. Sebaliknya, mug biru bergambar Bunny adalah benda yang sama saat dipakai untuk pensil di studio.
+
+> Save him a corner of your pillow.
+>
+> — Mom · bab 01, kutipan surat yang sudah ada
+
+- **01 → 30 · Bunny** · Tentukan posisi terakhir dari pilihan pemain. Jika di bantal, anak berkata “I saved him the big half.” Jika di tempat lain, “She let me choose.” Keduanya memberi akhir yang sama.
+
+- **03 → 26 · Pita ukur** · Pertahankan urutan garis dan tahun setiap kota. Setelah Lia dewasa, Mom mencuci pita, tanda lama tetap terbaca. Letakkan garis bayi di sebelahnya agar dua generasi bisa dibandingkan.
+
+- **10 → 15 · Koper** · Jika Bunny masuk koper, Mom mengirim pita baru. Jika Bunny tinggal di rumah, Mom mengirim Bunny. Jangan menggandakan boneka. Pilihan lain yang ikut tersimpan ialah foto untuk portofolio di bab 15.
+
+- **17 → 27 · Kamera** · Bodi perak dan hitam, tali kulit warna cognac. Saat kamera yang sama terlihat di dalam foto, tunjukkan sumber pemotretan lain atau gunakan pantulan. Pada bab 27, Lia memegang kameranya.
+
+- **18 → 22 · Sweater** · Manset kanan dirajut ulang dengan benang sedikit lebih gelap. Di tubuh Seo-jun, ukuran pas. Saat dikenakan Lia, lengan hampir menutupi jarinya. Pemain boleh menyimpannya di sisi lemari mana saja.
+
+- **24 → 30 · Denah** · Garis Lia lurus, pensil tipis, sudut kertas terlipat. Garis anaknya tebal dan melengkung. Di atas kertas terakhir, bekas kursi terhapus satu kali sebelum digambar lebih dekat ke ranjang.
+
+## Dua jendela
+
+*Rencana gambar / Bab 01–06*
+
+Setiap baris adalah usulan satu momen. Beberapa cukup terlihat di ruangan tanpa foto tambahan.
+
+### 01 · Bunny di siku
+
+*1995 · Lia 7 / My First Room*
+
+Mom menjahit, Lia menahan kaki Bunny. Dad memotret dari samping. Gunakan sebagai foto album opsional, tanpa mengubah isi lima kardus pertama.
+
+### 02 · Denah pertama
+
+*1998 · Lia 10 / A House on Paper*
+
+Punggung Lia kecil dan tangan bergrafit. Di denah ada telinga panjang di sudut ranjang. Dad menyimpan gambar. Foto kamar tetap mengikuti pilihan pemain.
+
+### 03 · Tanda tinggi
+
+*2000 · Lia 12 / The Mark on the Wall*
+
+Tangan Dad menahan pita di kusen, Mom menyalin garis. Foto kedua menunjukkan benda yang dipilih Lia untuk dipangku. Jangan mengasumsikan ia memilih Bunny.
+
+### 04 · Dua tumit
+
+*2000 · Lia 12 / The Other Side of the Window*
+
+Kenangan Yogyakarta tiba di Bandung. Potret dari belakang memperlihatkan Lia dan teman SD berjinjit. Cetakan lama diselipkan ke buku, surat pensil hijau di belakangnya.
+
+### 05 · Huruf L
+
+*2000 · Lia 12 / Two Towels*
+
+Jari Lia menemukan sulaman pada satu dari dua handuk serupa. Jahitan Mom perlu terbaca dalam jarak dekat tanpa menambahkan penjelasan.
+
+### 06 · Malam menginap
+
+*2002 · Lia 14 / Somebody Stayed Over*
+
+Dua teman berkepala handuk di depan kamera Mom. Wajah Lia tertutup ujung kain secara wajar. Pisahkan foto ini dari teman SD dalam album.
+
+## Dari kursi ke koper
+
+*Rencana gambar / Bab 07–12*
+
+Setiap baris adalah usulan satu momen. Beberapa cukup terlihat di ruangan tanpa foto tambahan.
+
+### 07 · Garis baru
+
+*2003 · Lia 15 / The Biggest Room Yet*
+
+Pita tinggi badan kini memuat dua rumah lama. Foto dari belakang memperlihatkan rambut sebahu dan ujung penggaris sejajar kepala.
+
+### 08 · Foto di belakang cermin
+
+*2003 · Lia 15 / The Morning Queue*
+
+Potret remaja yang wajahnya jelas adalah Mom pada usia 15. Tulisan di sisi belakang mengungkap identitasnya. Periksa pantulan agar wajah Lia tetap tersembunyi.
+
+### 09 · Kursi Ayah
+
+*2004 · Lia 16 / Dad’s Chair*
+
+Lia memotret tangan Dad yang menunjuk posisi favoritnya di denah. Bingkai juga memuat lipatan koran dan lampu. Tulisan “Perfect.” ada di kertas.
+
+### 10 · Satu koper
+
+*2006 · Lia 18 / One Suitcase*
+
+Foto kelulusan diambil teman keluarga. Map gambar menutup wajah Lia. Mom dan Dad berdiri di kanan dan kirinya. Simpan pilihan koper untuk bab 11 dan 15.
+
+### 11 · Kunci cadangan
+
+*2006 · Lia 18 / One Key*
+
+Tangan Lia membuka saku koper. Telinga Bunny hanya boleh terlihat jika ia ikut. Jika tidak, tampakkan coretan Bunny dari Mom.
+
+### 12 · Nasi untuk tiga
+
+*2006 · Lia 18 / Rice for One*
+
+Gambar dari atas memperlihatkan nasi berlebih, satu piring dan sendok dari rumah. Terlihat manset biru Lia. Surat Mom disimpan di bawah panci yang masih dingin.
+
+## Tiga lembar foto
+
+*Rencana gambar / Bab 13–18*
+
+Setiap baris adalah usulan satu momen. Beberapa cukup terlihat di ruangan tanpa foto tambahan.
+
+### 13 · Hujan dan cucian
+
+*2007 · Lia 19 / Rain on the Laundry*
+
+Bingkai jepretan teman kampus berisi jemuran di studio. Foto angkatan yang basah di pinggirnya punya coretan teman. Lia tertutup map.
+
+### 14 · Kursi mini
+
+*2008 · Lia 20 / The Night Before Critique*
+
+Teman sekelas memotret Lia dari belakang saat menyusun maket. Pensil di mug Bunny dan kursi mini menautkan dua rumah masa kecil.
+
+### 15 · Paket kelulusan
+
+*2010 · Lia 22 / A Parcel from Home*
+
+Tampilkan salah satu dari dua isi paket. Cetakan dari ruang keluarga Jakarta menunjukkan kedua orang tua, diambil dengan pengatur waktu. Kursi Lia berada di luar bingkai.
+
+### 16 · Bangku di pintu
+
+*2010 · Lia 22 / The Front Step*
+
+Lia memotret kunci di bangku barunya untuk dikirim ke Dad. Jangan bocorkan wajah, nama di foto, atau barang milik Seo-jun sebelum bab berikutnya.
+
+### 17 · Cetakan ketiga
+
+*2011 · Lia 23 / One More Chair*
+
+01 ruang kosong, 02 kursi di jendela, 03 Seo-jun duduk tersenyum dengan kabel pemicu. Tiga foto memakai titik kamera yang sama. Potret ketiga adalah acuan wajah usia 25.
+
+### 18 · Kumis kopi
+
+*2012 · Lia 24 / Stay for Breakfast*
+
+Lia mengangkat kamera di depan cermin hingga seluruh wajahnya tersembunyi. Seo-jun membungkuk sambil tersenyum. Pastikan lesung pipi mengikuti pantulan.
+
+## Hidup berdua
+
+*Rencana gambar / Bab 19–24*
+
+Setiap baris adalah usulan satu momen. Beberapa cukup terlihat di ruangan tanpa foto tambahan.
+
+### 19 · Tiga percobaan
+
+*2014 · Lia 26 / A Little Patch of Sun*
+
+Pengatur waktu. Gambar kosong, ujung rambut, lalu dua orang tertawa. Bunga di depan Lia menutup seluruh wajah. Pilihan foto yang dibingkai tetap disimpan.
+
+### 20 · Gagal membingkai
+
+*2015 · Lia 27 / The Smallest Box*
+
+Cincin muncul setelah dua kalender kerja. Pemicu otomatis memotong kepala Seo-jun. Foto kedua hanya tangan dan cincin. Lelucon jatuh pada fotografernya.
+
+### 21 · Dua cetakan pernikahan
+
+*2016 · Lia 28 / Two Sets of Keys*
+
+Fotografer tamu mengambil foto formal dan foto kain tersangkut jas. Lia membelakangi kamera. Wajah Seo-jun jelas, senyum berair mata. Pilihan bingkai bebas.
+
+### 22 · Manset lama
+
+*2016 · Lia 28 / Which Side Is Yours?*
+
+Tangan Lia mencari catatan dalam sweater. Jahitan kontras tetap di manset kanan. Potret ini tidak menentukan di laci siapa sweater disimpan.
+
+### 23 · Bangku yang terpakai
+
+*2016 · Lia 28 / A Table for Four*
+
+Mom memotret Dad dan Seo-jun melipat koran di pintu masuk. Posisi bangku membayar kenangan gaji pertama, tujuh bab sebelumnya.
+
+### 24 · Lantai studio
+
+*2017 · Lia 29 / The Untidy Corner*
+
+Lia melihat cetakan yang digelar Seo-jun di lantai. Foto-foto kecilnya menampilkan Lia bekerja dari belakang. Periksa satu per satu saat diperbesar.
+
+## Dari dua jadi tiga
+
+*Rencana gambar / Bab 25–30*
+
+Setiap baris adalah usulan satu momen. Beberapa cukup terlihat di ruangan tanpa foto tambahan.
+
+### 25 · Dua gambar
+
+*2017 · Lia 29 / A Room Without a Name*
+
+Dua garis jendela bertemu saat kertas dirapatkan. Lia menggambar kursi dari atas. Seo-jun menggambar dari posisi orang yang akan memotret.
+
+### 26 · Garis pertama
+
+*2018 · Lia 30 / The Smallest Socks*
+
+Jari bayi menggenggam pita kain di tangan Lia dalam pengawasan orang tua. Bingkai memuat garis ibu dan anak, sementara Bunny berada di rak.
+
+### 27 · Pukul 03.14
+
+*2019 · Lia 31 / One Hand Free*
+
+Lia memotret dengan satu tangan. Seo-jun terlelap, tangan Lia menopang bayi di tepi bingkai. Jangan tambahkan kamera kedua tanpa alasan.
+
+### 28 · Dunia dari bawah
+
+*2021 · Lia 33 / I Can Reach It*
+
+Kamera turun setinggi anak tiga tahun. Dua kuncir pendek dan telinga Bunny terlihat di cermin rendah. Kaki meja lebih dominan daripada permukaannya.
+
+### 29 · Pintu kecil
+
+*2022 · Lia 34 / A House for Bunny*
+
+Anak menggambar pintu sendiri di rumah kardus Bunny. Tangan Lia menahan lipatan dinding. Foto gambar usia empat tahun disimpan bersama denah masa kecil Lia.
+
+### 30 · Kursi Mom
+
+*2025 · Lia 37 / Her First Room*
+
+Lia menjahit, lalu pemain menjadi anaknya. Foto kamar 1995 dan 2025 mengikuti kedua susunan asli. Seo-jun memotret dari pintu. Punggung Lia, buku terbuka, lalu denah anak dengan tulisan “Mom sits here.”
+
+## Dari cerita ke gambar
+
+*Rencana kerja · belum masuk produksi · Yang perlu dilihat bersama sebelum 30 bab dibuat*
+
+Palet · `#d9775f` `#73a48b` `#526fa0`
+
+Mulai dengan tiga momen paling berisiko. Jika tiga gambar ini terbaca tanpa keterangan, kita punya dasar untuk membuat keluarga yang sama selama tiga puluh tahun.
+
+**01 · Lia tanpa wajah** Buat satu lembar dengan Lia di jendela pada usia 7, 18 dan 37. Sudut kepala, rambut dan bentuk tangan berubah. Pertahankan bahu kiri sedikit terangkat dan gerak pensil. Uji dengan menutup semua tulisan. Apakah ini terasa seperti satu orang yang tumbuh?
+
+**02 · Wajah Seo-jun** Gunakan wajah A dari foto Seoul. Periksa keempat usia dari depan, lalu bandingkan ekspresi di album. Dua ikal tetap jatuh ke alis, termasuk pada hari pernikahan. Gunakan garis senyum dan uban tipis untuk usia 39.
+
+**03 · Dua generasi** Susun foto Lia tahun 1995 dan foto anaknya tahun 2025 di samping denah masing-masing. Hindari anak yang persis meniru ibunya. Bila pose, warna dan benda sama semua, beri anaknya pilihan yang berbeda. Akhiri dengan kursi Mom.
+
+> Siapa yang kamu kenali? Siapa yang memotret? Apa yang baru saja terjadi?
+>
+> — Tiga pertanyaan untuk penonton
+
+- **Lembar keluarga** · Bandingkan potret Mom dan Dad dalam tiga masa dengan putri Lia dalam lima usia. Selanjutnya, buat satu lembar perbandingan tinggi badan keluarga dan uji kemiripan di foto bersama.
+
+- **Ekspresi dan benda** · Seo-jun perlu wajah fokus, senyum tertahan, tawa penuh, gugup dan lelah. Lia memakai pose untuk rasa penasaran, rindu, gugup, lega dan bangga. Dokumentasikan dua sisi Bunny, pita, kamera, sweater dan tulisan tangan.
+
+- **Uji di kamar** · Coba potret kecil pada meja, sisi belakang foto di tangan dan satu halaman album. Lihat ukuran asli pada laptop dan layar ponsel mendatar, pagi dan malam. Periksa wajah, kontras, teks Inggris, serta arah pantulan.
+
+- **Uji cerita** · Minta orang baru mengurutkan foto tanpa tahun. Tanyakan kapan mereka sadar Lia menjadi ibu. Jika baru paham setelah membaca penjelasan, perbaiki aksi atau komposisi gambar terlebih dulu.
+
+- **Performa** · Gunakan ilustrasi datar untuk foto. Buka gambar tajam ketika diperlukan. Kurangi beban ruang pertama sebelum menambah model. Uji kelancaran dan sasaran 60 FPS di laptop biasa. Draf ini belum mengukur biaya aset baru.
+
+- **Status keputusan** · Lia, profesi, keluarga dan karakter Seo-jun mengikuti pilihan kreator. Rincian wajah, warna, gestur, nama anak, foto, kota dan kalender mengikuti usulan draf. Wajah A dipilih. Studi visual masih terpisah dari game.

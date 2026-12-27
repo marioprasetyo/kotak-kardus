@@ -25,6 +25,7 @@ Then open http://localhost:5173.
 | --- | --- |
 | [NOTES.md](NOTES.md) | What is in the game and what comes next |
 | [PLAN.md](PLAN.md) | The plan, step by step |
+| [Character Bible](docs/characters/README.md) | Family portraits and proposed album scenes for 30 chapters (Indonesian, story spoilers) |
 | [The design system](.claude/skills/kotak-kardus-design-system/SKILL.md) | The standard for everything you see, hear and touch |
 | [The map](.claude/skills/kotak-kardus-design-system/references/map.md) | Where everything is in the code |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How we work: branches, tests first, pull requests, versions |

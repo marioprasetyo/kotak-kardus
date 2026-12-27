@@ -1,6 +1,6 @@
 # Notes: where we are, and what comes next
 
-Updated 26 December 2026. To continue, in the same session or a new one in this folder, type:
+Updated 27 December 2026. To continue, in the same session or a new one in this folder, type:
 
 > Read NOTES.md and continue
 
@@ -8,7 +8,11 @@ Updated 26 December 2026. To continue, in the same session or a new one in this 
 
 ## The foundation
 
-This room is the foundation for the full game: a full story, from sign up to the ending. That is the goal you set on 26 December 2026. Sign up, the story after this room and the ending are not started.
+The Yogyakarta room is the playable prototype. Sign up and the later chapters have yet to be built.
+
+The [Character Bible](docs/characters/README.md) holds the family timeline, six reference sheets and proposed album moments for 30 chapters. It contains spoilers. Keep Lia's face out of view. Use Seo-jun's front view for his centre part and two curls down to the brows, including at the wedding. Use his album sheet for expressions.
+
+These references stay outside the game download. Next, try the first optional Bunny photo at album size and check that the action reads on a small screen. The illustrations have yet to be tested in the room.
 
 Everything is saved online at https://github.com/marioprasetyo/kotak-kardus. Anyone may look and learn from it, nobody but you may earn money with it.
 
