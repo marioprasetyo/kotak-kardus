@@ -78,6 +78,16 @@ Lia selalu memindahkan kursi sedikit ke arah jendela. Di rumah pertama ia ingin 
 
 ![Empat ekspresi dari depan, termasuk tawa saat menikah dan tatapan lembut ke bawah saat menjadi ayah](seo-jun-expressions.png)
 
+**Lima sudut · Seoul, 2011.** Pada usia 25, Seo-jun memakai kemeja gading dan tali kamera kulit. Dari kiri ke kanan, ia menghadap depan, serong ke kiri gambar, serong ke kanan gambar, profil kanan, lalu membelakangi kamera. Poni menyentuh alis, ikal menutupi bagian atas telinga, dan ujung rambut di tengkuk hampir menyentuh kerah. Profil dan tengkuk masih perlu ditinjau.
+
+![Lima sudut kepala Seo-jun dengan kemeja gading dan tali kamera yang sama](seo-jun-turnaround.png)
+
+**Delapan ekspresi.** Semua memakai usia 25 agar perubahan ekspresi mudah dibedakan dari perubahan usia. Dari kiri ke kanan, baris atas menunjukkan senyum kecil, fokus, jahil, dan tertawa. Baris bawah menunjukkan terkejut, gugup, lembut, dan tertidur. Saat gugup sebelum melamar, ujung dalam alis terangkat dan bibir merapat. Saat jahil, salah satu sudut bibir terangkat.
+
+![Delapan ekspresi Seo-jun dengan sudut, usia, dan kemeja yang sama](seo-jun-eight.png)
+
+Buka [pembanding sudut dan ekspresi](turnaround.html) di browser dari folder proyek. Simpan halaman bersama `seo-jun-front.png`, `seo-jun-turnaround.png`, dan `seo-jun-eight.png`. Pilih gambar atau tekan tombol panah untuk membandingkannya dengan potret 2011.
+
 Palet · `#43292d` `#fff3dc` `#b97747` `#38536a` `#94aa98`
 
 Dalam foto bangunan, ia sengaja meninggalkan satu tanda bahwa ada manusia yang tinggal di sana. Pertama kali Lia melihat wajahnya, tanda itu adalah Seo-jun sendiri.
@@ -480,7 +490,7 @@ Mulai dengan tiga momen paling berisiko. Jika tiga gambar ini terbaca tanpa kete
 
 **02 · Wajah Seo-jun** Gunakan wajah A dari foto Seoul. Periksa keempat usia dari depan, lalu bandingkan ekspresi di album. Dua ikal tetap jatuh ke alis, termasuk pada hari pernikahan. Gunakan garis senyum dan uban tipis untuk usia 39.
 
-**Usulan studi lima sudut.** Pakai potret depan tahun 2011 sebagai gambar pertama. Tambahkan serong kiri, serong kanan, profil, dan belakang. Sepanjang baris, pertahankan kemeja gading, senyum kecil, tinggi mata, dan arah cahaya. Ikuti letak belahan, ikal di atas telinga, dan garis rambut di tengkuk saat kepala berputar. Bentuk samping dan belakang masih perlu ditinjau.
+**Uji lima sudut.** Buka [lembar Seo-jun](#han-seo-jun). Bandingkan tinggi mata dan dagu dengan potret depan tahun 2011. Periksa garis hidung saat ia menoleh. Ikuti arah ikal dari pelipis ke belakang telinga, lalu periksa jarak ujung rambut dari kerah.
 
 **03 · Dua generasi** Susun foto Lia tahun 1995 dan foto anaknya tahun 2025 di samping denah masing-masing. Hindari anak yang persis meniru ibunya. Bila pose, warna dan benda sama semua, beri anaknya pilihan yang berbeda. Akhiri dengan kursi Mom.
 
