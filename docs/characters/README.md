@@ -1,6 +1,6 @@
 # A Little Piece of Home · Character Bible
 
-Kotak Kardus · Draf 02 · 1995–2025 · **Spoiler cerita**
+Kotak Kardus · Draf 05 · 1995–2025 · **Spoiler cerita**
 
 Panduan untuk ilustrasi. Prototipe yang bisa dimainkan saat ini mencakup kamar pertama di Yogyakarta.
 
@@ -95,6 +95,20 @@ Lia selalu memindahkan kursi sedikit ke arah jendela. Di rumah pertama ia ingin 
 ![Seo-jun berjalan, duduk dengan pemicu berkabel, dan membidik dengan kamera](seo-jun-action.png)
 
 Buka [pembanding sudut, ekspresi dan tubuh](turnaround.html#tubuh) di browser dari folder proyek. Simpan halaman bersama gambar di folder ini. Pilih pose atau tekan tombol panah. Gunakan **Detail tangan** untuk memeriksa genggaman. Garis bantu menunjukkan posisi bahu dan sabuk saat berdiri di kiri.
+
+**Busana · Bab 17–30.** Buka [pembanding busana](turnaround.html#busana). Pilih dua tahun, lalu tekan **Detail busana**. Coba bandingkan kamera di tahun 2011 dan 2025. Potongan baju, warna pendamping dan alas kaki masih berupa usulan.
+
+![Seo-jun memakai kemeja gading saat bekerja, sweater krem saat sarapan dan mantel biru tua saat melamar](seo-jun-wardrobe-early.png)
+
+- **2011 · Bab 17.** Kemeja gading dan tali kamera cokelat. Lepas talinya saat Seo-jun duduk untuk cetakan ketiga. Kamera berada di seberang kursi.
+- **2012 · Bab 18.** Jahitan cokelat di manset kanan sweater krem ada di kiri gambar saat ia menghadap kita. Balik posisinya pada foto cermin. Di bab 22, lengan sweater yang sama hampir menutup jari Lia.
+- **2015 · Bab 20.** Rajut merah bata terlihat di antara kerah mantel biru tua. Pertahankan dua warna itu di foto lamaran saat wajahnya terpotong.
+
+![Seo-jun dalam jas pengantin, baju rumah biru dan kemeja hijau zaitun](seo-jun-wardrobe-family.png)
+
+- **2016 · Bab 21.** Sematkan bunga putih di sisi kiri jas dekat dada. Letaknya sama pada kedua cetakan pernikahan.
+- **2019 · Bab 27.** Baju katun biru pudar dan kaus kaki krem. Tunjukkan lipatan lengan saat ia terlelap. Kamera ada di tangan Lia.
+- **2025 · Bab 30.** Kemeja hijau zaitun, kaus gading, dan kamera lama. Pakaian ini menjadi acuan untuk persiapan foto. Seo-jun tetap di belakang kamera pada foto penutup.
 
 Palet · `#43292d` `#fff3dc` `#b97747` `#38536a` `#94aa98`
 

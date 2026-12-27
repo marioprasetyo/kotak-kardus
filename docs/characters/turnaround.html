@@ -2,7 +2,7 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Han Seo-jun · Sudut, ekspresi dan postur · Kotak Kardus</title>
+<title>Han Seo-jun · Sudut, ekspresi, postur dan busana · Kotak Kardus</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f1e7;color:#3e3128;font:16px/1.55 system-ui,sans-serif}
@@ -79,6 +79,19 @@ footer span{max-width:70%}
 @media(max-width:880px){.body #portraits{max-width:370px}.body .thumb{display:none}.body #angles button{min-height:42px}}
 @media(max-width:480px){#switch button{font-size:12px;line-height:1.2}.body #angles button{font-size:clamp(9px,2.8vw,12px)}.body figcaption{font-size:14px}}
 @media(min-width:665px) and (max-height:540px) and (orientation:landscape){.body #portraits{max-width:77vh}.body .thumb{display:none}.body #angles button{min-height:36px}#tools{gap:4px}#tools label,#zoom{font-size:12px}}
+
+.wardrobe figcaption{text-align:center}
+.wardrobe.zoom .frame img{width:960%;left:var(--dx);top:var(--dy)}
+.wardrobe #angles{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wardrobe #angles button{min-height:40px}
+.wardrobe .frame,.wardrobe .thumb{aspect-ratio:400/1024}
+.wardrobe .frame img,.wardrobe .thumb img{width:384%}
+.wardrobe #portraits{max-width:min(480px,54vh)}
+.wardrobe.zoom #portraits{max-width:560px}
+.wardrobe .guide+.guide{top:52%}
+#compare{font:inherit;color:#245246;background:#fffdf8;border:1px solid #b4a188;border-radius:6px;padding:6px;cursor:pointer}
+@media(max-width:425px){.wardrobe #angles button{font-size:12px}.wardrobe.zoom figcaption{font-size:13px}}
+@media(min-width:665px) and (max-height:540px) and (orientation:landscape){.wardrobe figcaption{font-size:12px}.wardrobe #portraits{max-width:61vh}.wardrobe.zoom #portraits{max-width:100vh}}
 </style>
 <main>
 <header><strong>Kotak Kardus</strong><span id="stage">Studi karakter &nbsp; / &nbsp; 03</span><a id="full" href="seo-jun-turnaround.png" target="_blank" rel="noopener">Lihat lima sudut ↗</a></header>
@@ -90,9 +103,9 @@ footer span{max-width:70%}
 <div>
  <small>Seoul &nbsp; / &nbsp; 25 tahun</small>
  <h1>Han Seo-jun</h1>
- <div id="switch" role="group" aria-label="Studi"><button id="poses" aria-pressed="true">Lima sudut</button><button id="moods" aria-pressed="false">Ekspresi</button><button id="body" aria-pressed="false">Tubuh</button></div><div aria-live="polite"><h2 id="focus"></h2><p id="detail"></p></div>
+ <div id="switch" role="group" aria-label="Studi"><button id="poses" aria-pressed="true">Lima sudut</button><button id="moods" aria-pressed="false">Ekspresi</button><button id="body" aria-pressed="false">Tubuh</button><button id="wardrobe" aria-pressed="false">Busana</button></div><div aria-live="polite"><h2 id="focus"></h2><p id="detail"></p></div>
  <div id="angles" role="group" aria-label="Pilih sudut pandang"></div>
- <div id="tools"><button hidden id="zoom" aria-pressed="false">Detail tangan</button><label><input type="checkbox" id="guide"><span id="guidetext">Garis bantu mata dan dagu</span></label></div>
+ <div id="tools"><label hidden>Acuan kiri <select id="compare"></select></label><button hidden id="zoom" aria-pressed="false">Detail tangan</button><label><input type="checkbox" id="guide"><span id="guidetext">Garis bantu mata dan dagu</span></label></div>
 </div>
 </section>
 <footer><span id="remark">Arah kiri dan kanan mengikuti layar. Profil dan bentuk rambut di tengkuk masih berupa usulan.</span><a id="download" href="seo-jun-turnaround.png" download>Unduh lembar PNG ↓</a></footer>
@@ -122,6 +135,15 @@ const bodyViews = [
   [768,'Duduk','Menguji kursi di Seoul','Lengan kiri bersandar santai di kursi. Tangan kanan memegang pemicu berkabel untuk mengambil potret dirinya sendiri.',753,574],
   [1280,'Memotret','Menjaga kamera tetap datar','Ia mencondongkan tubuh dan menumpu pada dua kaki. Telapak kiri menyangga lensa, sementara jari kanan siap menekan tombol rana.',1193,151]
 ]
+// Figure centre, year, title, story, detail centre, chapter and detail label.
+const looks = [
+ [350,'2011','Cetakan ketiga','Kemeja gading, celana biru tua, tali kulit cokelat. Saat Seo-jun duduk di kursi dekat jendela, kamera ini sudah menghadapnya.',350,374,17,'Kamera'],
+ [766,'2012','Sarapan berdua','Perhatikan benang cokelat di manset kanan sweater krem. Empat tahun kemudian, Lia memakai sweater ini. Ujung lengannya nyaris menutupi jari Lia.',661,504,18,'Manset kanan'],
+ [1198,'2015','Lamaran yang terpotong','Rajut merah bata mengintip dari mantel biru tua. Saat kepala Seo-jun terpotong di foto lamarannya sendiri, dua warna ini masih terlihat.',1198,270,20,'Kerah mantel'],
+ [346,'2016','Dua cetakan pernikahan','Bunga putih disematkan di sisi kiri jas. Pertahankan posisinya di foto resmi dan saat kain gaun Lia tersangkut di jas Seo-jun.',383,231,21,'Bunga di jas'],
+ [768,'2019','Pukul 03.14','Lengan katun biru tersingkap sedikit. Seo-jun tertidur dengan kaus kaki masih terpasang. Kali ini Lia yang memegang kamera.',661,431,27,'Lengan katun'],
+ [1200,'2025','Di belakang kamera','Kemeja hijau zaitun dan tali kulit lama. Di foto terakhir, Seo-jun berdiri di balik kamera untuk membingkai Lia, anak mereka, dan satu kursi.',1200,371,30,'Kamera']
+]
 const byId = id => document.getElementById(id)
 const album = byId('portrait').dataset.sheet
 const expressionSheet = 'seo-jun-eight.png'
@@ -129,9 +151,34 @@ const front=document.querySelector('.source')
 const frontSheet=front.dataset.sheet
 const bodySheet='seo-jun-body.png'
 const actionSheet='seo-jun-action.png'
+const outfits=['seo-jun-wardrobe-early.png','seo-jun-wardrobe-family.png']
+const compare=byId('compare')
+looks.forEach(([,year],index)=>compare.add(new Option(year,index)))
+const caption=document.querySelector('figcaption')
+const era=document.querySelector('small')
+const initialEra=era.textContent
+function lookLabel(index){
+  const entry=looks[index]
+  return entry[1]+' · '+(document.body.classList.contains('zoom')?entry[7]:(entry[1]-1986)+' tahun')
+}
+function compareLook(){
+  const index=Number(compare.value)
+  position(front,index)
+  caption.textContent=lookLabel(index)
+  front.alt='Busana Seo-jun · '+looks[index][2]
+}
+compare.onchange=compareLook
 const initialRemark = byId('remark').textContent
 let views, current, buttons
 function position(image,index){
+  if(views===looks){
+    const [center,,,,x,y]=looks[index]
+    image.src=outfits[Math.floor(index/3)]
+    image.style.setProperty('--x',(50-center/4)+'%')
+    image.style.setProperty('--dx',(50-x*100/160)+'%')
+    image.style.setProperty('--dy',(50-y*100/160)+'%')
+    return
+  }
   if(views===bodyViews){
     // Each full figure uses a 512 px panel. The hand close-up uses 300 px.
     const [center,,,,x,y]=index<0?[350,null,null,null,340,543]:bodyViews[index]
@@ -150,45 +197,51 @@ function select(index){
   current=index
   const [,name,focus,detail]=views[index]
   position(byId('portrait'),index)
-  if(views===bodyViews)byId('full').href=byId('download').href=byId('portrait').src
+  if(views===bodyViews||views===looks)byId('full').href=byId('download').href=byId('portrait').src
   byId('portrait').alt='Seo-jun · '+name
-  byId('view').textContent=name
+  byId('view').textContent=views===looks?lookLabel(index):name
+  if(views===looks)era.textContent='Bab '+looks[index][6]+' / '+name+' / '+(name-1986)+' tahun'
   byId('focus').textContent=focus
   byId('detail').textContent=detail
   buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)))
 }
-function zoomHands(value){
+function zoomDetail(value){
   document.body.classList.toggle('zoom',value)
   byId('zoom').setAttribute('aria-pressed',String(value))
-  byId('zoom').textContent=value?'Lihat tubuh':'Detail tangan'
+  byId('zoom').textContent=value?'Lihat tubuh':views===looks?'Detail busana':'Detail tangan'
   byId('guide').parentElement.hidden=value
 }
 function show(next){
   views=next
-  const isMood=views===moods, isBody=views===bodyViews
+  const isMood=views===moods, isBody=views===bodyViews, isWardrobe=views===looks
   const src=isMood?expressionSheet:isBody?bodySheet:album
   document.body.classList.toggle('moods',isMood)
-  document.body.classList.toggle('body',isBody)
-  for(const [id,group] of [['moods',moods],['poses',poses],['body',bodyViews]]){
+  document.body.classList.toggle('body',isBody||isWardrobe)
+  document.body.classList.toggle('wardrobe',isWardrobe)
+  compare.parentElement.hidden=!isWardrobe
+  caption.textContent='Acuan 2011'
+  era.textContent=initialEra
+  for(const [id,group] of [['moods',moods],['poses',poses],['body',bodyViews],['wardrobe',looks]]){
     byId(id).setAttribute('aria-pressed',String(views===group))
   }
-  zoomHands(false)
-  byId('zoom').hidden=!isBody
-  byId('guidetext').textContent=isBody?'Garis bahu dan sabuk':'Garis bantu mata dan dagu'
+  zoomDetail(false)
+  byId('zoom').hidden=!isBody&&!isWardrobe
+  byId('guidetext').textContent=isWardrobe?'Garis bahu dan pergelangan':isBody?'Garis bahu dan sabuk':'Garis bantu mata dan dagu'
   front.alt=isBody?'Seo-jun berdiri dari depan':'Han Seo-jun dari depan pada 2011'
-  if(isBody)position(front,-1)
+  if(isWardrobe)compareLook()
+  else if(isBody)position(front,-1)
   else front.src=frontSheet
-  byId('stage').textContent='Studi karakter  /  '+(isBody?'05':isMood?'04':'03')
-  byId('full').textContent=isBody?'Lihat lembar pose ↗':isMood?'Lihat semua ekspresi ↗':'Lihat lima sudut ↗'
-  byId('remark').textContent=isBody?'Tinggi 185 cm menjadi acuan proporsi. Garis bantu mengikuti pose berdiri di kiri.':isMood?'Semua ekspresi memakai wajah usia 25. Untuk adegan setelah 2011, sesuaikan dengan usia Seo-jun saat itu.':initialRemark
-  if(!isBody)byId('full').href=byId('download').href=byId('portrait').src=src
-  byId('angles').setAttribute('aria-label',isBody?'Pilih pose':isMood?'Pilih ekspresi':'Pilih sudut pandang')
+  byId('stage').textContent='Studi karakter  /  '+(isWardrobe?'06':isBody?'05':isMood?'04':'03')
+  byId('full').textContent=isWardrobe?'Lihat lembar busana ↗':isBody?'Lihat lembar pose ↗':isMood?'Lihat semua ekspresi ↗':'Lihat lima sudut ↗'
+  byId('remark').textContent=isWardrobe?'Pilih tahun acuan di kiri, lalu gunakan tombol tahun atau panah untuk mengganti busana di kanan. Kiri dan kanan pakaian mengikuti tubuh Seo-jun.':isBody?'Tinggi 185 cm menjadi acuan proporsi. Garis bantu mengikuti pose berdiri di kiri.':isMood?'Semua ekspresi memakai wajah usia 25. Untuk adegan setelah 2011, sesuaikan dengan usia Seo-jun saat itu.':initialRemark
+  if(!isBody&&!isWardrobe)byId('full').href=byId('download').href=byId('portrait').src=src
+  byId('angles').setAttribute('aria-label',isWardrobe?'Pilih tahun di kanan':isBody?'Pilih pose':isMood?'Pilih ekspresi':'Pilih sudut pandang')
   buttons=views.map(([,name],index)=>{
     const button=document.createElement('button')
     const thumb=document.createElement('span')
     thumb.className='thumb'
     const image=new Image()
-    if(!isBody)image.src=src
+    if(!isBody&&!isWardrobe)image.src=src
     image.alt=''
     image.className='angle'
     position(image,index)
@@ -199,19 +252,31 @@ function show(next){
     return button
   })
   byId('angles').replaceChildren(...buttons)
-  select(isMood?5:isBody?2:3)
+  select(isWardrobe?1:isMood?5:isBody?2:3)
 }
 byId('moods').onclick=()=>show(moods)
 byId('poses').onclick=()=>show(poses)
 byId('body').onclick=()=>show(bodyViews)
-byId('zoom').onclick=()=>zoomHands(!document.body.classList.contains('zoom'))
+byId('wardrobe').onclick=()=>show(looks)
+byId('zoom').onclick=()=>{
+  zoomDetail(!document.body.classList.contains('zoom'))
+  if(views===looks){
+    caption.textContent=lookLabel(Number(compare.value))
+    byId('view').textContent=lookLabel(current)
+  }
+}
 byId('guide').onchange=e=>byId('portraits').classList.toggle('guided',e.target.checked)
 document.addEventListener('keydown',e=>{
-  if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey) return
+  if(e.target===compare||!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey) return
   e.preventDefault()
   select((current+(e.key==='ArrowRight'?1:-1)+views.length)%views.length)
   buttons[current].focus({preventScroll:true})
 })
-show(location.hash==="#tubuh"?bodyViews:location.hash==="#ekspresi"?moods:poses)
+function openStudy(){
+  const groups=new Map([['#busana',looks],['#tubuh',bodyViews],['#ekspresi',moods]])
+  show(groups.get(location.hash)||poses)
+}
+window.addEventListener('hashchange',openStudy)
+openStudy()
 </script>
 </html>
