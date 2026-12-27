@@ -10,9 +10,9 @@ Updated 27 December 2026. To continue, in the same session or a new one in this 
 
 The Yogyakarta room is the playable prototype. Sign up and the later chapters have yet to be built.
 
-The [Character Bible](docs/characters/README.md) holds the family timeline, six reference sheets and proposed album moments for 30 chapters. It contains spoilers. Keep Lia's face out of view. Use Seo-jun's front view for his centre part and two curls down to the brows, including at the wedding. Use his album sheet for expressions.
+The [Character Bible](docs/characters/README.md) holds the family timeline, six reference sheets and proposed album moments for 30 chapters. It contains spoilers. Keep Lia's face out of view. Use Seo-jun's front view for his centre part and two curls down to the brows, including at the wedding. His expression sheet uses the same head angle. Compare the same year on both sheets before drawing a new pose.
 
-These references stay outside the game download. Next, try the first optional Bunny photo at album size and check that the action reads on a small screen. The illustrations have yet to be tested in the room.
+These references stay outside the game download. The next proposed study shows Seo-jun at 25 from five angles, using the 2011 portrait as the starting point. For the first room, try the optional Bunny photo at album size and check that the action reads on a small screen. The illustrations have yet to be tested in the room.
 
 Everything is saved online at https://github.com/marioprasetyo/kotak-kardus. Anyone may look and learn from it, nobody but you may earn money with it.
 

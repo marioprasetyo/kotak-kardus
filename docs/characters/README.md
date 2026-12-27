@@ -70,9 +70,13 @@ Lia selalu memindahkan kursi sedikit ke arah jendela. Di rumah pertama ia ingin 
 
 *Fotografer arsitektur · 1986 · Korea Selatan · Pria di kursi dekat jendela*
 
+**Tampak depan.** Ini acuan bentuk wajah dan rambut untuk keempat usia. Bandingkan satu kolom pada kedua lembar dengan sudut kepala yang sama.
+
 ![Wajah A dari depan di usia 25, 30, 33 dan 39 dengan poni ikal yang sama](seo-jun-front.png)
 
-![Ekspresi Seo-jun dalam album, dari senyum di Seoul hingga menjadi ayah](seo-jun-album.png)
+**Ekspresi album.** Mulai dari potret tampak depan di tahun yang sesuai. Pertahankan belahan rambut, volume ikal di atas telinga, dan bentuk dagu. Saat tertawa pada 2016, pipinya naik. Pada 2019, tatapannya turun tanpa mengubah sudut kepala.
+
+![Empat ekspresi dari depan, termasuk tawa saat menikah dan tatapan lembut ke bawah saat menjadi ayah](seo-jun-expressions.png)
 
 Palet · `#43292d` `#fff3dc` `#b97747` `#38536a` `#94aa98`
 
@@ -475,6 +479,8 @@ Mulai dengan tiga momen paling berisiko. Jika tiga gambar ini terbaca tanpa kete
 **01 · Lia tanpa wajah** Buat satu lembar dengan Lia di jendela pada usia 7, 18 dan 37. Sudut kepala, rambut dan bentuk tangan berubah. Pertahankan bahu kiri sedikit terangkat dan gerak pensil. Uji dengan menutup semua tulisan. Apakah ini terasa seperti satu orang yang tumbuh?
 
 **02 · Wajah Seo-jun** Gunakan wajah A dari foto Seoul. Periksa keempat usia dari depan, lalu bandingkan ekspresi di album. Dua ikal tetap jatuh ke alis, termasuk pada hari pernikahan. Gunakan garis senyum dan uban tipis untuk usia 39.
+
+**Usulan studi lima sudut.** Pakai potret depan tahun 2011 sebagai gambar pertama. Tambahkan serong kiri, serong kanan, profil, dan belakang. Sepanjang baris, pertahankan kemeja gading, senyum kecil, tinggi mata, dan arah cahaya. Ikuti letak belahan, ikal di atas telinga, dan garis rambut di tengkuk saat kepala berputar. Bentuk samping dan belakang masih perlu ditinjau.
 
 **03 · Dua generasi** Susun foto Lia tahun 1995 dan foto anaknya tahun 2025 di samping denah masing-masing. Hindari anak yang persis meniru ibunya. Bila pose, warna dan benda sama semua, beri anaknya pilihan yang berbeda. Akhiri dengan kursi Mom.
 
