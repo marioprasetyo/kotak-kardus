@@ -86,7 +86,15 @@ Lia selalu memindahkan kursi sedikit ke arah jendela. Di rumah pertama ia ingin 
 
 ![Delapan ekspresi Seo-jun dengan sudut, usia, dan kemeja yang sama](seo-jun-eight.png)
 
-Buka [pembanding sudut dan ekspresi](turnaround.html) di browser dari folder proyek. Simpan halaman bersama `seo-jun-front.png`, `seo-jun-turnaround.png`, dan `seo-jun-eight.png`. Pilih gambar atau tekan tombol panah untuk membandingkannya dengan potret 2011.
+**Tubuh · Seoul, 2011.** Gunakan tiga tampak ini untuk membandingkan panjang lengan, lebar bahu dan tinggi sabuk. Tinggi 185 cm hanya acuan proporsi. Kemeja gading masuk ke celana panjang biru tua. Kedua lengan digulung di bawah siku. Usulan sepatu untuk hari kerja adalah sepatu kulit cokelat bertali.
+
+![Seo-jun berdiri dari depan, samping dan belakang tanpa kamera](seo-jun-body.png)
+
+**Saat bekerja.** Ia menahan kamera di perut saat melangkah. Ketika duduk di kursi dekat jendela pada bab 17, ia mengoperasikan kamera di luar bingkai dengan pemicu berkabel. Saat memotret dari belakang kamera, telapak kirinya menopang lensa dan tangan kanannya memegang badan kamera.
+
+![Seo-jun berjalan, duduk dengan pemicu berkabel, dan membidik dengan kamera](seo-jun-action.png)
+
+Buka [pembanding sudut, ekspresi dan tubuh](turnaround.html#tubuh) di browser dari folder proyek. Simpan halaman bersama gambar di folder ini. Pilih pose atau tekan tombol panah. Gunakan **Detail tangan** untuk memeriksa genggaman. Garis bantu menunjukkan posisi bahu dan sabuk saat berdiri di kiri.
 
 Palet · `#43292d` `#fff3dc` `#b97747` `#38536a` `#94aa98`
 
