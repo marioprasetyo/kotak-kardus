@@ -1,6 +1,6 @@
 # A Little Piece of Home · Character Bible
 
-Kotak Kardus · Draf 06 · 1995–2025 · **Spoiler cerita**
+Kotak Kardus · Draf 07 · 1995–2025 · **Spoiler cerita**
 
 Panduan untuk ilustrasi. Prototipe yang bisa dimainkan saat ini mencakup kamar pertama di Yogyakarta.
 
@@ -44,6 +44,34 @@ Bandingkan [1995](lia.html#1995) dan [2025](lia.html#2025). Lengan kanan yang du
 
 ![Delapan tampak belakang rambut Lia. Baris atas dari 1995 sampai 2006, baris bawah dari 2011 sampai 2025](lia-07b.png)
 
+**07C · Busana Lia.** [Buka lemari Lia](lia-busana.html). Bandingkan pakaian yang dibentangkan dengan cara Lia memakainya. Pilih **Lihat detail** untuk memperbesar bagian yang bercerita. Sembilan set ini menjadi acuan ilustrasi. Bentuk saku, sepatu dan aksesori tambahan masih berupa usulan.
+
+![Seragam SD, terusan denim dan kaus garis merah bata](lia-07c-1.png)
+
+- **1995 · Bab 01.** Kemeja putih, rok lipit merah dan sabuk mengikuti seragam di kamar pertama. Dua ikat merah menandai kuncir Lia.
+- **2000 · Bab 05.** Di Bandung, lengan kuning terlihat saat Lia membawa handuk bersulam L. Ikat rambutnya kini hijau.
+- **2003 · Bab 07.** Garis merah bata di kaus mengulang warna jepit. Ujung celana jin dilipat di atas sepatu merah.
+
+![Kemeja kuliah dan tas kanvas, pakaian arsitek dan punggung gaun pengantin](lia-07c-2.png)
+
+- **2006 · Bab 11.** Di Singapura, kemeja biru menutupi pinggul. Gulungan gambar menyembul dari tas di bahu kanan.
+- **2011 · Bab 17.** Di Seoul, kemeja gading terselip di pinggang. Gulungan denah pindah ke lengan kanan.
+- **2016 · Bab 21.** Gaun diperlihatkan dari belakang agar deretan kancing tetap terlihat di bawah kain tipis. Tangan kiri Lia mengangkat ujung gaun.
+
+![Sweater pinjaman, rajut rumah dan baju hijau bermanset biru](lia-07c-3.png)
+
+- **2016 · Bab 22.** Ujung pesan kecil terlihat di saku sweater pinjaman. Biarkan pemain memilih sisi lemari untuk menyimpannya.
+- **2018 · Bab 26.** Atasan krem Lia bertekstur halus, tanpa jahitan cokelat. Kaus kaki kuning ada di atas tumpukan pakaian di lengan kiri.
+- **2025 · Bab 30.** Manset kemeja biru tampak di bawah rajut hijau. Lia membawa buku di lengan kanan.
+
+**[Sweater pinjaman](lia-busana.html#2016-rumah) · Bab 18 dan 22.** Jahitan ada di manset kanan pemakai. Letaknya di kanan jika dilihat dari belakang dan di kiri saat pakaian dibentangkan menghadap kita. Mansetnya pas di pergelangan Seo-jun dan nyaris menutupi jari Lia.
+
+![Seo-jun memakai sweater pada 2012, Lia memakainya pada 2016 dan menemukan pesan kecil](lia-07c-4.png)
+
+**07D · Bahasa tubuh Lia.** [Lihat tiga adegan](lia.html#gerak). Ikuti tangan kanan Lia dari pensil di Jakarta ke tepi denah di Seoul, lalu ke halaman buku cerita di Yokohama. Sketsa kursi pada 2003 merupakan usulan untuk memperkenalkan minat Lia pada arsitektur.
+
+![Lia menggambar kursi Ayah, membuka denah, lalu membaca bersama anaknya dan Bunny](lia-07d.png)
+
 **Acuan rambut dan pakaian**
 
 ![Lia dari belakang, dari seragam SD hingga tas kuliah](lia-1995-2006.png)
@@ -68,7 +96,7 @@ Lia selalu memindahkan kursi sedikit ke arah jendela. Di rumah pertama ia ingin 
 
 - **2000 · 12** · Kuncir tunggal, ujung rambut tidak rata. Handuk bersulam L. Di jendela Bandung, telapak tangannya mengikuti aliran titik hujan.
 
-- **2003 · 15** · Rambut sebahu, jepit bata kecil. Kaos longgar dan map sketsa. Ia mengukur sandaran kursi Ayah dengan rentang jari.
+- **2003 · 15** · Rambut sebahu, jepit bata kecil. Kaus longgar dan map sketsa. Ia menggambar kursi Ayah di buku sketsa.
 
 - **2006 · 18** · Rambut dicepol asal dengan beberapa helai lepas. Kemeja biru pudar, tas kanvas, bekas grafit pada sisi tangan.
 

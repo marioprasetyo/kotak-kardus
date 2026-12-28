@@ -83,12 +83,24 @@ footer{border-top:1px solid var(--line);border-bottom:0;font-size:13px;color:#73
  .hair nav{position:static}.hair .story{flex-wrap:nowrap}.hair #moment{flex-basis:auto}
  .hair p{font-size:14px}#detail{width:32vh}
 }
+#clothes{padding:7px 12px;color:var(--forest);white-space:nowrap}
+#gerak{max-width:960px;margin:16px auto 0;padding:24px 0;border-top:1px solid var(--line)}
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+.scenes figure{margin:0}
+.scenes img{display:block;width:100%;aspect-ratio:1/2;object-fit:cover;margin-bottom:12px}
+.scenes figure:first-child img{object-position:left}
+.scenes figure:last-child img{object-position:right}
+.scenes small{margin-bottom:6px}
+@media(max-width:610px){.scenes{grid-template-columns:1fr;gap:28px;max-width:320px;margin:20px auto}}
+@media(max-width:430px){.mode button,#clothes{font-size:13px;padding:6px 9px}}
+@media(max-width:365px){.mode button,#clothes{padding:5px 6px;font-size:12px}}
+@media(min-width:611px) and (max-width:790px){.title{flex-wrap:wrap}}
 </style>
 <main>
 <header><b>Kotak Kardus</b><a href="turnaround.html#busana">Studi Seo-jun ↗</a></header>
 <div class="title">
  <div><small>Studi karakter &nbsp; / &nbsp; <span id="stage">07A</span> &nbsp; · &nbsp; 1995–2025</small><h1>Lia, <em>delapan usia</em></h1></div>
- <div class="mode" role="group" aria-label="Tampilan"><button id="color" aria-pressed="true">Warna</button><button id="ink" aria-pressed="false">Siluet</button><button id="hair" aria-pressed="false">Rambut</button></div>
+ <div class="mode" role="group" aria-label="Tampilan"><button id="color" aria-pressed="true">Warna</button><button id="ink" aria-pressed="false">Siluet</button><button id="hair" aria-pressed="false">Rambut</button><a href="lia-busana.html" id="clothes">Busana ↗</a></div>
 </div>
 <div id="strip"><div id="line" role="group" aria-label="Pilih usia Lia"></div></div>
 <section class="story">
@@ -96,7 +108,26 @@ footer{border-top:1px solid var(--line);border-bottom:0;font-size:13px;color:#73
  <div id="moment" aria-live="polite" aria-atomic="true"><div><small id="when"></small><h2></h2></div><p></p></div>
  <nav aria-label="Urutan usia"><button id="prev" aria-label="Usia sebelumnya">←</button><button id="next" aria-label="Usia berikutnya">→</button></nav>
 </section>
-<footer><span>Pilih tahun atau gunakan tombol panah. <span id="hint">Sejak usia 18 tahun, tinggi Lia dibuat tetap.</span></span><a href="lia-07a.png" download>Unduh ilustrasi PNG ↓</a></footer>
+<footer><span>Pilih tahun atau gunakan tombol panah. <span id="hint">Sejak usia 18 tahun, tinggi Lia dibuat tetap.</span></span><a href="#gerak">Bahasa tubuh Lia ↓</a><a href="lia-07a.png" download>Unduh ilustrasi PNG ↓</a></footer>
+<section id="gerak" aria-labelledby="gestures">
+ <small>Studi karakter &nbsp; / &nbsp; 07D · Bahasa tubuh Lia</small>
+ <h2 id="gestures">Kursi Ayah, denah rumah, buku cerita</h2>
+ <div class="scenes">
+  <figure>
+   <img loading="lazy" src="lia-07d.png" alt="Lia remaja memakai jepit merah. Di depannya ada kursi kayu dekat jendela.">
+   <figcaption><small>Jakarta · 2003</small>Lia menggambar kursi Ayah. Ujung pensilnya mengikuti garis kaki kursi.</figcaption>
+  </figure>
+  <figure>
+   <img loading="lazy" src="lia-07d.png" alt="Lia dengan cepol di tengkuk membungkuk di atas meja gambar.">
+   <figcaption><small>Seoul · 2011</small>Denahnya hampir terbuka penuh. Lia menahan tepi kertas yang menggulung kembali.</figcaption>
+  </figure>
+  <figure>
+   <img loading="lazy" src="lia-07d.png" alt="Lia duduk di sisi tempat tidur. Anaknya memangku Bunny dan menunjuk gambar rumah.">
+   <figcaption><small>Yokohama · 2025</small>Tangan Lia berhenti di tepi halaman. Anaknya masih ingin melihat rumah kecil itu.</figcaption>
+  </figure>
+ </div>
+ <a href="lia-07d.png" download>Unduh tiga adegan PNG ↓</a>
+</section>
 </main>
 <script>
 // The bounds and floor are in pixels of the original 2172 × 724 sheet.
@@ -156,6 +187,7 @@ function choose(i){
  index=(i+ages.length)%ages.length
  const [year,,,,,place,title,note]=ages[index]
  buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(index===j)))
+ get('clothes').href='lia-busana.html#'+year
  get('when').textContent=place+' · '+year+' · '+(year-1988)+' tahun'
  placeHead(detail,index)
  detail.alt='Lia · '+year+' · '+hair[index][0]
@@ -190,6 +222,7 @@ document.addEventListener('keydown',e=>{
  buttons[index].focus({preventScroll:true})
 })
 function fromYear(){
+ if(location.hash==='#gerak' && get('when').textContent)return
  const [year,view]=location.hash.slice(1).split('-')
  index=Math.max(0,ages.findIndex(([y])=>y===Number(year)))
  display(view==='rambut'?'hair':view==='siluet'?'ink':'color')
