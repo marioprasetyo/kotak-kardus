@@ -1,6 +1,6 @@
 # A Little Piece of Home · Character Bible
 
-Kotak Kardus · Draf 05 · 1995–2025 · **Spoiler cerita**
+Kotak Kardus · Draf 06 · 1995–2025 · **Spoiler cerita**
 
 Panduan untuk ilustrasi. Prototipe yang bisa dimainkan saat ini mencakup kamar pertama di Yogyakarta.
 
@@ -31,6 +31,20 @@ Panduan kreatif untuk 30 bab. Usia dan kejadian mengikuti draf cerita pertama. W
 ## Lia
 
 *Arsitek · 1988 · Indonesia · Kebiasaan kecil yang bertahan sejak usia tujuh tahun*
+
+**07A · Siluet Lia.** [Bandingkan delapan usia](lia.html) dari belakang. Pilih **Siluet** untuk menilai bentuk tanpa warna, lalu **Warna** untuk memeriksa detail. Gunakan panah untuk berpindah tahun.
+
+![Delapan usia Lia dari belakang, dari kuncir rendah dan Bunny hingga rambut sebahu dan buku cerita](lia-07a.png)
+
+Lantai yang sama memudahkan kita melihat Lia tumbuh. Pada lembar interaktif, tinggi Lia di usia 7, 12 dan 15 kira-kira 74%, 89% dan 96% dari tinggi dewasanya. Ini usulan proporsi gambar. Sejak umur 18, tinggi badannya tetap. Cepol dan sepatu bisa mengubah garis teratas sedikit.
+
+Bandingkan [1995](lia.html#1995) dan [2025](lia.html#2025). Lengan kanan yang dulu memeluk Bunny kini membawa buku ke kamar anaknya. Pada 2018, tumpukan pakaian bayi berpindah ke sisi kiri. Pertahankan sisi ini saat menggambar ulang dari belakang.
+
+**07B · Rambut Lia.** Buka [detail rambut](lia.html#2006-rambut). Amati tinggi ikatan saat Lia kuliah, bekerja, dan menjadi ibu. Ketika melihat Lia dari belakang, kuncir tahun 2000 jatuh ke kiri dan jepit tahun 2003 ada di kanan.
+
+![Delapan tampak belakang rambut Lia. Baris atas dari 1995 sampai 2006, baris bawah dari 2011 sampai 2025](lia-07b.png)
+
+**Acuan rambut dan pakaian**
 
 ![Lia dari belakang, dari seragam SD hingga tas kuliah](lia-1995-2006.png)
 

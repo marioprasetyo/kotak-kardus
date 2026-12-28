@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lia · Delapan usia · Kotak Kardus</title>
+<style>
+*{box-sizing:border-box}
+:root{--forest:#204f43;--red:#a34328;--line:#d6c2a6;--paper:#fcf6e9}
+body{margin:0;background:var(--paper);color:#432f27;font:16px/1.5 system-ui,sans-serif}
+main{width:min(92%,1340px);margin:auto;padding-bottom:18px}
+header,footer,.title,.story,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:16px 0;border-bottom:1px solid var(--line)}
+header b{font:bold 22px Georgia}
+a{color:var(--forest);text-underline-offset:4px;font-size:14px;font-weight:600}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit;padding:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+small{display:block;color:var(--red);font:bold 12px/1.4 system-ui;letter-spacing:.13em;text-transform:uppercase}
+.title{margin:24px 0 8px}
+h1,h2{font:normal clamp(32px,3.8vw,56px)/1.1 Georgia;color:var(--forest);margin:4px 0}
+h1 em{font-weight:400}
+.mode{display:flex;border:1px solid #bca890;border-radius:30px;padding:3px}
+.mode button{font-size:14px;font-weight:600;border-radius:24px;min-height:38px;padding:6px 18px}
+.mode [aria-pressed=true]{background:var(--forest);color:#fff9ec}
+#strip{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#cfb797 transparent}
+#line{display:grid;grid-template-columns:repeat(8,1fr);min-width:750px;margin:6px 0 8px}
+#line button{min-width:0;position:relative}
+#line button:focus-visible{outline-offset:-2px}
+.art{position:relative;display:block;aspect-ratio:300/750;overflow:hidden}
+.art img{position:absolute;max-width:none;pointer-events:none}
+.art:before{content:"";position:absolute;bottom:0;left:13%;width:74%;height:5%;background:radial-gradient(ellipse,#a07b473b,transparent 70%)}
+.ink img{filter:brightness(0) saturate(100%) invert(22%) sepia(12%) saturate(1164%) hue-rotate(113deg)}
+.year{display:block;position:relative;border-top:1px solid #b89973;padding:14px 0 1px;font:22px Georgia;color:var(--forest)}
+.year:before{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--paper);border:1px solid #a58157;top:-5px;left:calc(50% - 4.5px)}
+#line [aria-pressed=true] .year{font-weight:bold;color:var(--red)}
+#line button:hover .year{color:var(--red)}
+#line [aria-pressed=true] .year:before{background:var(--red);border-color:var(--red);box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--red)}
+.age{display:block;color:#755a45;font-size:14px}
+.story{border-top:1px solid var(--line);margin-top:15px;padding:20px 0;gap:4%}
+#moment{display:grid;align-items:center;grid-template-columns:minmax(230px,1fr) 1.85fr;gap:5%;flex:1}
+h2{font-size:clamp(24px,2.2vw,33px)}
+p{margin:0;max-width:65ch}
+nav button{width:44px;height:44px;color:var(--forest);border:1px solid #9a987b;border-radius:50%;font-size:23px}
+nav button:hover{background:#e8ebdc}
+footer{border-top:1px solid var(--line);border-bottom:0;font-size:13px;color:#735844}
+@media(max-width:880px){
+ main{width:94%}.title{margin-top:14px}.story{align-items:start;position:relative}
+ #moment{display:block}#moment div{padding-right:100px}nav{position:absolute;right:0;gap:6px}
+ p{margin-top:14px}header,footer{padding:12px 0}footer{flex-wrap:wrap}
+}
+@media(max-width:610px){
+ main{width:90%}.title{flex-wrap:wrap}header b{font-size:18px}small{font-size:10px}
+ #strip{margin:0 -5vw;padding:0 5vw;scroll-snap-type:x proximity;scroll-padding-inline:5vw}
+ #line{width:240vw;min-width:0}#line button{scroll-snap-align:center}.year{font-size:19px}
+ .story{padding:16px 0;margin-top:8px}.mode button{min-height:36px}
+}
+@media(min-width:435px) and (max-width:610px){#line{width:144vw}}
+@media(orientation:landscape) and (max-height:500px){
+ header{padding:6px 0}h1{font-size:26px}.title{margin:6px 0}
+ #line{width:auto;min-width:590px;max-width:165vh;margin:auto}.year{font-size:17px;padding-top:7px}
+ .age{font-size:12px}.story{margin-top:7px;padding:10px 0}
+}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ main{width:100%}header a,footer a,nav,.mode{display:none}#line{width:100%;min-width:0}#strip{overflow:visible}
+}
+
+#detail{position:relative;width:clamp(190px,20vw,300px);aspect-ratio:1;overflow:hidden;flex-shrink:0}
+.hair .art{aspect-ratio:1;background:#f7e3c6;margin:0 2px 6px}
+.hair .art:before{display:none}
+.hair .art img,#detail img{position:absolute;width:400%;max-width:none;left:var(--col);top:var(--row)}
+.hair #moment{display:block}
+.hair #moment p{margin-top:12px}
+.hair nav{align-self:center}
+@media(max-width:880px){
+ .hair nav{top:12px}.hair .story{flex-wrap:wrap;padding-top:10px}
+ #detail{margin:auto;width:min(66vw,235px)}
+ .hair #moment{flex-basis:100%}.hair #moment div{padding:0}
+}
+@media(max-width:430px){
+ .mode button{padding:6px 13px}.hair nav{position:static;margin:0 auto}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .hair nav{position:static}.hair .story{flex-wrap:nowrap}.hair #moment{flex-basis:auto}
+ .hair p{font-size:14px}#detail{width:32vh}
+}
+</style>
+<main>
+<header><b>Kotak Kardus</b><a href="turnaround.html#busana">Studi Seo-jun ↗</a></header>
+<div class="title">
+ <div><small>Studi karakter &nbsp; / &nbsp; <span id="stage">07A</span> &nbsp; · &nbsp; 1995–2025</small><h1>Lia, <em>delapan usia</em></h1></div>
+ <div class="mode" role="group" aria-label="Tampilan"><button id="color" aria-pressed="true">Warna</button><button id="ink" aria-pressed="false">Siluet</button><button id="hair" aria-pressed="false">Rambut</button></div>
+</div>
+<div id="strip"><div id="line" role="group" aria-label="Pilih usia Lia"></div></div>
+<section class="story">
+ <div id="detail" hidden><img src="lia-07b.png" alt=""></div>
+ <div id="moment" aria-live="polite" aria-atomic="true"><div><small id="when"></small><h2></h2></div><p></p></div>
+ <nav aria-label="Urutan usia"><button id="prev" aria-label="Usia sebelumnya">←</button><button id="next" aria-label="Usia berikutnya">→</button></nav>
+</section>
+<footer><span>Pilih tahun atau gunakan tombol panah. <span id="hint">Sejak usia 18 tahun, tinggi Lia dibuat tetap.</span></span><a href="lia-07a.png" download>Unduh ilustrasi PNG ↓</a></footer>
+</main>
+<script>
+// The bounds and floor are in pixels of the original 2172 × 724 sheet.
+// A single scale per figure preserves proportions. All stand on the same baseline.
+const ages=[
+ [1995,65,297,708,.915,'Yogyakarta','Bunny di siku','Dua kuncir rendah diikat pita merah. Lia memeluk Bunny di lengan kanan. Satu telinga Bunny menyembul di atas bahunya.'],
+ [2000,297,532,708,1,'Bandung','Handuk bersulam L','Dua kuncir berganti satu, diikat agak ke kiri. Tangan kanannya kini menjepit tumpukan handuk yang akan ia bawa ke kamar mandi.'],
+ [2003,532,770,708,1.01,'Jakarta','Garis pertama','Rambut sebahu ditahan jepit merah bata. Ujung penggaris mencuat dari map sketsa yang ia jepit di sisi kanan.'],
+ [2006,780,1043,709,1,'Singapura','Berangkat kuliah','Cepolnya tinggi dan sedikit berantakan. Tumit kanan terangkat saat ia melangkah, membawa gulungan gambar di tas kanvas.'],
+ [2011,1043,1261,711,1,'Seoul','Di lokasi proyek','Cepolnya turun ke tengkuk. Kini Lia membawa denah langsung di bawah lengan kanan. Kedua kakinya menapak saat ia menilai ruang.'],
+ [2016,1261,1557,711,1,'Jepang','Hari pernikahan','Bunga kecil menghiasi sanggul rendah. Tangan kirinya mengangkat tepi gaun agar ia bisa melangkah.'],
+ [2018,1557,1845,711,1,'Jepang','Kaus kaki pertama','Cepolnya longgar. Tubuhnya sedikit condong untuk menahan tumpukan baju bayi di lengan kiri, sepasang kaus kaki kecil di atasnya.'],
+ [2025,1845,2132,711,1,'Yokohama','Sebelum tidur','Rambut Lia kembali sebahu. Dulu ia membawa Bunny ke kamar sendiri. Kini ia membawa buku di lengan yang sama dan mengetuk pintu kamar anaknya.']
+]
+const get=id=>document.getElementById(id)
+const line=get('line'), strip=get('strip')
+const hair=[
+ ['Dua kuncir rendah','Dua ikat merah tepat di belakang telinga. Ujung kuncir melengkung di atas bahu dan menyentuh kerah seragam.'],
+ ['Satu ikat hijau','Kuncir tunggal jatuh ke kiri tengkuk. Ujung rambut yang bergelombang menutupi sebagian tali baju kodoknya.'],
+ ['Jepit merah bata','Ujung rambut berputar ke dalam di bahu. Jepit kecil dipasang di sisi kanan Lia, sedikit di atas telinga.'],
+ ['Cepol tinggi','Gulungan rambut menjulang di atas kepala. Beberapa helai terlepas di telinga dan tengkuk. Bandingkan dengan cepol tahun 2018.'],
+ ['Cepol di tengkuk','Di lokasi proyek, gulungan rambutnya rapat dan rendah. Ikuti lekuk bawah cepol yang berhenti di atas kerah kemeja.'],
+ ['Bunga kecil','Sanggulnya tetap rendah. Rangkaian bunga gading dan kain tipis membedakannya dari cepol kerja tahun 2011.'],
+ ['Cepol longgar','Simpul rambut turun sedikit dari posisi saat kuliah. Helai yang terlepas membentuk lengkungan kecil di kedua sisi leher.'],
+ ['Rambut sebahu','Gelombang di ujung rambut kembali seperti saat SMA. Kini rambutnya lebih lebat di sekitar bahu dan jepit merahnya sudah dilepas.']
+]
+const detail=get('detail').querySelector('img')
+const hint=get('hint').textContent
+let index=0,mode='color'
+function placeHead(image,i){
+ image.style.setProperty('--col',-(i%4)*100+'%')
+ image.style.setProperty('--row',i<4?'0%':'-100%')
+}
+const buttons=ages.map(([year,left,right,floor,scale],i)=>{
+ const button=document.createElement('button')
+ button.innerHTML='<span class="art"><img src="lia-07a.png" alt=""></span><span class="year">'+year+'</span><span class="age">'+(year-1988)+' tahun</span>'
+ const image=button.querySelector('img')
+ const head=new Image()
+ head.src=detail.getAttribute('src')
+ head.alt=''
+ head.hidden=true
+ placeHead(head,i)
+ image.after(head)
+ image.style.width=2172*scale/3+'%'
+ image.style.left=(50-(left+right)*scale/6)+'%'
+ image.style.bottom=(16-(724-floor)*scale)/7.5+'%'
+ image.style.clipPath='inset(0 '+(2172-right)*100/2172+'% 0 '+left*100/2172+'%)'
+ button.onclick=()=>choose(i)
+ line.append(button)
+ return button
+})
+function center(){
+ const el=buttons[index]
+ strip.scrollLeft=el.offsetLeft-line.offsetLeft+(el.offsetWidth-strip.clientWidth)/2
+}
+function choose(i){
+ index=(i+ages.length)%ages.length
+ const [year,,,,,place,title,note]=ages[index]
+ buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(index===j)))
+ get('when').textContent=place+' · '+year+' · '+(year-1988)+' tahun'
+ placeHead(detail,index)
+ detail.alt='Lia · '+year+' · '+hair[index][0]
+ document.querySelector('h2').textContent=mode==='hair'?hair[index][0]:title
+ document.querySelector('p').textContent=mode==='hair'?hair[index][1]:note
+ center()
+}
+function display(id){
+ mode=id
+ const close=id==='hair'
+ document.body.classList.toggle('hair',close)
+ line.classList.toggle('ink',id==='ink')
+ get('stage').textContent=close?'07B':'07A'
+ get('detail').hidden=!close
+ get('hint').textContent=close?'Tiap gaya rambut diperbesar agar mudah dibandingkan.':hint
+ document.querySelector('[download]').href=close?'lia-07b.png':'lia-07a.png'
+ for(const button of buttons){
+  const [body,head]=button.querySelectorAll('img')
+  body.hidden=close
+  head.hidden=!close
+ }
+ for(const key of ['color','ink','hair'])get(key).setAttribute('aria-pressed',String(id===key))
+ choose(index)
+}
+for(const key of ['color','ink','hair'])get(key).onclick=()=>display(key)
+get('prev').onclick=()=>choose(index-1)
+get('next').onclick=()=>choose(index+1)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||!['ArrowRight','ArrowLeft'].includes(e.key))return
+ e.preventDefault()
+ choose(index+(e.key==='ArrowRight'?1:-1))
+ buttons[index].focus({preventScroll:true})
+})
+function fromYear(){
+ const [year,view]=location.hash.slice(1).split('-')
+ index=Math.max(0,ages.findIndex(([y])=>y===Number(year)))
+ display(view==='rambut'?'hair':view==='siluet'?'ink':'color')
+}
+window.addEventListener('resize',center)
+window.addEventListener('hashchange',fromYear)
+fromYear()
+</script>
+</html>
