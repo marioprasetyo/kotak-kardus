@@ -574,3 +574,79 @@ header .paper { transition: opacity 0.25s; }
  .printButtons button,#letter #saveLetter{font-size:14px;padding:0 11px}
  #seePrint img{width:35px}
 }
+
+/* A cloth album with two paper leaves and an empty mount for the player's room. */
+header .paper:has(#openAlbum:not([hidden])) > img { display:none }
+#openAlbum { width:44px; height:44px; padding:0; background:none; border:0; border-radius:8px; box-shadow:none; color:#345b4e; font-size:11px }
+#openAlbum svg { width:30px; height:27px }
+.near #openAlbum { visibility:hidden }
+#photo { aspect-ratio:auto; max-height:36dvh; object-fit:contain }
+#savePhoto,#closeAlbum { width:auto; min-height:44px; border-radius:24px; padding:0 18px }
+#savePhoto { margin:24px auto 0; background:#fffdf2; color:#336456; border-color:#688c71 }
+#finish:has(~ #album[open]) { visibility:hidden }
+#album {
+  --edge:clamp(9px,1.7vw,18px);
+  width:min(980px,94vw,155dvh); padding:var(--edge) var(--edge) 0;
+  border:1px solid #26493c; border-radius:17px;
+  background:repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(#243d2f1a 0 1px,transparent 1px 4px),#376657;
+  box-shadow:inset 0 0 0 4px #ffffff15,0 5px #274538,0 18px 54px #24160fa6
+}
+#album::backdrop { background:#331e16ad }
+.pages { display:grid; grid-template-columns:1fr 1fr; position:relative; box-shadow:0 2px #dcbd8d,0 4px #fff2cf,0 6px #c79d70,0 10px 14px #162b2366; border-radius:8px }
+.pages::after { content:''; position:absolute; inset:0 46%; pointer-events:none; background:linear-gradient(90deg,transparent,#8d583323 43%,#6534174d 50%,#82543026 54%,transparent) }
+.leaf {
+  min-width:0; padding:clamp(12px,3.6dvh,35px) 9% clamp(16px,5dvh,42px); text-align:center;
+  background:linear-gradient(118deg,#fff9e9,#f8e7c8); border-radius:8px 2px 2px 8px
+}
+.leaf + .leaf { border-radius:2px 8px 8px 2px; background:linear-gradient(80deg,#f8e7c8,#fff9e9) }
+.leaf h2 { margin:4px 0 clamp(17px,4.6dvh,40px); font-size:clamp(20px,4.2dvh,36px) }
+.albumPrint,#emptyPage { width:100%; aspect-ratio:1.24; height:auto; border-radius:3px; transform:rotate(-3deg) }
+.albumPrint {
+  display:grid; grid-template-rows:minmax(0,1fr) auto; padding:3% 3% 0; position:relative;
+  border:0; background:#fffdf6; box-shadow:0 2px 3px #733b2440,0 6px 12px #67433036
+}
+#roomPrint,#emptyPage { transform:rotate(2deg) }
+.albumPrint::before {
+  content:''; width:32%; height:9%; position:absolute; top:-4%; left:34%; z-index:1;
+  transform:rotate(6deg); background:repeating-linear-gradient(45deg,#97bbaedb 0 6px,#add0c1df 6px 12px)
+}
+#roomPrint::before { transform:rotate(-6deg); background:repeating-linear-gradient(-45deg,#e7916dbd 0 6px,#f8b990d9 6px 12px) }
+.albumPrint img { width:100%; height:100%; min-height:0; object-fit:cover }
+#roomPrint img { object-fit:contain }
+.albumPrint .legend { font:400 clamp(15px,min(2.5vw,3.3dvh),25px)/1.5 Kalam,cursive; padding:1.8% 0 }
+.albumPrint .writing {
+  font:400 clamp(15px,min(2.3vw,3.25dvh),23px)/1.32 Kalam,cursive; color:#424b55; padding:6%;
+  min-height:0; width:100%; align-self:center; text-align:left; text-wrap:pretty
+}
+.writing em { display:block; text-align:right; font-style:normal }
+#emptyPage { display:grid; align-content:center; justify-items:center; border:2px dashed #ba987d88; color:#855541; padding:5% }
+#emptyPage svg { width:35%; color:#977957; transform:rotate(-6deg) }
+#emptyPage div { font:400 clamp(15px,2.7dvh,22px)/1.3 Kalam,cursive; margin-top:3% }
+#emptyPage small { font-size:clamp(12px,1.7dvh,15px); margin-top:2% }
+.albumFoot { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#fff9e9; padding:16px 1% 12px }
+#closeAlbum { background:#fff9e9; color:var(--ink) }
+@media (max-height:560px) and (orientation:landscape) {
+  #album { width:min(94vw,174dvh); --edge:9px }
+  .albumFoot { padding:10px 0 6px; font-size:12px }
+  .leaf { padding:9px 10% 14px }
+  .leaf h2 { margin:2px 0 14px; font-size:18px }
+  .albumPrint .writing { font-size:clamp(13px,3.8dvh,17px); line-height:1.2; padding:3% }
+  #finish[open] { grid-template-columns:1.15fr 1fr; gap:21px; width:min(98vw,780px); padding:14px 22px }
+  #finish h2 { font-size:24px; margin:2px 0 }
+  #finish p { font-size:14px; line-height:1.25; margin:6px 0 10px }
+  #rating { font-size:14px; justify-content:center }
+  #repack { margin-top:0 }
+  #savePhoto { margin-top:14px; font-size:13px }
+  .caption { margin:5px 0; font-size:14px }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .pages { grid-template-columns:1fr }
+  .leaf { padding:12px 12% 22px }
+  .leaf h2 { margin:2px 0 14px }
+  .pages::after { display:none }
+}
+@media (max-height:350px) and (orientation:landscape) {
+  #album { width:min(94vw,158dvh) }
+  .leaf { padding-block:7px 12px }
+}

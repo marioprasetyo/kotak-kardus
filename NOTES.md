@@ -1,6 +1,6 @@
 # Notes: where we are, and what comes next
 
-Updated 27 December 2026. To continue, in the same session or a new one in this folder, type:
+Updated 28 December 2026. To continue, in the same session or a new one in this folder, type:
 
 > Read NOTES.md and continue
 
@@ -53,6 +53,12 @@ You asked for a room that starts bare, so you make the bed yourself and hang eve
 The child's own mug came with the diary in the toy box: sky blue, with the toy bunny painted on it (one ear up, one hanging, a red bow), daisies all round, and a yellow rim and handle. It clinks when you put it on something hard. It is drawn 1.6 times its real size, so it holds its own beside the duck and the bus. (An older version, a green speckled enamel mug, is kept in commit `54eeee7` for the kitchen in PLAN.md.)
 
 There are 32 things in 5 boxes. Open any box first and choose **Dad’s photo** in the letter. Turn it over to read the note. **Frame on desk** adds a movable Blender frame outside the score. Pick it up and choose **Look closer** to read it again. Repacking returns the print to the letter.
+
+## Lia’s album
+
+Closing Mom’s first letter unlocks **Album** beside the chapter title. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment. Tap either photo to read the back.
+
+**Keep decorating** leaves the print alone. **View memory** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout still resets on reload.
 
 ## The design system
 
@@ -107,6 +113,6 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 - Lights: `fitShadow` in `src/look/lights.js` fits each light's shadow to the room. `eaves` in `src/room/bedroom.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `checks/verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.03 MB, 62 draw calls and 189,297 triangles while nothing changes, and 192 and 567,835 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.04 MB, 62 draw calls and 189,297 triangles while nothing changes, and 192 and 567,835 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

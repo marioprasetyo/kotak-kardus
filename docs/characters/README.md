@@ -57,6 +57,8 @@ Buka berurutan dengan tombol panah. Ketuk foto untuk membaca catatan di baliknya
 
 **07F · Foto di kamar pertama.** Buka kardus pertama, pilih **Dad’s photo** di surat Mom, lalu **Turn over** untuk membaca tulisan Dad. Pilih **Frame on desk** untuk memajangnya. Bingkai bisa dipindahkan dan tidak memengaruhi skor. Tujuh foto berikutnya hanya ada di galeri pengembangan cerita.
 
+**07G · Album di dalam game.** Setelah membaca surat Mom, buka **Album** di samping judul bab. Foto Dad ada di kiri. Halaman kanan menunggu foto kamar yang ditata pemain. Setelah semua barang mendapat tempat, pilih **Add to album**. Balik foto untuk membaca kenangan Lia. Foto kamar tersimpan di browser ini sampai pemain memilih **Replace album photo** atau menghapus data situs.
+
 ## Lia
 
 *Arsitek · 1988 · Indonesia · Kebiasaan kecil yang bertahan sejak usia tujuh tahun*

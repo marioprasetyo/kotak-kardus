@@ -5,6 +5,7 @@ export const $ = (s) => document.querySelector(s)
 export const modal = $('dialog'),
   note = $('#letter'),
   snapshot = $('#snapshot'),
+  album = $('#album'),
   finish = $('#finish')
 // The name beside the mouse, and the button that cuts tape or tears a pack.
 export const hover = $('#hover'),

@@ -1,5 +1,5 @@
 // The keyboard.
-import { modal, finish, note, snapshot, $ } from '../core/page.js'
+import { modal, finish, note, snapshot, album, $ } from '../core/page.js'
 import { play } from '../core/state.js'
 import { KINDS } from '../items/kinds.js'
 import { DRAWER } from '../room/zones.js'
@@ -8,7 +8,7 @@ import { quickHang, quickStore } from './quick.js'
 import { roomView } from '../camera/camera.js'
 
 window.onkeydown = (e) => {
-  if (modal.open || finish.open||snapshot.open||note.open||play.opening) return
+  if (modal.open || finish.open || snapshot.open || album.open || note.open || play.opening) return
   if (e.key.toLowerCase() === 'e') rotateToy()
   if (e.key.toLowerCase() === 'q') rotateToy(-1)
   if(play.active?.hung&&e.key.toLowerCase()==='h')quickHang()

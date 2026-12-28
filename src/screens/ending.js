@@ -7,6 +7,7 @@ import { belongings as items } from '../world.js'
 import { drop } from '../hand/hold.js'
 import { hush } from './hint.js'
 import { ending } from './score.js'
+import { offerPrint } from './album.js'
 
 const memory = $('#memory')
 
@@ -15,6 +16,9 @@ export function showMemory() {
   memory.hidden = false
   const score = items.filter(matched).length
   const photo = $('#photo')
+  const scale = Math.min(960 / canvas.width, 720 / canvas.height)
+  photo.width = Math.round(canvas.width * scale)
+  photo.height = Math.round(canvas.height * scale)
   photo.getContext('2d').drawImage(canvas, 0, 0, photo.width, photo.height)
   const rating = $('#rating')
   rating.innerHTML='<em>★</em> '+score+' / '+items.length+' favorite places'
@@ -25,6 +29,7 @@ export function showMemory() {
       : 'I could hear the fan ticking and the mango seller calling from the lane. My first evening in a room of my own.'
   hush()
   hover.hidden = true
+  offerPrint()
   finish.showModal()
 }
 memory.onclick = () => {
