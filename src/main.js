@@ -10,7 +10,8 @@ if (!document.createElement('canvas').getContext('webgl2')) {
   cannotPlay('This browser cannot show 3D games. Try the newest Chrome, Safari or Firefox.')
   throw new Error('WebGL 2 is not available')
 }
-await loadModels().catch((e) => {
+// Decode the same print the letter uses before warming up the room.
+await Promise.all([loadModels(), document.querySelector('#snapshot img').decode()]).catch((e) => {
   cannotPlay('Some boxes got lost on the way. Check your connection, then reload the page.')
   throw e
 })

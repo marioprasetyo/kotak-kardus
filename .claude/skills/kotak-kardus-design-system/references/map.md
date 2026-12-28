@@ -59,7 +59,7 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `items/clothes.js` | Clothes, shoes, socks |
 | | `items/study.js` | Fan, school bag, pencils, schoolbooks |
 | | `items/bedding.js` | Pillow, bolster, covers, and how they swell and drape |
-| | `items/decor.js` | Kite, calendar, lamp, bunny mug |
+| | `items/decor.js` | Kite, calendar, lamp, bunny mug and optional frame |
 | | `items/books.js` | What every book can do: stand and lie |
 | | `items/kinds.js` | `KINDS`: likes, buttons and keys per kind. `matched()` gives stars, `isHome()` counts |
 | | `items/pose.js` | Folding, unfolding, standing up, lying down |
@@ -92,6 +92,7 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `sound/sounds.js` | Sounds of things |
 | | `sound/music.js` | The tune, as notes |
 | `screens/`: words and buttons | `screens/hint.js` | The line of help: `say()` |
+| | `screens/keepsake.js` | The print in the letter, the note on its back, and the optional frame |
 | | `screens/actions.js` | Buttons for the thing in your hand |
 | | `screens/buttons.js` | Round buttons, settings |
 | | `screens/score.js` | Stars, count, are we done |

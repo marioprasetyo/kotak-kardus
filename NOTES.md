@@ -12,7 +12,7 @@ The Yogyakarta room is the playable prototype. Sign up and the later chapters ha
 
 The [Character Bible](docs/characters/README.md) holds the family timeline, twenty-one reference sheets and proposed album moments for 30 chapters. It contains spoilers. Keep Lia's face out of view. Use Seo-jun's front view for his centre part and two curls down to the brows, including at the wedding. Compare the same year on the front and album sheets before drawing a new pose.
 
-These references stay outside the game download. Open [Lia’s eight ages](docs/characters/lia.html) and switch between colour and silhouette. The viewer lines up her feet and proposes a common adult height from 18. Use [the hair study](docs/characters/lia.html#2006-rambut) for the different buns at 18, 23 and 30. Compare [nine outfits](docs/characters/lia-busana.html) with Lia wearing them, including both 2016 chapters. The borrowed sweater keeps its repair on the wearer’s right cuff. In [three scenes](docs/characters/lia.html#gerak), Lia sketches her father’s chair, unrolls a plan and reads with her daughter. The [family album](docs/characters/album.html) previews eight prints from six chapters, with proposed notes on the back. Open the overview to check the small prints. The sewing scene comes before the last bedtime scene. These proportions are for the illustrations only. Open [Seo-jun's studies](docs/characters/turnaround.html#tubuh) locally to compare his head angles, expressions and full-length poses at 25. Compare [six outfits](docs/characters/turnaround.html#busana) from 2011 to 2025. Review the camera hardware across both years. For the first room, try the optional Bunny photo at album size and check that the action reads on a small screen. The illustrations have yet to be tested in the room.
+Only the 1995 print is in the game download. Open [Lia’s eight ages](docs/characters/lia.html) and switch between colour and silhouette. The viewer lines up her feet and proposes a common adult height from 18. Use [the hair study](docs/characters/lia.html#2006-rambut) for the different buns at 18, 23 and 30. Compare [nine outfits](docs/characters/lia-busana.html) with Lia wearing them, including both 2016 chapters. The borrowed sweater keeps its repair on the wearer’s right cuff. In [three scenes](docs/characters/lia.html#gerak), Lia sketches her father’s chair, unrolls a plan and reads with her daughter. The [family album](docs/characters/album.html) previews eight prints from six chapters, with proposed notes on the back. Open the overview to check the small prints. The sewing scene comes before the last bedtime scene. These proportions are for the illustrations only. Open [Seo-jun's studies](docs/characters/turnaround.html#tubuh) locally to compare his head angles, expressions and full-length poses at 25. Compare [six outfits](docs/characters/turnaround.html#busana) from 2011 to 2025. Review the camera hardware across both years. Dad took the photo at the sewing table in the old house before the move. Mom enclosed the print with her letter dated 16 July. Only take a picture of the new bedroom after the player arranges it. In 2025 the second repair takes place in the living room before the child moves into her own room.
 
 Everything is saved online at https://github.com/marioprasetyo/kotak-kardus. Anyone may look and learn from it, nobody but you may earn money with it.
 
@@ -52,7 +52,7 @@ You asked for a room that starts bare, so you make the bed yourself and hang eve
 
 The child's own mug came with the diary in the toy box: sky blue, with the toy bunny painted on it (one ear up, one hanging, a red bow), daisies all round, and a yellow rim and handle. It clinks when you put it on something hard. It is drawn 1.6 times its real size, so it holds its own beside the duck and the bus. (An older version, a green speckled enamel mug, is kept in commit `54eeee7` for the kitchen in PLAN.md.)
 
-There are 32 things in 5 boxes now.
+There are 32 things in 5 boxes. Open any box first and choose **Dad’s photo** in the letter. Turn it over to read the note. **Frame on desk** adds a movable Blender frame outside the score. Pick it up and choose **Look closer** to read it again. Repacking returns the print to the letter.
 
 ## The design system
 
@@ -89,7 +89,7 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 
 ## What comes next
 
-1. The room is full. Make it lighter before the next item, however small: triangles are at 95% (189,900 of 200,000), and a picture that redraws the shadows is heavy (569,600; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
+1. The room is full. Make it lighter before the next item, however small: triangles are at 95% (189,297 of 200,000), and a picture that redraws the shadows is heavy (567,835; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
 2. Then new items, one at a time.
 3. A second room needs an invisible step first: the description of this room moves out of the engine into its own file, and rooms load one at a time.
 
@@ -107,6 +107,6 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 - Lights: `fitShadow` in `src/look/lights.js` fits each light's shadow to the room. `eaves` in `src/room/bedroom.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `checks/verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 8.9 MB, 60 draw calls and 189,900 triangles while nothing changes, and 186 and 569,600 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.03 MB, 62 draw calls and 189,297 triangles while nothing changes, and 192 and 567,835 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

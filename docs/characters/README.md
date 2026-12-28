@@ -37,12 +37,12 @@ Buka berurutan dengan tombol panah. Ketuk foto untuk membaca catatan di baliknya
 
 | Cetakan | Bab | Yang terlihat |
 | --- | --- | --- |
-| 1 | 01 | Dad memotret Lia yang ikut memegangi Bunny ketika Mom menjahit telinganya. |
-| 2 | 14 | Teman kuliah Lia memotret kursi kecil di dalam maket. Di sampingnya ada mug Bunny. |
-| 3–5 | 17 | Dari posisi kamera yang sama di Seoul, ruangan terisi sedikit demi sedikit. Nama fotografer baru muncul di balik cetakan ketiga dari studio. |
+| 1 | 01 | Dad memotret Mom menjahit telinga Bunny di meja jahit rumah lama. Lia memegangi Bunny. |
+| 2 | 14 | Teman kuliah Lia memotret kursi kecil di dalam maket. Mug bergambar Bunny tetap ada sekalipun bonekanya tertinggal di Indonesia. |
+| 3–5 | 17 | Seo-jun memotret ruang kosong dan kursi dari sudut yang sama. Ia memakai kabel pemicu untuk potret dirinya. Namanya baru muncul di balik cetakan ketiga. |
 | 6 | 21 | Seorang tamu menangkap tawa Seo-jun di hari pernikahannya. |
-| 7 | 26 | Putri Lia menggenggam pita ukur keluarga. |
-| 8 | 30 | Seo-jun memotret Lia menjahit telinga yang sama. Sekarang putrinya yang membantu. |
+| 7 | 26 | Pada minggu pertama di rumah, Seo-jun memotret putrinya menggenggam pita ukur Mom. |
+| 8 | 30 | Malam sebelum putrinya mendapat kamar sendiri, Seo-jun memotret Lia menjahit telinga Bunny di ruang keluarga. Kali ini putrinya yang membantu. |
 
 <details>
 <summary>Lihat kedua lembar ilustrasi asli · spoiler</summary>
@@ -53,7 +53,9 @@ Buka berurutan dengan tombol panah. Ketuk foto untuk membaca catatan di baliknya
 
 </details>
 
-Catatan di balik foto masih berupa usulan. Pada bab 30, foto jahitan mendahului adegan buku cerita dan denah anak. Posisi akhir Bunny dan kursi tetap mengikuti pilihan pemain.
+**Urutan cerita.** Pemain hanya bisa menemukan cetakan setelah ada yang memotret, mencetak, dan menyimpannya. Foto keluarga yang sudah ada saat pindahan tidak boleh memperlihatkan hasil penataan kamar baru. Foto kamar diambil setelah pemain selesai dan mengikuti letak benda yang mereka pilih. Pada bab 30, adegan menjahit mendahului buku cerita dan denah anak.
+
+**07F · Foto di kamar pertama.** Buka kardus pertama, pilih **Dad’s photo** di surat Mom, lalu **Turn over** untuk membaca tulisan Dad. Pilih **Frame on desk** untuk memajangnya. Bingkai bisa dipindahkan dan tidak memengaruhi skor. Tujuh foto berikutnya hanya ada di galeri pengembangan cerita.
 
 ## Lia
 
@@ -255,7 +257,7 @@ Pekerjaan dinas Dad membuat keluarga beberapa kali pindah. Mom dan Dad punya car
 >
 > — Dad · di balik denah ruang keluarga
 
-- **1995 · Yogyakarta** · Foto keluarga pertama menampilkan Mom dari samping ketika menjahit telinga Bunny. Dad mengambil fotonya. Tangan kecil Lia menahan kaki boneka. Ini usulan cetakan album, bukan tambahan wajib di kamar awal.
+- **1995 · Yogyakarta** · Dad memotret Mom dan Lia di meja jahit rumah lama. Tangan kecil Lia menahan kaki Bunny. Pemain boleh memajang foto ini atau menyimpannya bersama surat Mom.
 
 - **2000 · Pindah** · Mom memindahkan garis tinggi anak ke pita kain. Dad menahan pita di kusen dengan ibu jarinya. Kenali orang tua dari cara mereka bekerja sebelum memperlihatkan potret penuh.
 
@@ -369,7 +371,7 @@ Setiap baris adalah usulan satu momen. Beberapa cukup terlihat di ruangan tanpa 
 
 *1995 · Lia 7 / My First Room*
 
-Mom menjahit, Lia menahan kaki Bunny. Dad memotret dari samping. Gunakan sebagai foto album opsional, tanpa mengubah isi lima kardus pertama.
+Dad memotret di rumah lama beberapa hari sebelum pindah. Ia menulis di balik cetakannya. Mom menyelipkan foto itu bersama surat bertanggal 16 Juli 1995. Isi lima kardus tetap sama.
 
 ### 02 · Denah pertama
 
@@ -543,7 +545,7 @@ Dua garis jendela bertemu saat kertas dirapatkan. Lia menggambar kursi dari atas
 
 *2018 · Lia 30 / The Smallest Socks*
 
-Jari bayi menggenggam pita kain di tangan Lia dalam pengawasan orang tua. Bingkai memuat garis ibu dan anak, sementara Bunny berada di rak.
+Jari bayi menggenggam pita kain di tangan Lia dalam pengawasan orang tua. Seo-jun mengambil foto dari dekat. Garis tinggi badan Lia dan putrinya tidak perlu terlihat berdampingan.
 
 ### 27 · Pukul 03.14
 
@@ -567,7 +569,7 @@ Anak menggambar pintu sendiri di rumah kardus Bunny. Tangan Lia menahan lipatan 
 
 *2025 · Lia 37 / Her First Room*
 
-Lia menjahit, lalu pemain menjadi anaknya. Foto kamar 1995 dan 2025 mengikuti kedua susunan asli. Seo-jun memotret dari pintu. Punggung Lia, buku terbuka, lalu denah anak dengan tulisan “Mom sits here.”
+Seo-jun memotret Lia menjahit di ruang keluarga malam sebelum putrinya mendapat kamar sendiri. Esoknya pemain menjadi anaknya. Foto kamar 1995 dan 2025 mengikuti kedua susunan asli. Seo-jun memotret dari pintu. Punggung Lia, buku terbuka, lalu denah anak dengan tulisan “Mom sits here.”
 
 ## Dari cerita ke gambar
 
@@ -597,6 +599,6 @@ Mulai dengan tiga momen paling berisiko. Jika tiga gambar ini terbaca tanpa kete
 
 - **Uji cerita** · Minta orang baru mengurutkan foto tanpa tahun. Tanyakan kapan mereka sadar Lia menjadi ibu. Jika baru paham setelah membaca penjelasan, perbaiki aksi atau komposisi gambar terlebih dulu.
 
-- **Performa** · Gunakan ilustrasi datar untuk foto. Buka gambar tajam ketika diperlukan. Kurangi beban ruang pertama sebelum menambah model. Uji kelancaran dan sasaran 60 FPS di laptop biasa. Draf ini belum mengukur biaya aset baru.
+- **Performa** · Gunakan ilustrasi datar untuk foto. Buka gambar tajam ketika diperlukan. Kurangi beban ruang pertama sebelum menambah model. Uji kelancaran dan sasaran 60 FPS di laptop biasa. Uji setiap foto baru bersama seluruh isi kamar.
 
-- **Status keputusan** · Lia, profesi, keluarga dan karakter Seo-jun mengikuti pilihan kreator. Rincian wajah, warna, gestur, nama anak, foto, kota dan kalender mengikuti usulan draf. Wajah A dipilih. Studi visual masih terpisah dari game.
+- **Status keputusan** · Lia, profesi, keluarga dan karakter Seo-jun mengikuti pilihan kreator. Rincian wajah, warna, gestur, nama anak, foto, kota dan kalender mengikuti usulan draf. Wajah A dipilih. Baru cetakan tahun 1995 yang masuk ke game.

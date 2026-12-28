@@ -35,7 +35,7 @@ const slow = [
   ['whole game, start to finish', js('checks/verify.mjs')], ['bed, covers, walls, lamp', js('checks/bed.mjs')], ['dragging and storing', js('checks/drag.mjs')],
   ['sorting books', js('checks/books.mjs', 'mouse', 'shelf')], ['sorting books by finger', js('checks/books.mjs', 'finger', 'still')],
   ['no freeze the first time', js('checks/late.mjs')], ['small phone', js('checks/touch.mjs', 't', 'small')], ['phone', js('checks/touch.mjs', 't', 'wide')],
-  ['tablet upright', js('checks/touch.mjs', 't', 'tablet')], ['tablet sideways', js('checks/touch.mjs', 't', 'tabletWide')], ['pictures of everything', js('checks/items.mjs', 'items')], ['music level', js('checks/music.mjs')],
+  ['tablet upright', js('checks/touch.mjs', 't', 'tablet')], ['tablet sideways', js('checks/touch.mjs', 't', 'tabletWide')], ['pictures of everything', js('checks/items.mjs', 'items')], ['music level', js('checks/music.mjs')], ['framed photo', js('checks/keepsake.mjs')],
 ]
 const alone = [['steady camera', js('checks/closeup.mjs')], ['speed', js('checks/full.mjs')]]
 const results = [], show = (r, note = '') => { results.push(r); console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.time} s)${note}`); if (!r.ok) console.log(r.text.split('\n').filter((l) => /FAIL|STOPPED|OVERLAP|Error|PAGEERROR|CONSOLE/.test(l)).slice(0, 6).map((l) => '       ' + l.trim().slice(0, 170)).join('\n')) }

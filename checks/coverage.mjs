@@ -12,6 +12,7 @@ import { page, percent, total } from './report.mjs'
 const LEAST = 95
 const PLAYERS = [
   ['the whole game, start to finish', 'verify.mjs'], ['dragging and storing', 'drag.mjs'], ['bed, covers, walls, lamp', 'bed.mjs'],
+  ['framed photo', 'keepsake.mjs'],
   ['sorting books', 'books.mjs', 'mouse', 'shelf'], ['sorting books by finger', 'books.mjs', 'finger', 'still'],
   ['small phone', 'touch.mjs', 't', 'small'], ['phone', 'touch.mjs', 't', 'wide'], ['tablet upright', 'touch.mjs', 't', 'tablet'], ['tablet sideways', 'touch.mjs', 't', 'tabletWide'],
 ]

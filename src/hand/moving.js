@@ -144,7 +144,7 @@ function fly(t, dt) {
 }
 
 // Large things are packed a little smaller, so that they fit under the flaps. They grow while they pour out.
-const inBox = (t) => !['pouring', 'gone'].includes(boxes[t.boxId].state)
+const inBox = (t) => t.boxId !== undefined && !['pouring', 'gone'].includes(boxes[t.boxId].state)
 
 // Squash, growth under the pointer, and the glow. Returns true until everything is at rest.
 function shape(t, dt) {

@@ -1,5 +1,5 @@
 // The game: starts everything, then does one small step for every picture. Each part has its own `tick`.
-import { $, finish, note, modal } from './core/page.js'
+import { $, finish, note, snapshot, modal } from './core/page.js'
 import { play } from './core/state.js'
 import { quality } from './core/quality.js'
 import { canvas, renderer, wake, awakeUntil, resize } from './core/stage.js'
@@ -24,6 +24,7 @@ import { begin } from './start.js'
 
 import './report.js'
 import './screens/buttons.js'
+import './screens/keepsake.js'
 import './hand/input.js'
 import './hand/keys.js'
 import './hand/quick.js'
@@ -32,7 +33,7 @@ const loading = $('#loading')
 let last = 0
 function frame(t) {
   // Behind the letter and the last page everything waits.
-  if (finish.open || note.open) {
+  if (finish.open || note.open || snapshot.open) {
     last = 0
     return
   }

@@ -8,7 +8,7 @@ for (const [name, args, slow] of [['no limit', ['--disable-gpu-vsync', '--disabl
   p.setDefaultTimeout(9000); await p.goto(process.env.URL || 'http://localhost:5173/'); await p.waitForFunction(() => window.roomStats?.().samples.length > 5); await p.waitForTimeout(400)
   for (let i = 0; i < 5; i++) {
     const place = [[.222, .3, 1.81], [-.72, .3, 1.866], [1.166, .3, 1.875], [2.11, .3, 1.735], [-1.95, .8, 1.05]][i]; await p.mouse.click(...await p.evaluate(a => roomPoint(...a), place)); await p.waitForTimeout(700); await p.locator('#cut').click()
-    if (!i) { await p.waitForSelector('#letter[open]'); await p.locator('#saveLetter').click() }
+    if (!i) { await p.waitForSelector('#letter[open]'); await p.locator('#seePrint').click(); await p.locator('#framePrint').click() }
     await p.waitForFunction(() => !roomStats().cartons.some(s => ['unsealing', 'opening', 'open', 'pouring'].includes(s))); await p.waitForTimeout(300)
   }
   if (slow) await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: slow })

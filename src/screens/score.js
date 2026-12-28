@@ -3,7 +3,7 @@ import * as T from 'three'
 import { $ } from '../core/page.js'
 import { cam } from '../core/stage.js'
 import { matched, isHome } from '../items/kinds.js'
-import { boxes, items } from '../world.js'
+import { boxes, belongings as items } from '../world.js'
 import { focus } from '../camera/camera.js'
 
 const proj = new T.Vector3()
