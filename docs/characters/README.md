@@ -8,6 +8,7 @@ Lia dikenali dari bahunya yang terangkat saat menggambar. Seo-jun dari senyum se
 
 ## Daftar isi
 
+- [Album keluarga](#album-keluarga)
 - [Lia](#lia)
 - [Han Seo-jun](#han-seo-jun)
 - [Lia dan Seo-jun](#lia-dan-seo-jun)
@@ -27,6 +28,32 @@ Lia dikenali dari bahunya yang terangkat saat menggambar. Seo-jun dari senyum se
 Lia, seorang arsitek Indonesia, selalu hadir tanpa memperlihatkan wajah. Suaminya Han Seo-jun adalah fotografer arsitektur Korea yang tampan, hangat dan jahil. Mereka pindah ke Jepang karena pekerjaan dan membesarkan putri mereka di sana.
 
 Panduan kreatif untuk 30 bab. Usia dan kejadian mengikuti draf cerita pertama. Warna, tampilan keluarga dan adegan foto adalah usulan untuk ditinjau. Seo-jun mengikuti wajah A dan rambut ikal dari foto Seoul.
+
+## Album keluarga
+
+**07E · [Buka delapan cetakan](album.html)** · 1995–2025
+
+Buka berurutan dengan tombol panah. Ketuk foto untuk membaca catatan di baliknya. **Semua foto** menampilkan delapan gambar kecil sekaligus dan membocorkan kejutan di Seoul.
+
+| Cetakan | Bab | Yang terlihat |
+| --- | --- | --- |
+| 1 | 01 | Dad memotret Lia yang ikut memegangi Bunny ketika Mom menjahit telinganya. |
+| 2 | 14 | Teman kuliah Lia memotret kursi kecil di dalam maket. Di sampingnya ada mug Bunny. |
+| 3–5 | 17 | Dari posisi kamera yang sama di Seoul, ruangan terisi sedikit demi sedikit. Nama fotografer baru muncul di balik cetakan ketiga dari studio. |
+| 6 | 21 | Seorang tamu menangkap tawa Seo-jun di hari pernikahannya. |
+| 7 | 26 | Putri Lia menggenggam pita ukur keluarga. |
+| 8 | 30 | Seo-jun memotret Lia menjahit telinga yang sama. Sekarang putrinya yang membantu. |
+
+<details>
+<summary>Lihat kedua lembar ilustrasi asli · spoiler</summary>
+
+![Dua jahitan pada telinga Bunny, kursi maket dan pita ukur](album-07e-1.png)
+
+![Tiga cetakan dari Seoul dan satu foto pernikahan](album-07e-2.png)
+
+</details>
+
+Catatan di balik foto masih berupa usulan. Pada bab 30, foto jahitan mendahului adegan buku cerita dan denah anak. Posisi akhir Bunny dan kursi tetap mengikuti pilihan pemain.
 
 ## Lia
 
