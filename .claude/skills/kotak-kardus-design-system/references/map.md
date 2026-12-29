@@ -59,9 +59,9 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `items/clothes.js` | Clothes, shoes, socks |
 | | `items/study.js` | Fan, school bag, pencils, schoolbooks |
 | | `items/bedding.js` | Pillow, bolster, covers, and how they swell and drape |
-| | `items/decor.js` | Kite, calendar, lamp, bunny mug |
+| | `items/decor.js` | Kite, calendar, lamp, bunny mug and optional frame |
 | | `items/books.js` | What every book can do: stand and lie |
-| | `items/kinds.js` | `KINDS`: likes, buttons and keys per kind. `matched()` gives stars, `isHome()` counts |
+| | `items/kinds.js` | `KINDS`: likes, buttons and keys per kind. `matched()` checks the location, `isHome()` checks readiness |
 | | `items/pose.js` | Folding, unfolding, standing up, lying down |
 | | `items/stacking.js` | Which way a thing faces, its footprint, what lies on what |
 | `room/`: the bedroom | `room/bedroom.js` | Walls, floor, window, furniture |
@@ -92,9 +92,16 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `sound/sounds.js` | Sounds of things |
 | | `sound/music.js` | The tune, as notes |
 | `screens/`: words and buttons | `screens/hint.js` | The line of help: `say()` |
+| | `screens/keepsake.js` | The print in the letter, the note on its back, and the optional frame |
+| | `room/journal.js` | Two local save copies and stale tab protection |
+| | `room/layout.js` | Capture, validate and restore the room |
+| | `screens/continue.js` | Autosave, resume, undo and redo |
+| | `screens/print.js` | Two-sided prints, tilt and flip for the letter, frame and enlarged album photos. Appearance in `screens/print.css` |
+| | `screens/album.js` | Static album pages, the full preview, the first letter and keeping a bedroom photo on this device |
 | | `screens/actions.js` | Buttons for the thing in your hand |
 | | `screens/buttons.js` | Round buttons, settings |
-| | `screens/score.js` | Stars, count, are we done |
+| | `screens/score.js` | Offer Finish decorating when every item has a place |
+| | `room/rating.js` | Final placements, half-star thresholds and the chapter record |
 | | `screens/ending.js` | The last page |
 
 Outside `src/`: `index.html` (the page), `public/models/` (finished objects), `blender/` (one Python file per object, `kit.py` the tools, `all.sh` builds, `pack.py` shrinks), `tests/` (fast tests of the rules, `npm test`), `checks/` (robots that play the game, and measurements; `coverage.mjs` counts what all of them use), `.github/workflows/` (what GitHub does for a pull request and for a version tag), `wrangler.jsonc` and `public/_headers` (how it is put online).

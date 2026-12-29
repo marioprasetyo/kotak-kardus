@@ -16,7 +16,7 @@ import { follow } from './hold.js'
 import { cam } from '../core/stage.js'
 import { part, tickSlide } from './parting.js'
 import { sound, voice } from '../sound/sounds.js'
-import { reward, progress } from '../screens/score.js'
+import { progress } from '../screens/score.js'
 
 const spot = new T.Vector3(),
   swing = new T.Quaternion(),
@@ -135,7 +135,6 @@ function fly(t, dt) {
     sound(surfaces[t.slot].soft || t.plush || !!t.on?.plush, t.speed)
     voice(t)
     if (f.touch) navigator.vibrate?.(8)
-    reward(t, f.award)
   } else {
     touchDown(t, 0.5)
     sound(true, t.speed)
@@ -144,7 +143,7 @@ function fly(t, dt) {
 }
 
 // Large things are packed a little smaller, so that they fit under the flaps. They grow while they pour out.
-const inBox = (t) => !['pouring', 'gone'].includes(boxes[t.boxId].state)
+const inBox = (t) => t.boxId !== undefined && !['pouring', 'gone'].includes(boxes[t.boxId].state)
 
 // Squash, growth under the pointer, and the glow. Returns true until everything is at rest.
 function shape(t, dt) {

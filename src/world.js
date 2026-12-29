@@ -13,6 +13,10 @@ import { cartons } from './unpacking/cartons.js'
 export const { drawer, drawerLow, basket, deskDrawers, door, rightDoor } = makeRoom(scene)
 export const boxes = cartons(scene)
 export const bed = bedding(scene)
-export const items = [...toys(scene), ...clothes(scene), ...study(scene), ...bed.items, ...decor(scene)]
+const objects = [...toys(scene), ...clothes(scene), ...study(scene), ...bed.items, ...decor(scene)]
+// The keepsake joins the movable items only if the player frames it.
+export const keepsake = objects.find(t => t.keepsake)
+export const belongings = objects.filter(t => t !== keepsake)
+export const items = belongings.slice()
 export const lamp = items.find((t) => t.kind === 'lamp')
 export const puffs = dust(scene)

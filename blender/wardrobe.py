@@ -39,16 +39,17 @@ def body():
     # Turned feet and a shaped apron between them.
     for x in (.851, 2.516):
         for z in (.150, .610):
-            lathe([(0, 0), (.028, 0), (.044, .016), (.047, .044), (.034, .070), (.036, .080), (.050, .092), (.052, .110)], oak, at(x, 0, z), n=16)
+            lathe([(0, 0), (.028, 0), (.044, .016), (.047, .044), (.034, .070), (.036, .080), (.050, .092), (.052, .110)], oak, at(x, 0, z), n=12)
     def apron(u, t):
         x = .800 + 1.755 * u
         wave = .030 * abs(math.sin(u * PI * 6)) ** .7 + .020 * math.exp(-((u - .5) / .09) ** 2)
         return x, .165 - (.085 - wave) * t, .700
-    sheet(72, 2, apron, white, thick=.022, smooth=50)
+    sheet(60, 1, apron, white, thick=.022, smooth=50)
     # Back of planks, each its own tint.
     for i in range(12):
         shade_ = (BACK, 0xe2b68d, 0xd6a67c)[(i * 5) % 3]
-        block(.1500, 2.180, .030, paint(shade_, 'wood', strength=.8), at(.854 + i * .1512, 1.210, .100), r=.006, seg=1, grain='y', hide=unseen)
+        block(.1500, 2.180, .030, paint(shade_, 'wood', strength=.8), at(.854 + i * .1512, 1.210, .100), r=.006, seg=1, grain='y',
+              hide=lambda c, n: n.z < .3)
     # Sides, and a divider that stops above the drawers, which run the whole width.
     for x, low in ((.788, .117), (1.913, .540), (2.568, .117)):
         block(.057, 2.309 - low, .617, white, at(x, (2.309 + low) / 2, .378), r=.009, seg=2, grain='y', hide=unseen)
@@ -60,17 +61,17 @@ def body():
         # A scalloped paper edging, like the ones cut for kitchen shelves.
         def edging(u, t, y=y):
             return 1.946 + .590 * u, y - .016 - (.012 + .018 * abs(math.sin(u * PI * 13)) ** .6) * t, .6885
-        sheet(104, 1, edging, paint(0xfff8e6, 'paper'), smooth=180, face=(0, 0, 1))
+        sheet(78, 1, edging, paint(0xfff8e6, 'paper'), smooth=180, face=(0, 0, 1))
     # Crown: stepped moulding and a carved crest.
     block(1.880, .034, .690, soft, at(1.680, 2.338, .374), r=.010, seg=2, hide=unseen)
     block(1.930, .030, .735, white, at(1.680, 2.366, .382), r=.013, seg=3, hide=unseen)
     def scallop(u, t):
         return .760 + 1.840 * u, 2.324 - (.010 + .020 * abs(math.sin(u * PI * 23)) ** .6) * t, .7180
-    sheet(184, 1, scallop, soft, thick=.010, smooth=50)
+    sheet(138, 1, scallop, soft, thick=.010, smooth=50)
     def crest(u, t):
         q = 2 * u - 1
         return 1.680 + q * .300, 2.376 + .112 * t * max(0, math.cos(q * PI / 2)) ** .75 * (1 + .10 * math.cos(q * PI * 3)), .690
-    sheet(36, 4, crest, white, thick=.030, smooth=50)
+    sheet(36, 2, crest, white, thick=.030, smooth=50)
     spray(at(1.680, 2.424, .7060, rx=PI / 2), 1.15)
     # Rail for the hangers.
     tube([(.802, 2.112, .370), (1.350, 2.112, .370), (1.902, 2.112, .370)], .0180, oak, n=14)

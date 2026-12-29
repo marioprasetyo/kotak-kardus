@@ -1,6 +1,6 @@
 # Notes: where we are, and what comes next
 
-Updated 26 December 2026. To continue, in the same session or a new one in this folder, type:
+Updated 29 December 2026. To continue, in the same session or a new one in this folder, type:
 
 > Read NOTES.md and continue
 
@@ -8,7 +8,11 @@ Updated 26 December 2026. To continue, in the same session or a new one in this 
 
 ## The foundation
 
-This room is the foundation for the full game: a full story, from sign up to the ending. That is the goal you set on 26 December 2026. Sign up, the story after this room and the ending are not started.
+The Yogyakarta room is the playable prototype. Sign up and the later chapters have yet to be built.
+
+The [Character Bible](docs/characters/README.md) holds the family timeline, twenty-one reference sheets and proposed album moments for 30 chapters. It contains spoilers. Keep Lia's face out of view. Use Seo-jun's front view for his centre part and two curls down to the brows, including at the wedding. Compare the same year on the front and album sheets before drawing a new pose.
+
+Only the 1995 print is in the game download. Open [Lia’s eight ages](docs/characters/lia.html) and switch between colour and silhouette. The viewer lines up her feet and proposes a common adult height from 18. Use [the hair study](docs/characters/lia.html#2006-rambut) for the different buns at 18, 23 and 30. Compare [nine outfits](docs/characters/lia-busana.html) with Lia wearing them, including both 2016 chapters. The borrowed sweater keeps its repair on the wearer’s right cuff. In [three scenes](docs/characters/lia.html#gerak), Lia sketches her father’s chair, unrolls a plan and reads with her daughter. The [family album](docs/characters/album.html) previews eight prints from six chapters, with proposed notes on the back. Open the overview to check the small prints. The sewing scene comes before the last bedtime scene. These proportions are for the illustrations only. Open [Seo-jun's studies](docs/characters/turnaround.html#tubuh) locally to compare his head angles, expressions and full-length poses at 25. Compare [six outfits](docs/characters/turnaround.html#busana) from 2011 to 2025. Review the camera hardware across both years. Dad took the photo at the sewing table in the old house before the move. Mom enclosed the print with her letter dated 16 July. Only take a picture of the new bedroom after the player arranges it. In 2025 the second repair takes place in the living room before the child moves into her own room.
 
 Everything is saved online at https://github.com/marioprasetyo/kotak-kardus. Anyone may look and learn from it, nobody but you may earn money with it.
 
@@ -48,7 +52,29 @@ You asked for a room that starts bare, so you make the bed yourself and hang eve
 
 The child's own mug came with the diary in the toy box: sky blue, with the toy bunny painted on it (one ear up, one hanging, a red bow), daisies all round, and a yellow rim and handle. It clinks when you put it on something hard. It is drawn 1.6 times its real size, so it holds its own beside the duck and the bus. (An older version, a green speckled enamel mug, is kept in commit `54eeee7` for the kitchen in PLAN.md.)
 
-There are 32 things in 5 boxes now.
+There are 32 things in 5 boxes. Open any box first and choose **Dad’s photo** in the letter. Turn it over to read the note. **Frame on desk** adds a movable Blender frame outside the score. Pick it up and choose **Look closer** to read it again. Repacking returns the print to the letter.
+
+## Lia’s album
+
+Closing Mom’s first letter unlocks the green book icon beside the chapter title. Tap a photo in the album to open a large preview. The taped prints stay still. In the preview, the letter or the desk frame, move the pointer or slide a finger to tilt the photo. Tap the photo or choose **Turn over** to read it. Back or Escape returns to the previous view. With reduced motion the note appears instantly. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment.
+
+**Keep decorating** leaves the print alone. **Finish decorating** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout is stored separately.
+
+## Finishing a room
+
+While decorating, there are no counts, points or stars. Once the boxes are gone and everything has a place, choose **Finish decorating**. Each belonging in a suitable place earns one point in this arrangement. Dad’s optional photo is a keepsake and never affects the score. Finishing earns one star, then each eighth of the belongings in suitable places adds half a star. Only a perfect arrangement earns five.
+
+Choose **A little hint** on a result below five for one memory from Lia. **Keep decorating** lets you try another arrangement. The chapter best stays in this browser, separate from your album photo and the room save. A different number of belongings starts its own record. This room has 32 playable belongings. Tests also cover the planned 54. Six of the 22 extra items have initial Blender studies. They stay out of the shipped download until the larger inventory and existing saves work together.
+
+### School clothes study
+
+The striped shirt, patched shorts, jeans, white socks, undershirt and folded briefs share the clothing tools used in this room. To inspect them in a separate folder, set `KK_OUT` to that folder and run Blender in the background with `-b -P blender/build.py -- schoolwear --portrait "$KK_OUT"`. The portrait spreads out the models after export. The striped shirt has a folded form and a hanging form with the same four stripes and flower pocket.
+
+## Save and continue
+
+The Yogyakarta room resumes automatically in the same browser profile and on the same site. Leave the page after an item lands or a carton finishes emptying. A reload during a move uses the last settled room. Opening positions for manually operated drawers, both doors and the basket are remembered. Auto-closing drawers return closed. The room keeps the time of day, clothing forms, book stacks, bedding, the optional frame and completion. The score stays hidden until you finish again. The camera starts at the room view.
+
+Undo and redo sit at the bottom left. Ctrl or Command with Z undoes the last change. Add Shift to redo. Up to forty steps are available during the current visit, including unpacking and repacking. The next placement clears redo. The album stays separate. Local storage keeps a current save and a previous one, with validation before restoring. A stale tab will warn rather than write over another tab's changes. Check the help panel for save status. No accounts or cross-device sync.
 
 ## The design system
 
@@ -79,13 +105,13 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 ## Versions, tests and going online
 
 - `main` is the golden branch: it always works. New work goes on a branch like `release/v1.2.0` and comes back through one pull request.
-- The test comes before the code. All tests together use 98% of the game's lines, and it may not go under 95%.
+- The test comes before the code. The tests must cover at least 95% of the game’s lines.
 - GitHub runs the tests for every pull request and writes the result under it. A tag like `v1.2.0` puts the game online with Cloudflare, once the two secrets are there.
 - The rules, step by step: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What comes next
 
-1. The room is full. Make it lighter before the next item, however small: triangles are at 95% (189,900 of 200,000), and a picture that redraws the shadows is heavy (569,600; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
+1. The room is full. Make it lighter before the next item, however small: triangles are at 95% (189,297 of 200,000), and a picture that redraws the shadows is heavy (567,835; steady 60 FPS on an M4, unknown on a weak laptop). The order is in the design system, under "Making room".
 2. Then new items, one at a time.
 3. A second room needs an invisible step first: the description of this room moves out of the engine into its own file, and rooms load one at a time.
 
@@ -103,6 +129,6 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 - Lights: `fitShadow` in `src/look/lights.js` fits each light's shadow to the room. `eaves` in `src/room/bedroom.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `checks/verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 8.9 MB, 60 draw calls and 189,900 triangles while nothing changes, and 186 and 569,600 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.05 MB, 62 draw calls and 189,297 triangles while nothing changes, and 192 and 567,835 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

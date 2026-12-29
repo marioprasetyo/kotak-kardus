@@ -3,11 +3,11 @@ import { play, grip } from '../core/state.js'
 import { clamp } from '../core/feel.js'
 import { scene } from '../core/stage.js'
 import { cast, ray } from '../core/pointer.js'
-import { boxes, items } from '../world.js'
+import { boxes, items, keepsake } from '../world.js'
 import { openers, needs } from '../room/openers.js'
 
 const clickable = [...openers.keys(),...boxes.map(b=>b.root)]
-const owner=new Map(items.map(t=>[t.obj,t]))
+const owner=new Map([...items, keepsake].map(t=>[t.obj,t]))
 
 function visibleHit(h){
  if(h.object.material.transparent)return false

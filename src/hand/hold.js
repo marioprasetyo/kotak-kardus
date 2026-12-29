@@ -5,7 +5,6 @@ import { play, motion, held, grip, dest } from '../core/state.js'
 import { clamp } from '../core/feel.js'
 import { redrawShadows, canvas } from '../core/stage.js'
 import { cast, ray } from '../core/pointer.js'
-import { matched } from '../items/kinds.js'
 import { facing, stackTall, flatAngle, footprint, riders } from '../items/stacking.js'
 import { form } from '../items/pose.js'
 import { RAIL, isWall, hangs, isShelf, isCase } from '../room/zones.js'
@@ -125,7 +124,6 @@ export function follow(x, y) {
 export function drop(zone = -1) {
   if (!play.active) return
   const t = play.active,
-    award = !matched(play.active),
     on = zone >= 0 ? motion.on : null,
     dress = zone >= 0 ? motion.dress : null
   offer(null)
@@ -157,7 +155,6 @@ export function drop(zone = -1) {
     duration: reduced ? 0.05 : straight ? clamp(Math.sqrt((2 * fall) / 8), 0.09, 0.24) : clamp(0.15 + p.distanceTo(t.rest) * 0.13, 0.19, 0.46),
     age: 0,
     valid: zone >= 0,
-    award,
     dress,
     arc: straight ? 0 : Math.min(0.34, p.distanceTo(t.rest) * 0.2),
   }

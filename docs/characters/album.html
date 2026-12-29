@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Album keluarga Lia · Kotak Kardus</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fff8e9;--ink:#3d3128;--green:#214d42;--rust:#92492f}
+body{margin:0;color:var(--paper);background-color:#214e45;background-image:repeating-linear-gradient(90deg,#ffffff09 0 1px,transparent 1px 4px),repeating-linear-gradient(#0000000a 0 1px,transparent 1px 4px),radial-gradient(ellipse at top,#427061,transparent 80%);font:15px/1.4 system-ui,sans-serif}
+main{width:min(92%,980px);min-height:100svh;margin:auto;display:flex;flex-direction:column}
+header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{min-height:66px;border-bottom:1px solid #fff4}
+a,button{font:inherit;color:inherit;background:none;cursor:pointer;text-decoration:none;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #ffcb76;outline-offset:3px}
+#all,#close,nav button{border:1px solid #fff7;border-radius:30px;min-height:44px;padding:0 18px}
+header a:hover{text-decoration:underline}
+#all:hover,nav button:hover:enabled{background:#fff2}
+button:disabled{opacity:.4;cursor:default}
+section{margin:auto 0;padding:14px 0;text-align:center}
+h1,h2{margin:0;font:normal clamp(24px,4vw,40px)/1.15 Georgia,serif}
+#count{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+#title{color:#ffe2af;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:6px auto 18px}
+#print{display:block;margin:0 auto;width:min(96%,max(260px,calc((100svh - 285px)*1.34)),760px);aspect-ratio:1.34;position:relative;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 #d5c2a3,0 8px 24px #0b181849;container-type:inline-size}
+.crop{position:relative;display:block;overflow:hidden;aspect-ratio:3/2;background:#eadbc1}
+#print .crop{width:95%;margin:0 auto}
+.crop img{width:203%;position:absolute;max-width:none;pointer-events:none}
+#front{display:block;padding-top:2.5%}
+#place{display:block;font:italic 4.25cqw/2 Georgia,serif;letter-spacing:.01em}
+#note{position:absolute;inset:0;padding:7%;display:flex;flex-direction:column;justify-content:center;text-align:left;background:repeating-linear-gradient(#0000 0 8cqw,#eadfc9 8cqw 8.15cqw),#fcf2dc}
+#note b,#by{font:600 clamp(11px,2.4cqw,16px)/1.4 system-ui;letter-spacing:.1em;color:var(--rust);text-transform:uppercase}
+#words{font:italic 5.2cqw/1.45 Georgia,serif;margin:5% 0;max-width:32ch}
+#by{text-align:right;color:var(--green)}
+[hidden]{display:none!important}
+nav{width:min(100%,610px);margin:20px auto 0}
+#flip{background:var(--paper);color:var(--green);font-weight:650}
+#flip:hover:enabled{background:#ffe2af}
+#next,#prev{font-size:22px}
+dialog{width:min(94vw,990px);border:none;padding:clamp(12px,3vw,32px);background:var(--paper);color:var(--green);max-height:94svh}
+dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.bar{flex-shrink:0}
+dialog::backdrop{background:#0b241fe8}
+#close{border-color:#8e9e8e}
+#sheet{overflow-y:auto;overscroll-behavior:contain;padding:4px;margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#sheet button{padding:5px 5px 9px;background:#fffdf6;border:1px solid #e7d8bd;box-shadow:0 2px 4px #482f121a;font-size:13px}
+#sheet .crop{margin-bottom:8px}
+#sheet button:hover,#sheet [aria-current],dialog button:focus-visible{outline:2px solid var(--rust)}
+@media(max-width:680px){
+ body{font-size:13px}#sheet{grid-template-columns:repeat(2,1fr);gap:10px}
+ #all,nav button,#close{padding:0 12px}
+ header{min-height:60px}
+ #print{width:100%}
+}
+@media(orientation:landscape) and (max-height:525px){
+ main{width:96%}header{min-height:52px;font-size:13px}
+ section{display:grid;grid-template-columns:54% 46%;align-items:center;padding:6px 0}
+ #print{grid-row:1/3;width:min(95%,calc((100svh - 70px)*1.34))}
+ .heading,nav{grid-column:2}
+ .heading{align-self:end}nav{align-self:start;max-width:320px;margin:4px auto 0;padding:0 5px}
+ h1{font-size:26px}nav button{padding:0 11px;font-size:13px}
+}
+</style>
+<main>
+<header><a href="lia.html">← Studi Lia</a><span id="count"></span><button id="all" aria-haspopup="dialog">Semua foto</button></header>
+<section>
+ <div class="heading"><h1>Album keluarga Lia</h1><div id="title" aria-live="polite"></div></div>
+ <button id="print" aria-describedby="flip">
+  <span id="front"><span class="crop"><img alt=""></span><span id="place"></span></span>
+  <span id="note" lang="en" hidden><b id="date"></b><span id="words"></span><span id="by"></span></span>
+ </button>
+ <nav aria-label="Buka foto"><button id="prev" aria-label="Foto sebelumnya">←</button><button id="flip">Balik foto</button><button id="next" aria-label="Foto selanjutnya">→</button></nav>
+</section>
+</main>
+<dialog aria-labelledby="heading"><div class="bar"><h2 id="heading">Delapan cetakan</h2><button id="close">Tutup</button></div><div id="sheet"></div></dialog>
+<script>
+// Each sheet holds four prints, read from left to right, then top to bottom.
+const photos=[
+ [1,0,'01','Yogyakarta, 1995','Sebelum pindah','Di meja jahit rumah lama, Lia memegang Bunny saat Mom menjahit telinganya.','You held his paw the whole time. You said he was scared of needles.','Dad'],
+ [1,1,'14','Singapura, 2008','Kursi mini','Lia menaruh kursi kecil ke dalam maket. Pensilnya ada di mug Bunny.','Dad, do you recognise your chair? It took me longer than the stairs.','Lia'],
+ [2,0,'17','Seoul, 2011','Cetakan 1 dari 3','Cahaya dari jendela jatuh ke lantai ruangan kosong.','The room as I found it. Four o’clock.','Studio · 01'],
+ [2,1,'17','Seoul, 2011','Cetakan 2 dari 3','Sebuah kursi kayu kini berdiri di dekat jendela.','You asked me to leave the chair by the window.','Studio · 02'],
+ [2,2,'17','Seoul, 2011','Cetakan 3 dari 3','Seo-jun tersenyum di kursi itu, jarinya di pemicu kamera.','You didn’t say I couldn’t sit in it.','Han Seo-jun · 03'],
+ [2,3,'21','Jepang, 2016','Dua belas cetakan','Seo-jun tertawa di depan Lia yang mengenakan gaun pengantin.','His mother asked for twelve copies. I kept the thirteenth.','Lia'],
+ [1,2,'26','Jepang, 2018','Garis pertama','Tangan bayi menggenggam ujung pita ukur yang dipegang Lia.','Mom, she won’t let go of your tape.','Lia'],
+ [1,3,'30','Yokohama, 2025','Jahitan kedua','Di ruang keluarga, Lia menjahit telinga Bunny sementara putrinya memegang kaki boneka.','Dad, she held his paw the whole time. I hadn’t told her.','Lia']
+]
+// Notes on the backs are written after each print is made.
+const moments=[
+ 'At our old house, before the move',
+ 'The night before my design review',
+ 'Studio prints · the empty room',
+ 'Studio prints · the chair',
+ 'Studio prints · the self-portrait',
+ 'After the wedding',
+ 'Her first week at home',
+ 'In the living room, the night before her move'
+]
+const get=id=>document.getElementById(id)
+const dialog=document.querySelector('dialog')
+const picture=document.querySelector('#print img')
+let current=0
+function crop(img,[sheet,cell,,,,alt]){
+ img.src='album-07e-'+sheet+'.png'
+ img.alt=alt
+ img.style.left=cell%2?'-101.5%':'-1.5%'
+ img.style.top=cell>1?'-101.5%':'-1.5%'
+}
+function turn(back){
+ get('front').hidden=back
+ get('note').hidden=!back
+ get('flip').textContent=back?'Lihat foto':'Balik foto'
+}
+function show(i){
+ if(i<0||i>=photos.length)return
+ current=i
+ const [,,chapter,place,title,,words,by]=photos[i]
+ crop(picture,photos[i])
+ get('count').textContent=(i+1)+' / '+photos.length
+ get('title').textContent='Bab '+chapter+' · '+title
+ get('date').textContent=moments[i]
+ get('place').textContent=place
+ get('words').textContent=words
+ get('by').textContent=by
+ get('prev').disabled=i===0
+ get('next').disabled=i===photos.length-1
+ turn(false)
+}
+get('print').onclick=get('flip').onclick=()=>turn(get('note').hidden)
+get('prev').onclick=()=>show(current-1)
+get('next').onclick=()=>show(current+1)
+get('all').onclick=()=>{
+ const sheet=get('sheet')
+ if(!sheet.children.length)photos.forEach((entry,i)=>{
+  const button=document.createElement('button')
+  button.dataset.index=i
+  button.innerHTML='<span class="crop"><img alt=""></span>'
+  crop(button.querySelector('img'),entry)
+  button.append((i+1)+' · '+entry[3])
+  button.onclick=()=>{dialog.close();show(i);get('print').focus()}
+  sheet.append(button)
+ })
+ sheet.querySelector('[aria-current]')?.removeAttribute('aria-current')
+ const chosen=sheet.children[current]
+ chosen.setAttribute('aria-current','true')
+ dialog.showModal()
+ chosen.focus()
+}
+get('close').onclick=()=>dialog.close()
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.key==='ArrowLeft')show(current-1)
+ if(e.key==='ArrowRight')show(current+1)
+})
+show(0)
+</script>
+</html>

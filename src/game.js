@@ -1,5 +1,5 @@
 // The game: starts everything, then does one small step for every picture. Each part has its own `tick`.
-import { $, finish, note, modal } from './core/page.js'
+import { $, finish, note, snapshot, modal, album } from './core/page.js'
 import { play } from './core/state.js'
 import { quality } from './core/quality.js'
 import { canvas, renderer, wake, awakeUntil, resize } from './core/stage.js'
@@ -20,19 +20,29 @@ import { sleepSound, wakeSound } from './sound/speaker.js'
 import { tickHint } from './screens/hint.js'
 import { ending } from './screens/score.js'
 import { showMemory } from './screens/ending.js'
+import { resume, checkpoint } from './screens/continue.js'
 import { begin } from './start.js'
 
 import './report.js'
 import './screens/buttons.js'
+import './screens/keepsake.js'
 import './hand/input.js'
 import './hand/keys.js'
 import './hand/quick.js'
 
 const loading = $('#loading')
 let last = 0
+const paused = () => finish.open || note.open || snapshot.open || album.open
+// Stage resize clears the canvas even when a photo has paused the room.
+window.addEventListener('resize', () => {
+  if (!paused()) return
+  renderer.info.reset()
+  draw()
+})
+
 function frame(t) {
   // Behind the letter and the last page everything waits.
-  if (finish.open || note.open) {
+  if (paused()) {
     last = 0
     return
   }
@@ -51,6 +61,7 @@ function frame(t) {
   tickPack(t, dt)
   const lively = tickItems(dt, looks) | puffs.tick(dt, canvas.height) | bed.tick(dt) | tickLamp(dt)
   tickSwelling()
+  checkpoint()
   const busy = lively || looks || opens || blows || play.active || play.drag || play.opening || play.closePack || mood.dusk.value !== +isEvening || renderer.shadowMap.needsUpdate ||
     items.some((i) => i.transforming) || t >= ending.at
   if (busy) wake()
@@ -73,6 +84,7 @@ function loop(t) {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     letGo()
+    checkpoint()
     sleepSound()
   } else {
     wakeSound()
@@ -82,4 +94,5 @@ document.addEventListener('visibilitychange', () => {
   restartMeter()
 })
 begin()
+resume()
 requestAnimationFrame(loop)

@@ -35,6 +35,8 @@ await Promise.all([
     // Sealed boxes stand in the way, so open them all.
     await unpack(k, [0, 1, 2, 3])
     const [x, y] = await grab(1)
+    // The grip is projected in the render loop. Give it the same two frames as a move below.
+    await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
     await wait(300); let q = await s()
     ok('picking up stays under the pointer: ' + q.grip.map((n, i) => Math.round(n - [x, y][i])), Math.hypot(q.grip[0] - x, q.grip[1] - y) < 32)
     // Moves with the pointer in the same frame.
@@ -77,6 +79,13 @@ await Promise.all([
     await move(300, 520, 20); await wait(350); await snap('carry'); q = await s(); ok('the pile comes along', Math.hypot(q.positions[1][0] - q.positions[7][0], q.positions[1][2] - q.positions[7][2]) < 0.2 && q.positions[1][1] > q.positions[7][1])
     await p.mouse.up(); await wait(800); q = await s(); await snap('piled')
     ok('all three are on the bed: ' + [7, 8, 1].map((i) => q.placed[i]), [7, 8, 1].every((i) => q.placed[i] === 0)); ok('duck still sits on top: ' + rise.toFixed(3) + ' then ' + (q.positions[1][1] - q.positions[7][1]).toFixed(3), Math.abs(q.positions[1][1] - q.positions[7][1] - rise) < 0.03)
+    const piled = q
+    await p.reload()
+    await p.waitForFunction(() => window.roomStats?.().samples.length > 5)
+    await wait(750)
+    q = await s()
+    ok('restored pile', [7,8,1].every(i => q.on[i] === piled.on[i] && q.placed[i] === 0 &&
+      q.positions[i].every((v,k) => Math.abs(v - piled.positions[i][k]) < .02)))
     // Take the duck off again.
     q = await put(1, 640, 640); ok('duck comes off onto what lies there: ' + q.on[1], q.on[1] === 2)
     const [fx, fy] = await p.evaluate(() => { const c = roomPoint(-0.42, 0.014, 2.42); return Array.isArray(c) ? c : [c.x, c.y] })
@@ -106,11 +115,21 @@ await Promise.all([
     const names = ['wardrobe drawer', 'bottom drawer', 'basket', 'left desk drawer', 'right desk drawer'], places = [[1.4, 0.42, 0.72], [1.4, 0.22, 0.72], [2.24, 0.64, 0.62], [-0.6, 0.69, 0.66], [0, 0.69, 0.66]]
     const shut = q.slides, out = (q) => q.slides.map((n, i) => n - shut[i] > 0.15)
     await click(2.3, 1.5, 0.72)
-    for (const i of [4, 3, 2, 1, 0]) { await click(...places[i]); q = await s(); ok('opens: ' + names[i], out(q)[i]) }
+    // An animation can take longer than the click delay on a slow renderer.
+    const checkSlide = async (i, open) => {
+      await p.waitForFunction(([i, start, open]) => (roomStats().slides[i] - start > 0.15) === open, [i, shut[i], open], { timeout: 4000 })
+      ok((open ? 'opens: ' : 'closes: ') + names[i], out(await s())[i] === open)
+    }
+    for (const i of [4, 3, 2, 1, 0]) { await click(...places[i]); await checkSlide(i, true) }
     await p.mouse.move(4, 745); await snap('all-open')
     // Push them back: what you opened yourself stays open until you close it.
     await wait(1500); ok('they stay open', out(await s()).every(Boolean))
-    for (const [i, x, y, z] of [[0, 1.4, 0.42, 1.21], [1, 1.4, 0.2, 1.21], [2, 2.24, 0.64, 1.06], [3, -0.75, 0.69, 0.98], [4, -0.15, 0.69, 0.98]]) { await click(x, y, i ? z : (await s()).slides[0] + 0.02); q = await s(); ok('closes: ' + names[i], !out(q)[i]) }
+    await p.reload()
+    await p.waitForFunction(() => window.roomStats?.().samples.length > 5)
+    await wait(800)
+    q = await s()
+    ok('restored manual drawers, door, basket and book piles', out(q).every(Boolean) && q.rightDoor > 1.5 && q.on.slice(15,23).some(i=>i>=15))
+    for (const [i, x, y, z] of [[0, 1.4, 0.42, 1.21], [1, 1.4, 0.2, 1.21], [2, 2.24, 0.64, 1.06], [3, -0.75, 0.69, 0.98], [4, -0.15, 0.69, 0.98]]) { await click(x, y, i ? z : (await s()).slides[0] + 0.02); await checkSlide(i, false) }
     // Two shirts in one pile in the bottom drawer, carried in one after the other.
     await grab(8); await to(1.5, 0.22, 0.72); q = await s(); ok('bottom drawer opens by itself: ' + q.zone, q.zone === 11 && out(q)[1]); q = await drop(400)
     await grab(7); const [x, y] = (await s()).screen[8]; await move(x, y); await wait(900); q = await s(); await snap('pile-in-drawer')

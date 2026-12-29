@@ -6,7 +6,7 @@ import { scene } from './core/stage.js'
 import { folds } from './items/stacking.js'
 import { pose, animateBook, tallness } from './items/pose.js'
 import { BED } from './room/zones.js'
-import { items, bed, boxes } from './world.js'
+import { items, bed, boxes, keepsake, belongings } from './world.js'
 import { surfaces } from './room/places.js'
 import { openers } from './room/openers.js'
 import { resetBox } from './unpacking/cartons.js'
@@ -14,7 +14,7 @@ import { pack, resetPacked } from './unpacking/packing.js'
 import { settle } from './hand/resting.js'
 import { focus } from './camera/camera.js'
 import { say } from './screens/hint.js'
-import { progress, ending } from './screens/score.js'
+import { progress } from './screens/score.js'
 
 // Works out what each item needs to know about itself. Once, at the start.
 function prepare(t, i) {
@@ -61,6 +61,8 @@ function prepare(t, i) {
 
 export function begin() {
   focus(0)
+  prepare(keepsake, belongings.length)
+  keepsake.shadow.visible = keepsake.obj.visible = false
   items.forEach(prepare)
   bed.reset()
   pack(items, boxes)
@@ -71,12 +73,16 @@ export function begin() {
 export function startOver() {
   motion.parting = motion.pull = null
   motion.home = { slot: -1, x: 0 }
-  ending.done = false
-  ending.at = Infinity
   play.opening = null
+  play.tearing = 0
+  play.leaveAt = Infinity
   play.read = false
+  items.length = belongings.length
+  keepsake.obj.visible = keepsake.shadow.visible = false
+  keepsake.slot = -1
+  keepsake.flight = keepsake.on = null
+  keepsake.turn = 0
   $('#read').hidden = true
-  $('#memory').hidden = true
   for (const b of boxes) resetBox(b)
   bed.reset()
   surfaces[BED].y = 0.572

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Han Seo-jun · Sudut, ekspresi, postur dan busana · Kotak Kardus</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f1e7;color:#3e3128;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1170px;margin:auto;padding:0 4vw 32px}
+header,footer,figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{padding:16px 0;border-bottom:1px solid #cbbfa9}
+header strong{font:600 23px Georgia}
+small,header span{color:#90422a;font:700 12px system-ui;letter-spacing:.12em;text-transform:uppercase}
+a{color:#245246;font-size:14px;font-weight:600;text-underline-offset:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ad5125;outline-offset:3px}
+section{display:grid;grid-template-columns:1.72fr 1fr;align-items:center;gap:4%;margin:30px 0}
+#portraits{display:grid;grid-template-columns:48.5% 48.5%;gap:3%;position:relative}
+figure{background:#fffdf8;box-shadow:0 5px 18px #4a321f18;margin:0;min-width:0;position:relative;border:8px solid #fffdf8}
+.frame,.thumb{display:block;overflow:hidden;position:relative;background:#f6debe;aspect-ratio:348/470}
+.frame img,.thumb img{display:block;position:absolute;max-width:none}
+.source{width:403.15%;left:-4.2%;top:-17.1%}
+.angle{width:509.77%;top:-20.43%;left:var(--x)}
+figcaption{font:italic 18px Georgia;padding:12px 4px 4px;justify-content:center}
+.guide{display:none;position:absolute;width:100%;height:1px;top:49%;left:0;background:#1e675bb3;pointer-events:none}
+.guide+ .guide{top:82.5%}
+.guided .guide{display:block}
+h1{color:#214f43;font:normal clamp(38px,4.3vw,58px)/1.1 Georgia;margin:6px 0}
+h2{font:italic 23px Georgia;color:#89442a;margin:0}
+p{margin:10px 0;min-height:4.65em}
+#angles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:22px 0 10px}
+#angles button{padding:2px 2px 4px;border:2px solid transparent;border-radius:6px;font-size:12px;font-weight:600;line-height:1.25;background:#eee4d3}
+#angles button[aria-pressed=true]{background:#245246;color:#fff}
+#angles button:hover{border-color:#95532d}
+.thumb{margin-bottom:5px;border-radius:3px}
+label{cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
+input{accent-color:#26564a;width:17px;height:17px;margin:0}
+footer{border-top:1px solid #cbbfa9;border-bottom:0;font-size:14px;color:#675344}
+footer span{max-width:70%}
+@media(max-width:880px){
+ main{max-width:655px}section{display:flex;flex-direction:column;gap:20px;margin:18px 0}
+ section>div{width:100%}#portraits{max-width:490px}figure{border-width:5px}figcaption{font-size:15px;padding:9px 0 4px}
+ header span{font-size:10px}header strong{font-size:19px}p{min-height:4.65em;margin:7px 0}
+ #angles{margin-top:14px}footer span{max-width:100%}
+}
+@media(max-width:425px){header span{display:none}#angles{gap:3px}#angles button{font-size:clamp(9px,2.9vw,11px);padding:1px 1px 4px}section{gap:14px}h1{font-size:32px}h2{font-size:20px}p{font-size:15px;min-height:6.2em}}
+@media(min-width:665px) and (max-height:540px) and (orientation:landscape){
+ main{max-width:1050px;padding:0 2vw}header{padding:8px 0}
+ section{display:grid;grid-template-columns:1.18fr 1fr;margin:10px 0;gap:3%}
+ #portraits{max-width:108vh}h1{font-size:28px}h2{font-size:17px}p{font-size:13px;min-height:4.65em}
+ #angles{gap:3px;margin:7px 0 0}#angles button{font-size:11px}label{font-size:12px}
+}
+#switch{display:flex;gap:6px;margin:0 0 14px}
+#switch button{flex:1;border:1px solid #b4a188;background:transparent;padding:9px 4px;border-radius:7px;font-size:14px;font-weight:600}
+#switch [aria-pressed=true]{background:#245246;color:#fff;border-color:#245246}
+.moods #angles{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
+.moods .source{top:-22.7%}
+.moods .guide{top:43.4%}
+.moods .guide+.guide{top:76.5%}
+.moods .angle{width:416.26%;top:var(--y)}
+.moods .thumb{aspect-ratio:1}
+@media(max-width:880px){#switch{margin-bottom:7px}}
+@media(min-width:665px) and (max-height:540px) and (orientation:landscape){
+.moods .thumb{display:none} .moods #angles button{padding:10px 0} #switch button{padding:6px 0;font-size:12px}
+}
+
+.body #portraits{width:100%;max-width:560px;margin:auto}
+.body .frame,.body .thumb{aspect-ratio:1/2}
+.body .frame img,.body .thumb img{width:300%;top:0;left:var(--x)}
+.body .guide{top:17.5%}
+.body .guide+.guide{top:42%}
+.body.zoom .frame{aspect-ratio:1}
+.body.zoom .frame img{width:512%;left:var(--dx);top:var(--dy)}
+.body.zoom .guide{display:none}
+#zoom{border:1px solid #b4a188;background:transparent;color:#245246;border-radius:7px;padding:8px 12px;font-size:14px;font-weight:bold}
+#zoom[aria-pressed=true]{background:#245246;color:white}
+#tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#tools [hidden]{display:none}
+@media(max-width:880px){.body #portraits{max-width:370px}.body .thumb{display:none}.body #angles button{min-height:42px}}
+@media(max-width:480px){#switch button{font-size:12px;line-height:1.2}.body #angles button{font-size:clamp(9px,2.8vw,12px)}.body figcaption{font-size:14px}}
+@media(min-width:665px) and (max-height:540px) and (orientation:landscape){.body #portraits{max-width:77vh}.body .thumb{display:none}.body #angles button{min-height:36px}#tools{gap:4px}#tools label,#zoom{font-size:12px}}
+
+.wardrobe figcaption{text-align:center}
+.wardrobe.zoom .frame img{width:960%;left:var(--dx);top:var(--dy)}
+.wardrobe #angles{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wardrobe #angles button{min-height:40px}
+.wardrobe .frame,.wardrobe .thumb{aspect-ratio:400/1024}
+.wardrobe .frame img,.wardrobe .thumb img{width:384%}
+.wardrobe #portraits{max-width:min(480px,54vh)}
+.wardrobe.zoom #portraits{max-width:560px}
+.wardrobe .guide+.guide{top:52%}
+#compare{font:inherit;color:#245246;background:#fffdf8;border:1px solid #b4a188;border-radius:6px;padding:6px;cursor:pointer}
+@media(max-width:425px){.wardrobe #angles button{font-size:12px}.wardrobe.zoom figcaption{font-size:13px}}
+@media(min-width:665px) and (max-height:540px) and (orientation:landscape){.wardrobe figcaption{font-size:12px}.wardrobe #portraits{max-width:61vh}.wardrobe.zoom #portraits{max-width:100vh}}
+</style>
+<main>
+<header><strong>Kotak Kardus</strong><a href="lia.html">Studi Lia ↗</a><span id="stage">Studi karakter &nbsp; / &nbsp; 03</span><a id="full" href="seo-jun-turnaround.png" target="_blank" rel="noopener">Lihat lima sudut ↗</a></header>
+<section>
+<div id="portraits">
+ <figure><div class="frame"><img class="source" alt="Han Seo-jun dari depan pada 2011" data-sheet="seo-jun-front.png"><i class="guide"></i><i class="guide"></i></div><figcaption>Acuan 2011</figcaption></figure>
+ <figure><div class="frame"><img class="angle" id="portrait" data-sheet="seo-jun-turnaround.png" alt=""><i class="guide"></i><i class="guide"></i></div><figcaption id="view"></figcaption></figure>
+</div>
+<div>
+ <small>Seoul &nbsp; / &nbsp; 25 tahun</small>
+ <h1>Han Seo-jun</h1>
+ <div id="switch" role="group" aria-label="Studi"><button id="poses" aria-pressed="true">Lima sudut</button><button id="moods" aria-pressed="false">Ekspresi</button><button id="body" aria-pressed="false">Tubuh</button><button id="wardrobe" aria-pressed="false">Busana</button></div><div aria-live="polite"><h2 id="focus"></h2><p id="detail"></p></div>
+ <div id="angles" role="group" aria-label="Pilih sudut pandang"></div>
+ <div id="tools"><label hidden>Acuan kiri <select id="compare"></select></label><button hidden id="zoom" aria-pressed="false">Detail tangan</button><label><input type="checkbox" id="guide"><span id="guidetext">Garis bantu mata dan dagu</span></label></div>
+</div>
+</section>
+<footer><span id="remark">Arah kiri dan kanan mengikuti layar. Profil dan bentuk rambut di tengkuk masih berupa usulan.</span><a id="download" href="seo-jun-turnaround.png" download>Unduh lembar PNG ↓</a></footer>
+</main>
+<script>
+const poses = [
+  [190,'Depan','Dua ikal di dahi','Bandingkan belahan rambut, jarak mata, dan dagu yang membulat dengan potret 2011.'],
+  [539,'Serong kiri','Garis pipi','Saat ia menoleh ke kiri, pipi di sisi jauh masih terlihat. Perhatikan ujung ikal di atas telinga.'],
+  [886,'Serong kanan','Lengkung poni','Ikuti gelombang rambut dari belahan ke pelipis. Kedua ikal di dahi tetap terpisah saat ia menoleh.'],
+  [1235,'Profil','Dari dahi ke dagu','Poni jatuh sedikit di depan alis. Periksa lengkung hidung, ujung dagu, dan volume rambut di belakang telinga.'],
+  [1587,'Belakang','Ujung rambut di tengkuk','Rambut mengembang di atas telinga lalu menyempit di tengkuk. Ujung ikalnya berhenti sedikit di atas kerah.']
+]
+const moods = [
+  [208,'Senyum','Di kursi dekat jendela','Ia menguji kursi sebelum klien datang. Bibirnya tertutup, matanya sudah tersenyum.'],
+  [585,'Fokus','Mencari garis lurus','Ia memeriksa tepi jendela di kameranya. Kedua alis mendekat dan senyumnya hilang.'],
+  [962,'Jahil','Menunggu reaksi Lia','Ia melirik ke samping. Satu sudut bibirnya terangkat sebelum ia sempat menahan senyum.'],
+  [1342,'Tertawa','Kain gaun tersangkut','Saat ia tertawa, pipinya naik dan matanya menyipit. Gunakan gerak ini pada wajah usia 30 untuk foto pernikahan.'],
+  [208,'Terkejut','Di luar dugaan','Kedua mata membesar dan bibirnya terbuka sedikit. Bandingkan dengan alis saat gugup.'],
+  [585,'Gugup','Sebelum melamar','Ia ingin mengatakan sesuatu, lalu berhenti. Ujung dalam alisnya naik dan bibirnya merapat.'],
+  [962,'Lembut','Menatap si kecil','Matanya menunduk dan senyumnya kembali. Pakai tatapan ini pada potret saat ia menjadi ayah.'],
+  [1342,'Tertidur','Giliran Lia memotret','Matanya tertutup, rahang mengendur. Bayangkan Lia yang masih terjaga di belakang kamera.']
+]
+const bodyViews = [
+  [760,'Samping','Dari bahu ke tumit','Bahu turun dan tangan beristirahat di sisi paha. Perhatikan lipatan kemeja di atas sabuk dan ujung celana yang menyentuh sepatu.',773,552],
+  [1180,'Belakang','Kemeja saat berdiri','Lengan digulung di bawah siku. Ikuti garis bahu hingga pinggang, lalu bandingkan tinggi sabuk dari depan dan belakang.',1205,547],
+  [256,'Berjalan','Mencari sudut bangunan','Seo-jun menengadah sambil melangkah. Tangan kanan menahan kamera agar tidak berayun, sementara lengan kiri bergerak bebas.',262,395],
+  [768,'Duduk','Menguji kursi di Seoul','Lengan kiri bersandar santai di kursi. Tangan kanan memegang pemicu berkabel untuk mengambil potret dirinya sendiri.',753,574],
+  [1280,'Memotret','Menjaga kamera tetap datar','Ia mencondongkan tubuh dan menumpu pada dua kaki. Telapak kiri menyangga lensa, sementara jari kanan siap menekan tombol rana.',1193,151]
+]
+// Figure centre, year, title, story, detail centre, chapter and detail label.
+const looks = [
+ [350,'2011','Cetakan ketiga','Kemeja gading, celana biru tua, tali kulit cokelat. Saat Seo-jun duduk di kursi dekat jendela, kamera ini sudah menghadapnya.',350,374,17,'Kamera'],
+ [766,'2012','Sarapan berdua','Perhatikan benang cokelat di manset kanan sweater krem. Empat tahun kemudian, Lia memakai sweater ini. Ujung lengannya nyaris menutupi jari Lia.',661,504,18,'Manset kanan'],
+ [1198,'2015','Lamaran yang terpotong','Rajut merah bata mengintip dari mantel biru tua. Saat kepala Seo-jun terpotong di foto lamarannya sendiri, dua warna ini masih terlihat.',1198,270,20,'Kerah mantel'],
+ [346,'2016','Dua cetakan pernikahan','Bunga putih disematkan di sisi kiri jas. Pertahankan posisinya di foto resmi dan saat kain gaun Lia tersangkut di jas Seo-jun.',383,231,21,'Bunga di jas'],
+ [768,'2019','Pukul 03.14','Lengan katun biru tersingkap sedikit. Seo-jun tertidur dengan kaus kaki masih terpasang. Kali ini Lia yang memegang kamera.',661,431,27,'Lengan katun'],
+ [1200,'2025','Di belakang kamera','Kemeja hijau zaitun dan tali kulit lama. Di foto terakhir, Seo-jun berdiri di balik kamera untuk membingkai Lia, anak mereka, dan satu kursi.',1200,371,30,'Kamera']
+]
+const byId = id => document.getElementById(id)
+const album = byId('portrait').dataset.sheet
+const expressionSheet = 'seo-jun-eight.png'
+const front=document.querySelector('.source')
+const frontSheet=front.dataset.sheet
+const bodySheet='seo-jun-body.png'
+const actionSheet='seo-jun-action.png'
+const outfits=['seo-jun-wardrobe-early.png','seo-jun-wardrobe-family.png']
+const compare=byId('compare')
+looks.forEach(([,year],index)=>compare.add(new Option(year,index)))
+const caption=document.querySelector('figcaption')
+const era=document.querySelector('small')
+const initialEra=era.textContent
+function lookLabel(index){
+  const entry=looks[index]
+  return entry[1]+' · '+(document.body.classList.contains('zoom')?entry[7]:(entry[1]-1986)+' tahun')
+}
+function compareLook(){
+  const index=Number(compare.value)
+  position(front,index)
+  caption.textContent=lookLabel(index)
+  front.alt='Busana Seo-jun · '+looks[index][2]
+}
+compare.onchange=compareLook
+const initialRemark = byId('remark').textContent
+let views, current, buttons
+function position(image,index){
+  if(views===looks){
+    const [center,,,,x,y]=looks[index]
+    image.src=outfits[Math.floor(index/3)]
+    image.style.setProperty('--x',(50-center/4)+'%')
+    image.style.setProperty('--dx',(50-x*100/160)+'%')
+    image.style.setProperty('--dy',(50-y*100/160)+'%')
+    return
+  }
+  if(views===bodyViews){
+    // Each full figure uses a 512 px panel. The hand close-up uses 300 px.
+    const [center,,,,x,y]=index<0?[350,null,null,null,340,543]:bodyViews[index]
+    image.src=index<2?bodySheet:actionSheet
+    image.style.setProperty('--x',(50-center*100/512)+'%')
+    image.style.setProperty('--dx',(50-x/3)+'%')
+    image.style.setProperty('--dy',(50-y/3)+'%')
+    return
+  }
+  const width=views===poses?348:369
+  image.style.setProperty('--x',(50-views[index][0]*100/width)+'%')
+  const cellHeight=image.id==='portrait'?369*470/348:369
+  image.style.setProperty('--y',index<4?'0%':(-50800/cellHeight)+'%')
+}
+function select(index){
+  current=index
+  const [,name,focus,detail]=views[index]
+  position(byId('portrait'),index)
+  if(views===bodyViews||views===looks)byId('full').href=byId('download').href=byId('portrait').src
+  byId('portrait').alt='Seo-jun · '+name
+  byId('view').textContent=views===looks?lookLabel(index):name
+  if(views===looks)era.textContent='Bab '+looks[index][6]+' / '+name+' / '+(name-1986)+' tahun'
+  byId('focus').textContent=focus
+  byId('detail').textContent=detail
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)))
+}
+function zoomDetail(value){
+  document.body.classList.toggle('zoom',value)
+  byId('zoom').setAttribute('aria-pressed',String(value))
+  byId('zoom').textContent=value?'Lihat tubuh':views===looks?'Detail busana':'Detail tangan'
+  byId('guide').parentElement.hidden=value
+}
+function show(next){
+  views=next
+  const isMood=views===moods, isBody=views===bodyViews, isWardrobe=views===looks
+  const src=isMood?expressionSheet:isBody?bodySheet:album
+  document.body.classList.toggle('moods',isMood)
+  document.body.classList.toggle('body',isBody||isWardrobe)
+  document.body.classList.toggle('wardrobe',isWardrobe)
+  compare.parentElement.hidden=!isWardrobe
+  caption.textContent='Acuan 2011'
+  era.textContent=initialEra
+  for(const [id,group] of [['moods',moods],['poses',poses],['body',bodyViews],['wardrobe',looks]]){
+    byId(id).setAttribute('aria-pressed',String(views===group))
+  }
+  zoomDetail(false)
+  byId('zoom').hidden=!isBody&&!isWardrobe
+  byId('guidetext').textContent=isWardrobe?'Garis bahu dan pergelangan':isBody?'Garis bahu dan sabuk':'Garis bantu mata dan dagu'
+  front.alt=isBody?'Seo-jun berdiri dari depan':'Han Seo-jun dari depan pada 2011'
+  if(isWardrobe)compareLook()
+  else if(isBody)position(front,-1)
+  else front.src=frontSheet
+  byId('stage').textContent='Studi karakter  /  '+(isWardrobe?'06':isBody?'05':isMood?'04':'03')
+  byId('full').textContent=isWardrobe?'Lihat lembar busana ↗':isBody?'Lihat lembar pose ↗':isMood?'Lihat semua ekspresi ↗':'Lihat lima sudut ↗'
+  byId('remark').textContent=isWardrobe?'Pilih tahun acuan di kiri, lalu gunakan tombol tahun atau panah untuk mengganti busana di kanan. Kiri dan kanan pakaian mengikuti tubuh Seo-jun.':isBody?'Tinggi 185 cm menjadi acuan proporsi. Garis bantu mengikuti pose berdiri di kiri.':isMood?'Semua ekspresi memakai wajah usia 25. Untuk adegan setelah 2011, sesuaikan dengan usia Seo-jun saat itu.':initialRemark
+  if(!isBody&&!isWardrobe)byId('full').href=byId('download').href=byId('portrait').src=src
+  byId('angles').setAttribute('aria-label',isWardrobe?'Pilih tahun di kanan':isBody?'Pilih pose':isMood?'Pilih ekspresi':'Pilih sudut pandang')
+  buttons=views.map(([,name],index)=>{
+    const button=document.createElement('button')
+    const thumb=document.createElement('span')
+    thumb.className='thumb'
+    const image=new Image()
+    if(!isBody&&!isWardrobe)image.src=src
+    image.alt=''
+    image.className='angle'
+    position(image,index)
+    thumb.append(image)
+    button.append(thumb,name.replace('Serong ','').replace(/^./,c=>c.toUpperCase()))
+    button.setAttribute('aria-label',name)
+    button.onclick=()=>select(index)
+    return button
+  })
+  byId('angles').replaceChildren(...buttons)
+  select(isWardrobe?1:isMood?5:isBody?2:3)
+}
+byId('moods').onclick=()=>show(moods)
+byId('poses').onclick=()=>show(poses)
+byId('body').onclick=()=>show(bodyViews)
+byId('wardrobe').onclick=()=>show(looks)
+byId('zoom').onclick=()=>{
+  zoomDetail(!document.body.classList.contains('zoom'))
+  if(views===looks){
+    caption.textContent=lookLabel(Number(compare.value))
+    byId('view').textContent=lookLabel(current)
+  }
+}
+byId('guide').onchange=e=>byId('portraits').classList.toggle('guided',e.target.checked)
+document.addEventListener('keydown',e=>{
+  if(e.target===compare||!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey) return
+  e.preventDefault()
+  select((current+(e.key==='ArrowRight'?1:-1)+views.length)%views.length)
+  buttons[current].focus({preventScroll:true})
+})
+function openStudy(){
+  const groups=new Map([['#busana',looks],['#tubuh',bodyViews],['#ekspresi',moods]])
+  show(groups.get(location.hash)||poses)
+}
+window.addEventListener('hashchange',openStudy)
+openStudy()
+</script>
+</html>

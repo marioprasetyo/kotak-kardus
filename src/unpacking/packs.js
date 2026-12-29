@@ -57,7 +57,7 @@ export function tearBy(t, dx, dy) {
     long = Math.hypot(x, y) || 1,
     go = (dx * x + dy * y) / long / (long * 0.86)
   const more = bed.pull(t, play.drag.torn + Math.abs(go), go < 0 ? -1 : 1)
-  if (more) rip(more)
+  if (more) { play.changed = true; rip(more) }
   if (t.torn > 0.93) burst(t)
 }
 

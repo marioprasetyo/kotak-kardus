@@ -2,6 +2,7 @@
 import * as T from 'three'
 
 export const play = {
+  changed: false,
   // The item in your hand, the one under the mouse, and the press that is going on (hand/input.js says what is in it).
   active: null, hovered: null, drag: null,
   // Two fingers that move the camera, and a second finger while the first one carries something.

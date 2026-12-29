@@ -8,6 +8,7 @@ export function offer(t) {
   actions.hidden = !t
   if (!t) return
   const { fold, shelve, home } = KINDS[t.kind]
+  $('#inspectPrint').hidden = !t.keepsake
   $('#hang').hidden = !t.hung
   $('#hang').title = t.wall ? 'Hang on the wall (H)' : 'Hang on the wardrobe rail (H)'
   $('#fold').hidden = !fold

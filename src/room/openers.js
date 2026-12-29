@@ -41,6 +41,7 @@ export function openUp(o, byHand = false) {
 }
 
 export function toggle(o) {
+  play.changed = true
   if (o.on) o.on = false
   else openUp(o, true)
   // The basket goes back in before its door closes.

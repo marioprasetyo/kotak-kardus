@@ -1,0 +1,143 @@
+/* Photo paper, the linen mount and the four edges of the wooden frame. */
+#snapshot, #albumPreview {
+  background:transparent; border:0; box-shadow:none; text-align:center; outline:none;
+  width:min(99vw,830px); max-height:99dvh; overflow:visible; padding:clamp(12px,3.9dvh,35px) 0 12px;
+}
+#snapshot:has(#deskMessage:not([hidden])) { overflow:auto }
+#snapshot::backdrop, #albumPreview::backdrop { background:#301a13ad }
+:is(#snapshot,#albumPreview) .printButtons { margin-top:clamp(15px,3.5dvh,32px) }
+#paperPrint {
+  width:min(88%,710px,calc((100dvh - 89px)*1.22)); aspect-ratio:1.34;
+  margin:auto; height:auto; transform:none;
+}
+button.photograph {
+  display:block; position:relative; container-type:inline-size; touch-action:none; transition:none;
+  border:0; box-shadow:none; padding:0; background:transparent; border-radius:3px;
+}
+.photograph:focus-visible { outline:none }
+.photograph:focus-visible:not(:hover) .tilt { outline:3px solid #76c5aa; outline-offset:8px }
+.photograph span { display:block; text-transform:none; letter-spacing:normal; color:inherit; font:inherit }
+.photograph .tilt, .photograph .turn, .photograph .front, .photograph .back {
+  position:absolute; inset:0; pointer-events:none;
+}
+.photograph .tilt, .photograph .turn { transform-style:preserve-3d }
+.photograph { perspective:clamp(820px,155vw,2150px) }
+.photograph .turn {
+  --half:0.6px;
+  /* Two opposite arcs move the centre away as the near edge swings forward. */
+  transform:rotateY(0deg) translateX(25%) rotateY(0deg) translateX(-25%) rotateY(0deg);
+}
+.photograph[aria-pressed=true] .turn {
+  transform:rotateY(180deg) translateX(25%) rotateY(-360deg) translateX(-25%) rotateY(360deg);
+}
+.photograph .front, .photograph .back {
+  backface-visibility:hidden;
+  border-radius:3px; background:#fffbf0;
+  box-shadow:0 1px 1px #ac8963,0 3px 5px #341d113b,0 9px 19px #311c122b;
+}
+.photograph .front {
+  transform:translateZ(var(--half));
+  display:grid; grid-template-rows:minmax(0,1fr) auto; padding:2.6% 2.6% 0;
+}
+.photograph .front img { width:100%; height:100%; object-fit:cover; min-height:0 }
+.photograph .legend {
+  color:#5a4230; font:400 4.7cqw/1.8 Kalam,cursive;
+}
+.photograph .back {
+  transform:rotateY(180deg) translateZ(var(--half));
+  display:grid; align-items:center; padding:6% 8%;
+  background:linear-gradient(125deg,#fffdf6,#f9eed9);
+}
+.photograph .back .legend { position:absolute; bottom:0; width:100%; font-size:4cqw }
+.photograph .writing {
+  color:#344959; text-align:left; font:400 5.1cqw/1.45 Kalam,cursive; text-wrap:balance;
+}
+.photograph .writing em {
+  display:block; text-align:right; margin-top:2%;
+  color:inherit; font:inherit; -webkit-text-stroke:0;
+}
+
+/* The front and the back of a frame are separated by solid rails. */
+.framed .turn {
+  --half:2.8cqw;
+  --wood:linear-gradient(90deg,#70351077,transparent 2%,transparent 97%,#84361066),
+    repeating-linear-gradient(2deg,#ffdc9914,transparent .34cqw,#ab4c1114 .47cqw,transparent .86cqw),
+    linear-gradient(#ffe5ad,#e99d61 1.4%,#ffbd7c 4%,#ad582e 7%,#cb7e45 93%,#ffbd7a 94%,#dc8c50 98%,#8c4725);
+}
+.framed .front, .framed .back {
+  border:5cqw solid transparent; border-radius:1.9cqw;
+  background:linear-gradient(#fff4d6,#f2dcba) padding-box,var(--wood);
+  box-shadow:inset 0 0 0 .5cqw #b5743d,inset 0 0 0 .9cqw #ffda90,
+    inset 0 1cqw 1.5cqw #6833177a,0 0 0 .3cqw #a65a2c,0 1cqw 2cqw #3f200f40;
+}
+.framed :is(.front,.back)::before {
+  content:''; position:absolute; inset:-5cqw; border-radius:1.8cqw;
+  background:linear-gradient(90deg,#9d572a,#ffd09b .6%,#f3ac6e 2%,#df8d4e 4.3%,#994b23 5%,transparent 5.2% 94.8%,
+    #854422 95%,#ffbc7c 95.6%,#e69a58 98.8%,#95512d);
+  box-shadow:inset 0 .25cqw .35cqw #ffe1a4, inset 0 -.35cqw .4cqw #64321788;
+}
+.framed .front { padding:2.7%; grid-template-rows:100% }
+.framed .front .legend { display:none }
+.framed .glass { position:absolute; inset:0; overflow:hidden }
+.framed .glass::after {
+  content:''; position:absolute; inset:0 -50%;
+  background:linear-gradient(122deg,#fff2,transparent 28%,#fff3 40%,transparent 48%);
+  transform:translateX(var(--reflection,0%));
+}
+.framed .back {
+  background:linear-gradient(130deg,#fff9e9,#f6e7c9) padding-box,var(--wood);
+}
+.framed .back .legend { bottom:3%; font-size:3.7cqw }
+.framed .back .writing { font-size:4.7cqw }
+.framed .turn::before, .framed .turn::after,
+.framed .topRail, .framed .bottomRail {
+  content:''; position:absolute; background:linear-gradient(90deg,#8b4722,#c17944 18%,#d99251 90%,#ffc88a);
+}
+.framed .turn::before, .framed .turn::after {
+  top:0; height:100%; width:calc(2 * var(--half)); left:calc(-1 * var(--half));
+  transform:rotateY(90deg);
+}
+.framed .turn::after { left:calc(100% - var(--half)) }
+.framed .topRail, .framed .bottomRail {
+  left:0; width:100%; height:calc(2 * var(--half)); top:calc(-1 * var(--half));
+  background:linear-gradient(#a86137,#d68e52 20%,#f3b47a); transform:rotateX(90deg);
+}
+.framed .bottomRail { top:calc(100% - var(--half)); background:#a25f35 }
+
+#oldPrint { transform:rotate(-3deg) }
+.albumPrint { cursor:zoom-in; touch-action:manipulation }
+.albumPrint .front { padding:3% 3% 0; transform:none }
+.albumPrint:focus-visible .front { outline:3px solid #397566; outline-offset:5px }
+#album:has(+ #albumPreview[open]) { visibility:hidden }
+#albumPreview { width:99vw; max-width:99vw }
+#previewPrint {
+  --ratio:1.32; margin:auto; height:auto; aspect-ratio:var(--ratio); transform:none;
+  width:min(89vw,1000px,calc((100dvh - 96px) * var(--ratio) * .93));
+}
+#previewPrint.bedroom { --ratio:1.55 }
+#previewPrint img { object-fit:contain }
+#previewPrint .writing { font-size:clamp(15px,4.5cqw,36px) }
+#flipPreview { background:#366c5b; color:white }
+@media (max-height:420px) {
+  #albumPreview { padding:6px 0 }
+  #albumPreview .printButtons { margin-top:12px }
+  #previewPrint { width:min(87vw,calc((100dvh - 74px) * var(--ratio))) }
+}
+.albumPrint .front::before {
+  content:''; width:32%; height:9%; position:absolute; top:-4%; left:34%;
+  transform:rotate(6deg); background:repeating-linear-gradient(45deg,#97bbaedb 0 6px,#add0c1df 6px 12px);
+}
+#roomPrint .front::before { transform:rotate(-6deg); background:repeating-linear-gradient(-45deg,#e7916dbd 0 6px,#f8b990d9 6px 12px) }
+#roomPrint img { object-fit:contain }
+.albumPrint .legend { font-size:clamp(14px,6.4cqw,25px) }
+@media (prefers-reduced-motion:no-preference) {
+  .framed .glass::after { transition:transform 250ms ease-out }
+  .photograph .tilt { transition:transform 210ms ease-out }
+  .photograph .turn { transition:transform 490ms cubic-bezier(.38,.05,.2,1) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .photograph .tilt, .photograph .turn, .photograph .front, .photograph .back,
+  .framed .glass::after { transform:none !important }
+  .photograph [aria-hidden=true], .framed .turn::before, .framed .turn::after,
+  .framed .topRail, .framed .bottomRail { display:none }
+}

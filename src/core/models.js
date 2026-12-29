@@ -2,7 +2,7 @@
 import { BufferAttribute } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 // Objects made in Blender. Each file holds one painted mesh, or a few when parts must move.
-const names = ['stool', 'desk', 'curtains', 'lamp', 'toys', 'clock', 'desktop', 'fan', 'duck', 'bus', 'satchel', 'clothes', 'hanging', 'footwear', 'bed', 'bedding', 'wardrobe', 'carton', 'bookcase', 'mug']
+const names = ['stool', 'desk', 'curtains', 'lamp', 'toys', 'clock', 'desktop', 'fan', 'duck', 'bus', 'satchel', 'clothes', 'hanging', 'footwear', 'bed', 'bedding', 'wardrobe', 'carton', 'bookcase', 'mug', 'keepsake']
 const parts = new Map()
 // The files store points in small whole numbers to download faster. Turn them back into metres.
 function unpack(m) {

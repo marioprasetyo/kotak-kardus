@@ -1,4 +1,6 @@
 // Kite, calendar, lamp and bunny mug.
+import { SRGBColorSpace, Texture } from 'three'
+import { $ } from '../core/page.js'
 import { calendar } from '../look/art.js'
 import { cloth, rod, group, PI, ring, cyl, label, wood, model, batch } from '../look/shapes.js'
 import { shade } from '../look/shades.js'
@@ -70,8 +72,23 @@ function mug(scene) {
   return { obj, name: 'Bunny mug', kind: 'study', size: [0.111, 0.084, 0.07, 40], boxId: 0, voice: ['triangle', 1980, 1870, 0.016, 0.17, true] }
 }
 
+// The image rests just above the linen mount. Its tilt matches blender/keepsake.py.
+function picture(scene) {
+  const obj = group(scene)
+  model(obj, 'keepsake')
+  const photo = new Texture($('#snapshot img'))
+  photo.colorSpace = SRGBColorSpace
+  photo.anisotropy = 4
+  photo.needsUpdate = true
+  const panel = group(obj, 0, .002, .055)
+  panel.rotation.x = -.17
+  label(panel, photo, 0, .117, .0126, .252, .168)
+  batch(obj)
+  return { obj, name: 'Dad’s photo', kind: 'study', keepsake: true, likes: [], size: [.162, .078, .117, 44] }
+}
+
 export function decor(scene) {
-  const things = [kite(scene), calendars(scene), deskLamp(scene), mug(scene)]
+  const things = [kite(scene), calendars(scene), deskLamp(scene), mug(scene), picture(scene)]
   for (const t of things) {
     if (t.wall) {
       batch(t.flat)

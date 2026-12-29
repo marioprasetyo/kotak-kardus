@@ -11,7 +11,7 @@ import { isReady } from '../room/openers.js'
 import { hop } from './resting.js'
 import { slip } from '../sound/sounds.js'
 import { say } from '../screens/hint.js'
-import { reward, progress } from '../screens/score.js'
+import { progress } from '../screens/score.js'
 
 const local = new T.Ray(),
   solid = new T.Box3(),
@@ -63,7 +63,6 @@ export function putOn(t, host) {
     host.loose = false
     t.rest.copy(host.rest)
   }
-  reward(t, true)
   progress()
   redrawShadows()
   const [pillow, bolster] = bed.items
