@@ -236,7 +236,7 @@ def sandals():
     return finish('sandals', 512, tris=4400)
 
 
-def socks(name, color, stripe, toe, seed):
+def socks(name, color, stripe, toe, seed, size=512, tris=4500):
     """Two soft socks lying one on the other, cuffs away from the player."""
     main, band, tip, rib = paint(color, 'cloth'), paint(stripe, 'cloth'), paint(toe, 'cloth'), paint(color, 'rib')
     for layer, place in enumerate((at(.006, 0, .003, ry=-.16), at(-.007, .0215, -.002, ry=.07))):
@@ -269,7 +269,7 @@ def socks(name, color, stripe, toe, seed):
             rim = u in (0, 1) or t in (0, 1)
             return point(a, i, -.0008 if rim else .0014)
         sheet(12, 10, heel, tip, place, smooth=180)
-    return finish(name, 512, tris=4500)
+    return finish(name, size, tris=tris)
 
 
 def tuple_dark(h):

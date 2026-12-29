@@ -56,7 +56,7 @@ There are 32 things in 5 boxes. Open any box first and choose **Dad’s photo** 
 
 ## Lia’s album
 
-Closing Mom’s first letter unlocks the green book icon beside the chapter title. Move the pointer over a print or frame to tilt it. Tap or click to turn it over. With reduced motion the note appears instantly. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment. Tap either photo to read the back.
+Closing Mom’s first letter unlocks the green book icon beside the chapter title. Tap a photo in the album to open a large preview. The taped prints stay still. In the preview, the letter or the desk frame, move the pointer or slide a finger to tilt the photo. Tap the photo or choose **Turn over** to read it. Back or Escape returns to the previous view. With reduced motion the note appears instantly. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment.
 
 **Keep decorating** leaves the print alone. **Finish decorating** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout is stored separately.
 
@@ -64,7 +64,11 @@ Closing Mom’s first letter unlocks the green book icon beside the chapter titl
 
 While decorating, there are no counts, points or stars. Once the boxes are gone and everything has a place, choose **Finish decorating**. Each belonging in a suitable place earns one point in this arrangement. Dad’s optional photo is a keepsake and never affects the score. Finishing earns one star, then each eighth of the belongings in suitable places adds half a star. Only a perfect arrangement earns five.
 
-Choose **A little hint** on a result below five for one memory from Lia. **Keep decorating** lets you try another arrangement. The chapter best stays in this browser, separate from your album photo and the room save. A different number of belongings starts its own record. This room has 32 playable belongings. Tests also cover the planned 54, including the 22 still awaiting models.
+Choose **A little hint** on a result below five for one memory from Lia. **Keep decorating** lets you try another arrangement. The chapter best stays in this browser, separate from your album photo and the room save. A different number of belongings starts its own record. This room has 32 playable belongings. Tests also cover the planned 54. Six of the 22 extra items have initial Blender studies. They stay out of the shipped download until the larger inventory and existing saves work together.
+
+### School clothes study
+
+The striped shirt, patched shorts, jeans, white socks, undershirt and folded briefs share the clothing tools used in this room. To inspect them in a separate folder, set `KK_OUT` to that folder and run Blender in the background with `-b -P blender/build.py -- schoolwear --portrait "$KK_OUT"`. The portrait spreads out the models after export. The striped shirt has a folded form and a hanging form with the same four stripes and flower pocket.
 
 ## Save and continue
 
