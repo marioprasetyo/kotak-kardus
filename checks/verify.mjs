@@ -137,6 +137,8 @@ try {
  assert.equal(savedPhoto===currentPhoto,true,'save the actual bedroom')
  await snap('album')
  await action('roomPrint')
+ assert.equal(await page.getAttribute('#roomPrint', 'aria-pressed'), 'true')
+ assert.equal(await page.getAttribute('#roomPrint .back','aria-hidden'), 'false')
  assert((await page.innerText('#roomPrint')).includes(savedNote))
  await action('closeAlbum')
  await action('keep');await wait(260);await snap('decorated')

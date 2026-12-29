@@ -8,18 +8,15 @@ import { block, footprint, standing } from '../items/stacking.js'
 import { span, findSpot } from '../hand/place.js'
 import { settle } from '../hand/resting.js'
 import { drop } from '../hand/hold.js'
+import { photograph } from './print.js'
 
-const print = $('#snapshot img')
+const print = $('#paperPrint')
+const resetPrint = photograph(print, $('#flipPrint'))
 const message = $('#deskMessage')
 
-function turn(back) {
-  print.hidden = back
-  $('#dadNote').hidden = !back
-  $('#flipPrint').textContent = back ? 'See photo' : 'Turn over'
-}
-
 function inspect() {
-  turn(false)
+  print.classList.toggle('framed', keepsake.slot >= 0)
+  resetPrint()
   message.hidden = true
   $('#framePrint').hidden = keepsake.slot >= 0
   snapshot.showModal()
@@ -30,7 +27,6 @@ $('#inspectPrint').onclick = () => {
   drop(-1)
   inspect()
 }
-$('#paperPrint').onclick = $('#flipPrint').onclick = () => turn(!print.hidden)
 $('#closePrint').onclick = () => snapshot.close()
 
 $('#framePrint').onclick = () => {

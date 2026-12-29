@@ -56,7 +56,7 @@ There are 32 things in 5 boxes. Open any box first and choose **Dad’s photo** 
 
 ## Lia’s album
 
-Closing Mom’s first letter unlocks **Album** beside the chapter title. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment. Tap either photo to read the back.
+Closing Mom’s first letter unlocks the green book icon beside the chapter title. Move the pointer over a print or frame to tilt it. Tap or click to turn it over. With reduced motion the note appears instantly. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment. Tap either photo to read the back.
 
 **Keep decorating** leaves the print alone. **View memory** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout is stored separately.
 

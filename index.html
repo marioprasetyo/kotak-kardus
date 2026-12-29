@@ -6,6 +6,7 @@
     <title>Kotak Kardus · Yogyakarta, 1995</title>
     <link rel="icon" href="./box.svg" />
     <link rel="stylesheet" href="/src/screens/style.css" />
+    <link rel="stylesheet" href="/src/screens/print.css" />
   </head>
   <body>
     <header>
@@ -13,7 +14,6 @@
         <img src="./box.svg" alt="" />
         <button id="openAlbum" hidden title="Open Lia’s album" aria-label="Open Lia’s album" aria-haspopup="dialog">
           <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M6 2h21v24H6q-3 0-3-3V5q0-3 3-3Z" fill="#548373" stroke="#396453"/><path d="M8 3v22" stroke="#f7daa2"/><path d="m18 18-5-5c-3-4 2-7 5-4 3-3 8 0 5 4Z" fill="#fff2ce" stroke="#fff2ce"/><path d="M3 22h23" stroke="#fff2ce"/></svg>
-          Album
         </button>
         <div>
           <span>Yogyakarta &nbsp;·&nbsp; 1995</span>
@@ -149,10 +149,10 @@
       </div>
     </dialog>
     <dialog id="snapshot" aria-label="Dad’s photo of Mom and Bunny">
-      <button id="paperPrint" aria-describedby="flipPrint">
+      <button id="paperPrint" class="photograph" aria-describedby="flipPrint">
         <img src="./bunny-1995.webp" alt="Lia holds Bunny at the sewing table in their old home while Mom mends his ear.">
-        <span id="dadNote" lang="en" hidden>You held his paw the whole time. You said he was scared of needles.<em>Dad</em></span>
-        <span>Before the move · July 1995</span>
+        <span id="dadNote" class="writing" lang="en">You held his paw the whole time. You said he was scared of needles.<em>Dad</em></span>
+        <span class="legend">Before the move · July 1995</span>
       </button>
       <p role="status" id="deskMessage" hidden>Make a little space on the desk first.</p>
       <div class="printButtons">
@@ -166,10 +166,10 @@
         <div class="leaf">
           <span>Yogyakarta · July 1995</span>
           <h2 id="albumTitle">Lia’s album</h2>
-          <button id="oldPrint" class="albumPrint" title="Turn Dad’s photo over" aria-pressed="false">
+          <button id="oldPrint" class="photograph albumPrint" title="Turn Dad’s photo over" aria-pressed="false">
             <img src="./bunny-1995.webp" alt="Mom mends Bunny’s ear with Lia at the old house.">
-            <div class="writing" hidden></div>
-            <div class="legend">Before the move</div>
+            <span class="writing"></span>
+            <span class="legend">Before the move</span>
           </button>
         </div>
         <div class="leaf">
@@ -180,10 +180,10 @@
             <div>Room for one more photo</div>
             <small>Finish unpacking to add your room.</small>
           </div>
-          <button id="roomPrint" hidden class="albumPrint" title="Turn the bedroom photo over" aria-pressed="false">
+          <button id="roomPrint" hidden class="photograph albumPrint" title="Turn the bedroom photo over" aria-pressed="false">
             <img alt="The bedroom as you arranged it.">
-            <div class="writing" hidden></div>
-            <div class="legend">My own little corner</div>
+            <span class="writing"></span>
+            <span class="legend">My own little corner</span>
           </button>
         </div>
       </div>

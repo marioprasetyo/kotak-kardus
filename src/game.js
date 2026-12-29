@@ -32,9 +32,17 @@ import './hand/quick.js'
 
 const loading = $('#loading')
 let last = 0
+const paused = () => finish.open || note.open || snapshot.open || album.open
+// Stage resize clears the canvas even when a photo has paused the room.
+window.addEventListener('resize', () => {
+  if (!paused()) return
+  renderer.info.reset()
+  draw()
+})
+
 function frame(t) {
   // Behind the letter and the last page everything waits.
-  if (finish.open || note.open || snapshot.open || album.open) {
+  if (paused()) {
     last = 0
     return
   }
