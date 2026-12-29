@@ -1,6 +1,7 @@
 // What has a place, the stars, and whether everything is done.
 import * as T from 'three'
 import { $ } from '../core/page.js'
+import { play } from '../core/state.js'
 import { cam } from '../core/stage.js'
 import { matched, isHome } from '../items/kinds.js'
 import { boxes, belongings as items } from '../world.js'
@@ -13,6 +14,7 @@ const dots = boxes.map(() => $('#dots').appendChild(document.createElement('i'))
 export const ending = { done: false, at: Infinity }
 
 export function progress() {
+  play.changed = true
   const score = items.filter(matched).length
   $('#stars').textContent = score
   $('#stars').parentElement.setAttribute('aria-label', score + ' out of '+items.length+' stars')

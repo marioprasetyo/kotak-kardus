@@ -1,6 +1,6 @@
 # Notes: where we are, and what comes next
 
-Updated 28 December 2026. To continue, in the same session or a new one in this folder, type:
+Updated 29 December 2026. To continue, in the same session or a new one in this folder, type:
 
 > Read NOTES.md and continue
 
@@ -58,7 +58,13 @@ There are 32 things in 5 boxes. Open any box first and choose **Dad’s photo** 
 
 Closing Mom’s first letter unlocks **Album** beside the chapter title. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment. Tap either photo to read the back.
 
-**Keep decorating** leaves the print alone. **View memory** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout still resets on reload.
+**Keep decorating** leaves the print alone. **View memory** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout is stored separately.
+
+## Save and continue
+
+The Yogyakarta room resumes automatically in the same browser profile and on the same site. Leave the page after an item lands or a carton finishes emptying. A reload during a move uses the last settled room. Opening positions for manually operated drawers, both doors and the basket are remembered. Auto-closing drawers return closed. The room keeps the time of day, clothing forms, book stacks, bedding, the optional frame and completion. Stars and counts are recalculated. The camera starts at the room view.
+
+Undo and redo sit beside the count. Ctrl or Command with Z undoes the last change. Add Shift to redo. Up to forty steps are available during the current visit, including unpacking and repacking. The next placement clears redo. The album stays separate. Local storage keeps a current save and a previous one, with validation before restoring. A stale tab will warn rather than write over another tab's changes. Check the help panel for save status. No accounts or cross-device sync.
 
 ## The design system
 
@@ -89,7 +95,7 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 ## Versions, tests and going online
 
 - `main` is the golden branch: it always works. New work goes on a branch like `release/v1.2.0` and comes back through one pull request.
-- The test comes before the code. All tests together use 98% of the game's lines, and it may not go under 95%.
+- The test comes before the code. The tests must cover at least 95% of the game’s lines.
 - GitHub runs the tests for every pull request and writes the result under it. A tag like `v1.2.0` puts the game online with Cloudflare, once the two secrets are there.
 - The rules, step by step: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -113,6 +119,6 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 - Lights: `fitShadow` in `src/look/lights.js` fits each light's shadow to the room. `eaves` in `src/room/bedroom.js` is an invisible board that keeps the sun from coming in over the back wall.
 - `roomPoint(x, y, z)` in the browser gives the place on the screen of a point in the room.
 - `checks/verify.mjs` clicks fixed positions at 1366×768. If a landing rule changes, use positions from `roomStats()`.
-- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.04 MB, 62 draw calls and 189,297 triangles while nothing changes, and 192 and 567,835 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
+- Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.05 MB, 62 draw calls and 189,297 triangles while nothing changes, and 192 and 567,835 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.

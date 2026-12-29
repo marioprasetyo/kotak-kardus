@@ -140,6 +140,17 @@ try {
  assert((await page.innerText('#roomPrint')).includes(savedNote))
  await action('closeAlbum')
  await action('keep');await wait(260);await snap('decorated')
+ await page.reload()
+ await page.waitForFunction(()=>window.roomStats?.().samples.length>5)
+ await wait(1300)
+ const resumed=await stats()
+ for(const k of ['placed','worn','cartons','forms','turns','sealed','on','upright','stars','loose','visible'])
+   assert.deepEqual(resumed[k],done[k],'restored '+k)
+ for(let i=0;i<done.visible.length;i++)if(done.visible[i]){
+   assert(done.positions[i].every((v,k)=>Math.abs(v-resumed.positions[i][k])<.015),'restored position '+i)
+ }
+ assert(!(await page.isVisible('#finish')))
+ await snap('restored')
  await action('memory')
  await page.waitForSelector('#finish[open]')
  assert.equal(await page.textContent('#savePhoto'),'Replace album photo')

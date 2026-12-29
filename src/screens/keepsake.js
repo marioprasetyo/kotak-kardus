@@ -1,5 +1,6 @@
 // Dad's photo can stay with the letter or stand anywhere in the room.
 import { $, note, snapshot } from '../core/page.js'
+import { play } from '../core/state.js'
 import { items, keepsake } from '../world.js'
 import { TABLE } from '../room/zones.js'
 import { surfaces, lying } from '../room/places.js'
@@ -48,6 +49,7 @@ $('#framePrint').onclick = () => {
   keepsake.obj.visible = true
   footprint(keepsake, desk)
   settle(keepsake)
+  play.changed = true
   snapshot.close()
   note.close()
 }

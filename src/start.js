@@ -76,6 +76,8 @@ export function startOver() {
   ending.done = false
   ending.at = Infinity
   play.opening = null
+  play.tearing = 0
+  play.leaveAt = Infinity
   play.read = false
   items.length = belongings.length
   keepsake.obj.visible = keepsake.shadow.visible = false

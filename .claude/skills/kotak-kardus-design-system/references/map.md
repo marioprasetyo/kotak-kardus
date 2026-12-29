@@ -93,6 +93,9 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `sound/music.js` | The tune, as notes |
 | `screens/`: words and buttons | `screens/hint.js` | The line of help: `say()` |
 | | `screens/keepsake.js` | The print in the letter, the note on its back, and the optional frame |
+| | `room/journal.js` | Two local save copies and stale tab protection |
+| | `room/layout.js` | Capture, validate and restore the room |
+| | `screens/continue.js` | Autosave, resume, undo and redo |
 | | `screens/album.js` | The album, the first letter and keeping a bedroom photo on this device |
 | | `screens/actions.js` | Buttons for the thing in your hand |
 | | `screens/buttons.js` | Round buttons, settings |

@@ -20,6 +20,7 @@ import { sleepSound, wakeSound } from './sound/speaker.js'
 import { tickHint } from './screens/hint.js'
 import { ending } from './screens/score.js'
 import { showMemory } from './screens/ending.js'
+import { resume, checkpoint } from './screens/continue.js'
 import { begin } from './start.js'
 
 import './report.js'
@@ -52,6 +53,7 @@ function frame(t) {
   tickPack(t, dt)
   const lively = tickItems(dt, looks) | puffs.tick(dt, canvas.height) | bed.tick(dt) | tickLamp(dt)
   tickSwelling()
+  checkpoint()
   const busy = lively || looks || opens || blows || play.active || play.drag || play.opening || play.closePack || mood.dusk.value !== +isEvening || renderer.shadowMap.needsUpdate ||
     items.some((i) => i.transforming) || t >= ending.at
   if (busy) wake()
@@ -74,6 +76,7 @@ function loop(t) {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     letGo()
+    checkpoint()
     sleepSound()
   } else {
     wakeSound()
@@ -83,4 +86,5 @@ document.addEventListener('visibilitychange', () => {
   restartMeter()
 })
 begin()
+resume()
 requestAnimationFrame(loop)

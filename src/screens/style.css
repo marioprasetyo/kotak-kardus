@@ -650,3 +650,25 @@ header .paper:has(#openAlbum:not([hidden])) > img { display:none }
   #album { width:min(94vw,158dvh) }
   .leaf { padding-block:7px 12px }
 }
+
+/* Undo and redo share a strip beside the room count. */
+#history { display:flex; margin-left:10px; border-radius:18px; background:var(--bg); box-shadow:0 3px #86493666 }
+#history button { background:none; box-shadow:none; border:0; border-radius:16px; width:44px; height:44px }
+#history button:disabled { opacity:.35; transform:none; cursor:default }
+#history button:enabled:hover { background:#fffdf4 }
+#saveStatus { color:#376e60; text-align:center; padding-top:12px; font-size:14px }
+#wide { margin-left:auto }
+#memory:not([hidden]) + #wide { margin-left:0 }
+@media (max-width:1100px) and (orientation:landscape), (min-width:701px) and (max-width:1100px) {
+  footer:has(#history:not([hidden])) #hint {
+    position:static; transform:none; margin:0 auto; white-space:normal; text-align:center;
+    padding:7px 11px; max-width:calc(100vw - 420px)
+  }
+  footer:has(#history:not([hidden])) #wide { margin-left:0 }
+  footer:has(#history:not([hidden])) #memory:not([hidden]) { margin-left:auto }
+  footer:has(#history:not([hidden])):has(#memory:not([hidden])) #hint { max-width:calc(100vw - 550px) }
+}
+@media (max-width:700px) and (orientation:landscape) {
+  footer:has(#history:not([hidden])) #hint { max-width:calc(100vw - 315px) }
+  footer:has(#history:not([hidden])):has(#memory:not([hidden])) #hint { max-width:calc(100vw - 435px) }
+}

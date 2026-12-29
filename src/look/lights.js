@@ -51,6 +51,7 @@ export let isEvening = false
 
 export function setEvening(on) {
   isEvening = on
+  play.changed = true
   const b = $('#time')
   b.setAttribute('aria-pressed', on)
   b.title = b.ariaLabel = on ? 'Back to morning (T)' : 'Evening light (T)'
