@@ -56,11 +56,9 @@ try {
     await lean(0)
   }
   const turned = async card => {
-    await card.locator('.turn').evaluate(async el => {
-      getComputedStyle(el).transform
-      await Promise.all(el.getAnimations().map(a => a.finished))
-      if (new DOMMatrix(getComputedStyle(el).transform).m11 > -.99) throw Error('photo did not turn')
-    })
+    // A synthetic tap can return before Chrome starts the transition.
+    const rotor = await card.locator('.turn').elementHandle()
+    await page.waitForFunction(el => new DOMMatrix(getComputedStyle(el).transform).m11 <= -.99, rotor)
     assert.equal(await card.getAttribute('aria-pressed'), 'true')
     assert.equal(await card.locator('.front').getAttribute('aria-hidden'), 'true')
   }

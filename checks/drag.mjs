@@ -35,6 +35,8 @@ await Promise.all([
     // Sealed boxes stand in the way, so open them all.
     await unpack(k, [0, 1, 2, 3])
     const [x, y] = await grab(1)
+    // The grip is projected in the render loop. Give it the same two frames as a move below.
+    await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
     await wait(300); let q = await s()
     ok('picking up stays under the pointer: ' + q.grip.map((n, i) => Math.round(n - [x, y][i])), Math.hypot(q.grip[0] - x, q.grip[1] - y) < 32)
     // Moves with the pointer in the same frame.
