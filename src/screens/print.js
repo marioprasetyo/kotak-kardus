@@ -17,8 +17,8 @@ export function photograph(button, flip) {
   const rotor = layer(tilt, 'turn')
   const front = layer(rotor, 'front', image, caption)
   const back = layer(rotor, 'back', note)
-  if (flip) {
-    back.append(caption.cloneNode(true))
+  back.append(caption.cloneNode(true))
+  if (button.id === 'paperPrint') {
     layer(front, 'glass')
     layer(rotor, 'topRail')
     layer(rotor, 'bottomRail')
@@ -30,7 +30,7 @@ export function photograph(button, flip) {
     button.setAttribute('aria-pressed', String(reverse))
     front.setAttribute('aria-hidden', String(reverse))
     back.setAttribute('aria-hidden', String(!reverse))
-    if (flip) flip.textContent = reverse ? 'See photo' : 'Turn over'
+    flip.textContent = reverse ? 'See photo' : 'Turn over'
   }
 
   function turn() {
@@ -71,7 +71,7 @@ export function photograph(button, flip) {
   button.onclick = e => {
     if (!dragged || e.detail === 0) turn()
   }
-  if (flip) flip.onclick = turn
+  flip.onclick = turn
   return () => {
     rest()
     show(false)

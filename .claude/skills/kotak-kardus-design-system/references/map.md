@@ -96,8 +96,8 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `room/journal.js` | Two local save copies and stale tab protection |
 | | `room/layout.js` | Capture, validate and restore the room |
 | | `screens/continue.js` | Autosave, resume, undo and redo |
-| | `screens/print.js` | Two-sided prints, tilt and flip for the letter, frame and album. Appearance in `screens/print.css` |
-| | `screens/album.js` | The album, the first letter and keeping a bedroom photo on this device |
+| | `screens/print.js` | Two-sided prints, tilt and flip for the letter, frame and enlarged album photos. Appearance in `screens/print.css` |
+| | `screens/album.js` | Static album pages, the full preview, the first letter and keeping a bedroom photo on this device |
 | | `screens/actions.js` | Buttons for the thing in your hand |
 | | `screens/buttons.js` | Round buttons, settings |
 | | `screens/score.js` | Offer Finish decorating when every item has a place |

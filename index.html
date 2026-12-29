@@ -170,10 +170,11 @@
         <div class="leaf">
           <span>Yogyakarta · July 1995</span>
           <h2 id="albumTitle">Lia’s album</h2>
-          <button id="oldPrint" class="photograph albumPrint" title="Turn Dad’s photo over" aria-pressed="false">
-            <img src="./bunny-1995.webp" alt="Mom mends Bunny’s ear with Lia at the old house.">
-            <span class="writing"></span>
-            <span class="legend">Before the move</span>
+          <button id="oldPrint" class="photograph albumPrint" title="Open Dad’s photo" aria-haspopup="dialog">
+            <span class="front">
+              <img src="./bunny-1995.webp" alt="Mom mends Bunny’s ear with Lia at the old house.">
+              <span class="legend">Before the move</span>
+            </span>
           </button>
         </div>
         <div class="leaf">
@@ -184,16 +185,28 @@
             <div>Room for one more photo</div>
             <small>Finish unpacking to add your room.</small>
           </div>
-          <button id="roomPrint" hidden class="photograph albumPrint" title="Turn the bedroom photo over" aria-pressed="false">
-            <img alt="The bedroom as you arranged it.">
-            <span class="writing"></span>
-            <span class="legend">My own little corner</span>
+          <button id="roomPrint" hidden class="photograph albumPrint" title="Open the bedroom photo" aria-haspopup="dialog">
+            <span class="front">
+              <img alt="The bedroom as you arranged it.">
+              <span class="legend">My own little corner</span>
+            </span>
           </button>
         </div>
       </div>
       <div class="albumFoot">
-        <div id="albumHint" role="status">Tap a photo to turn it over.</div>
+        <div id="albumHint" role="status">Tap a photo to look closer.</div>
         <button id="closeAlbum" autofocus>Back</button>
+      </div>
+    </dialog>
+    <dialog id="albumPreview" aria-label="Album photo">
+      <button id="previewPrint" class="photograph" aria-describedby="flipPreview">
+        <img alt="">
+        <span class="writing"></span>
+        <span class="legend"></span>
+      </button>
+      <div class="printButtons">
+        <button id="closePreview">Back to album</button>
+        <button id="flipPreview">Turn over</button>
       </div>
     </dialog>
     <output id="fps" hidden></output>

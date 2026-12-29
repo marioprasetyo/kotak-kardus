@@ -20,6 +20,7 @@ function inspect() {
   message.hidden = true
   $('#framePrint').hidden = keepsake.slot >= 0
   snapshot.showModal()
+  snapshot.focus({preventScroll:true})
 }
 
 $('#seePrint').onclick = inspect

@@ -12,7 +12,7 @@ const room = $('#roomPrint')
 const hint = $('#albumHint')
 const photo = $('#roomPrint img')
 const deskNote = $('#dadNote')
-$('#oldPrint .writing').replaceChildren(...Array.from(deskNote.childNodes, node => node.cloneNode(true)))
+let roomNote = ''
 
 let temporary = false
 function remember(value) {
@@ -26,7 +26,7 @@ function remember(value) {
 
 function mount(image, words) {
   photo.src = image
-  $('#roomPrint .writing').textContent = words
+  roomNote = words
   room.hidden = false
   $('#emptyPage').hidden = true
 }
@@ -56,14 +56,33 @@ try {
   // A blocked or unreadable album must never stop a move.
 }
 
-const resetOld = photograph(old)
-const resetRoom = photograph(room)
+// The taped prints stay on the page. Only the loose copy in the viewer can move.
+const viewer = $('#albumPreview')
+const print = $('#previewPrint')
+const resetPrint = photograph(print, $('#flipPreview'))
+function enlarge(mount) {
+  const image = mount.querySelector('img')
+  const copy = print.querySelector('img')
+  copy.src = image.src
+  copy.alt = image.alt
+  const writing = print.querySelector('.writing')
+  if (mount === old) writing.replaceChildren(...Array.from(deskNote.childNodes, n => n.cloneNode(true)))
+  else writing.textContent = roomNote
+  const title = mount.querySelector('.legend').textContent
+  for (const caption of print.querySelectorAll('.legend')) caption.textContent = title
+  viewer.setAttribute('aria-label',title)
+  print.classList.toggle('bedroom',mount === room)
+  resetPrint()
+  viewer.showModal()
+  viewer.focus({preventScroll:true})
+}
+old.onclick = () => enlarge(old)
+room.onclick = () => enlarge(room)
+$('#closePreview').onclick = () => viewer.close()
 
 function read(added) {
-  resetOld()
-  resetRoom()
   hint.textContent = temporary ? 'This album will only last until you reload.'
-    : added ? 'Saved in this browser. Tap a photo to turn it over.' : 'Tap a photo to turn it over.'
+    : added ? 'Saved in this browser. Tap a photo to look closer.' : 'Tap a photo to look closer.'
   album.showModal()
 }
 
