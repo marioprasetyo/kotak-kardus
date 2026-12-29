@@ -16,7 +16,7 @@ import { follow } from './hold.js'
 import { cam } from '../core/stage.js'
 import { part, tickSlide } from './parting.js'
 import { sound, voice } from '../sound/sounds.js'
-import { reward, progress } from '../screens/score.js'
+import { progress } from '../screens/score.js'
 
 const spot = new T.Vector3(),
   swing = new T.Quaternion(),
@@ -135,7 +135,6 @@ function fly(t, dt) {
     sound(surfaces[t.slot].soft || t.plush || !!t.on?.plush, t.speed)
     voice(t)
     if (f.touch) navigator.vibrate?.(8)
-    reward(t, f.award)
   } else {
     touchDown(t, 0.5)
     sound(true, t.speed)

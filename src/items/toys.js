@@ -21,7 +21,7 @@ export function toys(scene) {
     // The schoolbooks stand in their box. The diary lies in its own.
     { obj: book, name: 'Diary', size: [0.115, 0.145, 0.029, 38], likes: [TABLE, CLOSET, DESK, DESK + 1, CASE, CASE + 1], book: diary, packedFlat: true },
     { obj: bus, name: 'Toy bus', size: [0.156, 0.082, 0.096, 32], likes: [MAT, FLOOR, BASKET] },
-    { obj: clock, name: 'Clock', size: [0.112, 0.056, 0.119, 28], likes: [TABLE, CLOSET, CASE, CASE + 1], voice: ['sine', 2350, 2350, 0.018, 0.5] },
+    { obj: clock, name: 'Clock', size: [0.112, 0.056, 0.119, 28], likes: [TABLE, STOOL, CLOSET, CASE, CASE + 1], voice: ['sine', 2350, 2350, 0.018, 0.5] },
   ]
   for (const t of things) {
     if (!t.book) batch(t.obj)

@@ -2,6 +2,7 @@
 import { reduced } from '../core/page.js'
 import { group, model, batch } from '../look/shapes.js'
 import { shade } from '../look/shades.js'
+import { favorites } from './kinds.js'
 import { makeBook } from './books.js'
 
 const fan = { thing: null, blades: null }
@@ -20,13 +21,13 @@ export function study(scene) {
   const addBook = (name, i) => {
     const obj = group(scene),
       book = makeBook(obj, 'book' + i)
-    add(obj, name, { book, size: [book.flat[0], book.flat[1], book.flat[2] / 2, 31] })
+    add(obj, name, { book, likes: favorites.book, size: [book.flat[0], book.flat[1], book.flat[2] / 2, 31] })
   }
   for (const m of fanBase.children) if (m.isMesh) m.castShadow = m.receiveShadow = true
   batch(satchel)
   batch(cup)
   add(fanBase, 'Desk fan', { size: [0.196, 0.149, 0.207, 28] })
-  add(satchel, 'School bag', { size: [0.185, 0.084, 0.183, 34] })
+  add(satchel, 'School bag', { likes: favorites.bag, size: [0.185, 0.084, 0.183, 34] })
   addBook('Fairy tales', 0)
   add(cup, 'Pencils', { size: [0.06, 0.06, 0.11, 37] })
   ;['Songbook', 'Atlas', 'Math book', 'Nature book', 'Puzzle book', 'Dictionary'].forEach((name, i) => addBook(name, i + 1))

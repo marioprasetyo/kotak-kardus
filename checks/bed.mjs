@@ -29,7 +29,7 @@ await Promise.all([
     q = await carry(BOLSTER, await at(0.2, 0.014, 2.45)); q = await s(); ok('dragging a pack moves it and tears nothing', [3, 5].includes(q.placed[BOLSTER]) && q.sealed[BOLSTER] && !q.torn[BOLSTER])
     await p.mouse.click(...q.screen[BOLSTER]); await wait(850); await p.keyboard.press('Escape'); await wait(700); q = await s(); ok('Esc leaves the pack alone', q.pack === undefined && q.sealed[BOLSTER])
     await p.mouse.click(...q.screen[BOLSTER]); await wait(850); await p.locator('#cut').click(); await p.waitForFunction((i) => !roomStats().sealed[i], BOLSTER); await wait(2500); ok('the button tears it too', true)
-    q = await s(); ok('covers and bare pillows do not count yet: ' + await p.locator('#count').innerText(), [COVER, CASE, SLEEVE].every((i) => !q.worn[i]))
+    q = await s(); ok('covers and bare pillows do not count yet', [COVER, CASE, SLEEVE].every((i) => !q.worn[i]))
     q = await carry(SLEEVE, (await s()).screen[BOLSTER]); ok('the bolster cover finds the bolster: ' + q.dress, q.dress === 'Bolster'); ok('and is worn', (await s()).worn[SLEEVE])
     q = await carry(CASE, (await s()).screen[PILLOW]); ok('the pillow cover finds the pillow: ' + q.dress, q.dress === 'Pillow'); ok('and is worn', (await s()).worn[CASE])
     q = await carry(COVER, await at(-1.9, 0.57, 1.7)); ok('the bed cover finds the bed: ' + q.dress, q.dress === 'Bed'); await wait(1100)
@@ -41,7 +41,7 @@ await Promise.all([
     await p.mouse.click(...(await s()).screen[LAMP]); await wait(200); ok('a tap switches it on', (await p.locator('#time').getAttribute('aria-pressed')) === 'true' && (await s()).selected === undefined)
     await carry(PILLOW, await at(-1.96, 0.6, 0.7)); q = await s(); ok('the pillow goes to the head of the bed', q.placed[PILLOW] === 0 && q.positions[PILLOW][2] < 0.9)
     await p.keyboard.press('t'); await wait(200); await p.locator('#info').click(); await p.locator('#again').click(); await wait(900); q = await s()
-    ok('repacking undoes all of it', q.cartons.every((c) => c === 'sealed') && !q.visible.some(Boolean) && q.sealed[PILLOW] && q.sealed[BOLSTER] && !q.worn.some(Boolean) && q.tall[PILLOW] === flat && await p.locator('#count').innerText() === '0 / ' + q.placed.length)
+    ok('repacking undoes all of it', q.cartons.every((c) => c === 'sealed') && !q.visible.some(Boolean) && q.sealed[PILLOW] && q.sealed[BOLSTER] && !q.worn.some(Boolean) && q.tall[PILLOW] === flat && q.stars === 0 && !await p.isVisible('#memory'))
     await open(4, NEW, true); q = await s(); ok('and the box can be opened again', q.placed[PILLOW] === 0 && q.positions[PILLOW][1] < 0.58)
   }),
   run('phone, one finger', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, async ({ p, c, ok, wait, s, open }) => {

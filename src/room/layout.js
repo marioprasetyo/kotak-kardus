@@ -11,7 +11,7 @@ import { settle } from '../hand/resting.js'
 import { surfaces } from './places.js'
 import { BED, RAIL, isWall } from './zones.js'
 import { openers, lower, upper, tickOpeners } from './openers.js'
-import { ending, progress } from '../screens/score.js'
+import { progress } from '../screens/score.js'
 import { roomView } from '../camera/camera.js'
 
 const all = [...belongings, keepsake]
@@ -119,10 +119,7 @@ export function restore(r) {
   surfaces[BED].y = bed.made ? .606 : .572
   for (const t of items) if (t.on) settle(t)
   for (const t of items) if (!t.on) settle(t)
-  ending.done = false
   progress()
-  ending.at = Infinity
-  $('#memory').hidden = !ending.done
   play.changed = false
   redrawShadows()
   wake()

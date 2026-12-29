@@ -54,7 +54,7 @@ Reuse these before inventing one. Each works by drag, tap, keyboard or button, a
 | Put a cover on | Drop it on its pillow, bolster or bed. Things on the bed hop up while the cover slides under | `hand/covers.js` |
 | Lamp | Tap it for evening; its light goes where it stands | `look/lights.js` |
 | Save and continue | Resume automatically after a reload. Undo or redo up to 40 moves per visit with the arrows or Ctrl/Command Z and Shift Z | `screens/continue.js`, `room/layout.js`, `room/journal.js` |
-| Finish | All placed: one memory line and a photo. Keep decorating, or repack everything | `screens/score.js`, `screens/ending.js` |
+| Finish | Once everything is placed, choose Finish decorating. Only then show stars, a photo and an optional hint. Keep decorating or repack. | `room/rating.js`, `screens/score.js`, `screens/ending.js` |
 
 A new mechanic must: copy a real action, be findable without reading, show a hint of at most seven words, have a button for people who cannot swipe, never lose an item, reset with "Repack all boxes", and get its own check in `checks/`.
 

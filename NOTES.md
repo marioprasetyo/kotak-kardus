@@ -58,13 +58,19 @@ There are 32 things in 5 boxes. Open any box first and choose **Dad’s photo** 
 
 Closing Mom’s first letter unlocks the green book icon beside the chapter title. Move the pointer over a print or frame to tilt it. Tap or click to turn it over. With reduced motion the note appears instantly. Dad’s print goes on the left even if the player leaves it in the letter. The right page stays empty until the player finishes the room and chooses **Add to album**. The saved photo uses the player’s view and the memory from that moment. Tap either photo to read the back.
 
-**Keep decorating** leaves the print alone. **View memory** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout is stored separately.
+**Keep decorating** leaves the print alone. **Finish decorating** followed by **Replace album photo** updates it. Repacking or reloading keeps the album in this browser. The album stores one JPEG and its note per saved room in local storage. If storage is blocked or full the page lasts for this visit and says so. The playable layout is stored separately.
+
+## Finishing a room
+
+While decorating, there are no counts, points or stars. Once the boxes are gone and everything has a place, choose **Finish decorating**. Each belonging in a suitable place earns one point in this arrangement. Dad’s optional photo is a keepsake and never affects the score. Finishing earns one star, then each eighth of the belongings in suitable places adds half a star. Only a perfect arrangement earns five.
+
+Choose **A little hint** on a result below five for one memory from Lia. **Keep decorating** lets you try another arrangement. The chapter best stays in this browser, separate from your album photo and the room save. A different number of belongings starts its own record. This room has 32 playable belongings. Tests also cover the planned 54, including the 22 still awaiting models.
 
 ## Save and continue
 
-The Yogyakarta room resumes automatically in the same browser profile and on the same site. Leave the page after an item lands or a carton finishes emptying. A reload during a move uses the last settled room. Opening positions for manually operated drawers, both doors and the basket are remembered. Auto-closing drawers return closed. The room keeps the time of day, clothing forms, book stacks, bedding, the optional frame and completion. Stars and counts are recalculated. The camera starts at the room view.
+The Yogyakarta room resumes automatically in the same browser profile and on the same site. Leave the page after an item lands or a carton finishes emptying. A reload during a move uses the last settled room. Opening positions for manually operated drawers, both doors and the basket are remembered. Auto-closing drawers return closed. The room keeps the time of day, clothing forms, book stacks, bedding, the optional frame and completion. The score stays hidden until you finish again. The camera starts at the room view.
 
-Undo and redo sit beside the count. Ctrl or Command with Z undoes the last change. Add Shift to redo. Up to forty steps are available during the current visit, including unpacking and repacking. The next placement clears redo. The album stays separate. Local storage keeps a current save and a previous one, with validation before restoring. A stale tab will warn rather than write over another tab's changes. Check the help panel for save status. No accounts or cross-device sync.
+Undo and redo sit at the bottom left. Ctrl or Command with Z undoes the last change. Add Shift to redo. Up to forty steps are available during the current visit, including unpacking and repacking. The next placement clears redo. The album stays separate. Local storage keeps a current save and a previous one, with validation before restoring. A stale tab will warn rather than write over another tab's changes. Check the help panel for save status. No accounts or cross-device sync.
 
 ## The design system
 

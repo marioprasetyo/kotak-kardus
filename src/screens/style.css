@@ -115,25 +115,6 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#progress {
-  padding: 10px 15px;
-  border-radius: 25px;
-}
-#dots {
-  display: flex;
-  gap: 5px;
-}
-i {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #ead5bb;
-  box-shadow: inset 0 1px 2px #783d283b;
-}
-i.done {
-  background: #549182;
-}
 #hint,
 #fps {
   position: fixed;
@@ -236,12 +217,6 @@ input {
   svg {
     width: 19px;
   }
-  #progress {
-    padding: 8px 10px;
-  }
-  #dots {
-    display: none;
-  }
   #hint {
     padding: 7px 11px;
     max-width: 64vw;
@@ -250,60 +225,6 @@ input {
   }
   #fps {
     top: 65px;
-  }
-}
-.score {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  padding-left: 10px;
-  border-left: 1px solid #cea98c;
-}
-em,
-.earned {
-  font-style: normal;
-  color: #ffc456;
-  -webkit-text-stroke: 1px #985220;
-  font-size: 22px;
-  line-height: 1;
-}
-.earned {
-  position: fixed;
-  pointer-events: none;
-  font-size: 42px;
-  filter: drop-shadow(0 2px 4px #ab612677);
-  animation: reward 1s ease-out forwards;
-}
-@keyframes reward {
-  0% {
-    transform: translate(-50%, 0) scale(0.25);
-  }
-  30% {
-    transform: translate(-50%, -80%) scale(1.2);
-  }
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -145%);
-  }
-}
-@media (max-width: 700px) {
-  .score {
-    padding-left: 4px;
-    gap: 2px;
-  }
-  em {
-    font-size: 16px;
-  }
-  #hint {
-    max-width: 49vw;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .earned {
-    animation: none;
   }
 }
 #memory {
@@ -376,14 +297,6 @@ em,
   font-size: 16px;
   line-height: 1.55;
   font-weight: 600;
-}
-#rating em {
-  font-size: 31px;
-  margin-right: 3px;
-}
-#rating .blank {
-  color: #eddfc9;
-  -webkit-text-stroke: 1px #c89f76;
 }
 .story button {
   border-radius: 24px;
@@ -625,7 +538,7 @@ header .paper:has(#openAlbum:not([hidden])) > img { display:none }
 }
 
 /* Undo and redo share a strip beside the room count. */
-#history { display:flex; margin-left:10px; border-radius:18px; background:var(--bg); box-shadow:0 3px #86493666 }
+#history { display:flex; margin-left:0; border-radius:18px; background:var(--bg); box-shadow:0 3px #86493666 }
 #history button { background:none; box-shadow:none; border:0; border-radius:16px; width:44px; height:44px }
 #history button:disabled { opacity:.35; transform:none; cursor:default }
 #history button:enabled:hover { background:#fffdf4 }
@@ -635,13 +548,48 @@ header .paper:has(#openAlbum:not([hidden])) > img { display:none }
 @media (max-width:1100px) and (orientation:landscape), (min-width:701px) and (max-width:1100px) {
   footer:has(#history:not([hidden])) #hint {
     position:static; transform:none; margin:0 auto; white-space:normal; text-align:center;
-    padding:7px 11px; max-width:calc(100vw - 420px)
+    padding:7px 11px; max-width:calc(100vw - 220px)
   }
   footer:has(#history:not([hidden])) #wide { margin-left:0 }
   footer:has(#history:not([hidden])) #memory:not([hidden]) { margin-left:auto }
-  footer:has(#history:not([hidden])):has(#memory:not([hidden])) #hint { max-width:calc(100vw - 550px) }
+  footer:has(#history:not([hidden])):has(#memory:not([hidden])) #hint { max-width:calc(100vw - 405px) }
 }
 @media (max-width:700px) and (orientation:landscape) {
-  footer:has(#history:not([hidden])) #hint { max-width:calc(100vw - 315px) }
-  footer:has(#history:not([hidden])):has(#memory:not([hidden])) #hint { max-width:calc(100vw - 435px) }
+  footer:has(#history:not([hidden])) #hint { max-width:calc(100vw - 205px) }
+  footer:has(#history:not([hidden])):has(#memory:not([hidden])) #hint { max-width:calc(100vw - 380px) }
+}
+
+/* Only the finished photo carries a rating. */
+#memory { display:flex; align-items:center; gap:6px; color:#fff9e9; background:#376e60; min-height:44px }
+#memory:hover { background:#255949 }
+body:has(#actions:not([hidden])) #memory { display:none }
+#rating svg, #bestRating svg { width:33px; height:33px; stroke:#99552c; stroke-width:1.4; fill:url(#honey) }
+#rating .half, #bestRating .half { fill:url(#halfStar) }
+#rating .empty, #bestRating .empty { fill:#f1e1c7; stroke:#c2a57b }
+#bestRow, #bestRating { display:flex; align-items:center; gap:3px }
+#bestRow { gap:9px; margin-top:8px; color:#755444; font-size:13px }
+#bestRating svg { width:16px; height:16px }
+#askHint { background:transparent; border:none; box-shadow:none; color:#376e60; margin-top:5px }
+#clue { font:400 18px/1.28 Kalam,cursive; color:#336456; padding:12px 0 2px }
+#repack { margin-top:3px }
+@media (prefers-reduced-motion:no-preference) {
+  #finish[open] #rating svg { animation:stamp .28s ease-out calc(.09s + var(--order) * .055s) backwards }
+  @keyframes stamp { from { opacity:0; transform:translateY(5px) scale(.8) } }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  #rating svg { width:24px; height:24px }
+  #bestRow { margin-top:3px; font-size:12px }
+  #bestRating svg { width:14px; height:14px }
+  #rating, #bestRow { justify-content:flex-start }
+  #clue { font-size:15px; line-height:1.18; padding:6px 0 0 }
+  #finish .story { display:grid; grid-template-columns:1fr 1fr; align-items:center }
+  .story > * { grid-column:1/-1 }
+  #finish #askHint, #finish #repack { margin:0; font-size:13px; padding:0; grid-column:auto; min-height:44px }
+  #finish #clue { grid-column:1; padding:0; font-size:14px }
+  #finish #askHint[hidden] + #clue[hidden] + #repack { grid-column:1/-1 }
+}
+@media (max-height:360px) and (orientation:landscape) {
+  #finish[open] { padding:10px 16px; gap:16px; grid-template-columns:1fr 1.08fr }
+  #finish .story p { margin:4px 0 6px; font-size:13px }
+  #finish h2 { font-size:21px }
 }

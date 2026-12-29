@@ -59,17 +59,12 @@
     </div>
     <button id="cut" hidden><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 12M8 16 21 4"/></svg><span>Cut tape</span></button>
     <footer>
-      <div id="progress" class="paper" aria-live="polite">
-        <b id="count">0</b>
-        <div id="dots"></div>
-        <div class="score" aria-label="Stars"><em>★</em><b id="stars">0</b></div>
-      </div>
       <div id="history" hidden>
         <button id="undo" title="Undo (Ctrl or ⌘ Z)" aria-label="Undo" aria-keyshortcuts="Control+z Meta+z"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg></button>
         <button id="redo" title="Redo (Ctrl or ⌘ Shift Z)" aria-label="Redo" aria-keyshortcuts="Control+Shift+z Meta+Shift+z"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2"/></svg></button>
       </div>
       <div id="hint" role="status">Choose a box to open</div>
-      <button id="memory" hidden>View memory</button>
+      <button id="memory" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg>Finish decorating</button>
       <button id="wide" title="Fullscreen" aria-label="Fullscreen">
         <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>
       </button>
@@ -81,7 +76,7 @@
       <p>Tap a box and swipe the tape. Once the items land, drag one, or tap to pick it up and tap again to place it. Tap a door, any drawer, the basket or the lamp to use it.</p>
       <p>The bed starts bare. Tap a flat pack and tear off its red strip, then drop each cover on the pillow, the bolster or the bed. The kite and the calendar hang on any wall.</p>
       <p>
-        Hang clothes or fold them into a drawer. Stand books in the bookcase in any order, or pile them up. Small things fit in the basket. Favorite places earn stars. Any score finishes the room.
+        Hang clothes or fold them into a drawer. Stand books in the bookcase in any order, or pile them up. Small things fit in the basket. When everything has a place, choose Finish decorating. You can always rearrange things.
       </p>
       <dl class="touch">
         <dt>Move an item</dt>
@@ -128,9 +123,18 @@
       <div class="story">
         <span>Yogyakarta &nbsp;·&nbsp; Chapter 01</span>
         <h2 id="completeTitle">All unpacked!</h2>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0">
+          <defs>
+            <linearGradient id="honey" x2="0" y2="1"><stop stop-color="#ffe991"/><stop offset="1" stop-color="#ffae2c"/></linearGradient>
+            <linearGradient id="halfStar"><stop offset=".5" stop-color="#ffc456"/><stop offset=".5" stop-color="#f1e1c7"/></linearGradient>
+          </defs>
+        </svg>
         <div id="rating" role="img"></div>
+        <div id="bestRow" hidden>Chapter best <div id="bestRating" role="img"></div></div>
         <p id="memoryText"></p>
         <button id="keep" autofocus>Keep decorating</button>
+        <button id="askHint" aria-controls="clue" hidden>A little hint</button>
+        <div id="clue" role="status" hidden></div>
         <button id="repack">Repack all boxes</button>
       </div>
     </dialog>
