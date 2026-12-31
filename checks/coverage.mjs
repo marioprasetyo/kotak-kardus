@@ -26,7 +26,7 @@ const run = (name, args, env) => new Promise((done) => {
   const stop = setTimeout(() => { text += '\nSTOPPED after 240 seconds'; p.kill() }, 240000)
   p.on('close', (code) => { clearTimeout(stop); done({ name, args, env, text, ok: code === 0 && !/^\s*(FAIL|STOPPED|PAGEERROR|CONSOLE)/m.test(text), time: Math.round((Date.now() - began) / 1000) }) })
 })
-const show = (r) => { console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.time} s${r.again ? ', second try' : ''})`); if (!r.ok) console.log(r.text.split('\n').filter((l) => /FAIL|STOPPED|Error|CONSOLE|not ok|expected|actual/.test(l)).slice(0, 12).map((l) => '       ' + l.trim().slice(0, 200)).join('\n')); return r }
+const show = (r) => { console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.time} s${r.again ? ', second try' : ''})`); if (!r.ok) console.log(r.text.split('\n').filter((l) => /FAIL|STOPPED|Error|CONSOLE|not ok|expected|actual|Timeout|checks\/.*mjs:/.test(l)).slice(0, 12).map((l) => '       ' + l.trim().slice(0, 200)).join('\n')); return r }
 
 const results = [show(await run('fast tests', ['--test', 'tests/*.test.mjs'], { NODE_V8_COVERAGE: raw + 'tests' }))]
 // The built game, still readable, so every line of it can be traced back.

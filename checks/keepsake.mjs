@@ -40,6 +40,8 @@ try {
   assert(!await page.locator('#dadNote').evaluate(n => getComputedStyle(n).backgroundImage.includes('repeating-linear-gradient')), 'unruled photo paper')
   const paper = page.locator('#paperPrint')
   const tilt = async (card, name) => {
+    // Sample the final card bounds, including on a slow runner mid entrance.
+    await card.evaluate(el => Promise.all(el.closest('dialog').getAnimations().map(a => a.finished)))
     const {x,y,width,height} = await card.boundingBox()
     const layer = await card.locator('.tilt').elementHandle()
     // Verify both directions and the return from the actual rendered transform.

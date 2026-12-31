@@ -15,7 +15,7 @@ function visibleHit(h){
  return true
 }
 
-export function hit(x, y) {
+export function hit(x, y, carrying = false) {
   if(play.opening)return
   cast(x, y)
   // Sealed and opening cartons own the whole hit area, including the tape.
@@ -28,6 +28,14 @@ export function hit(x, y) {
   if (!found) return
   let root = found.object
   while (root.parent !== scene) root = root.parent
+  if (carrying) {
+    // A probe while carrying must never change the grip. The inside of an open
+    // drawer is a destination, only its front panel can close it.
+    if (root === play.active.obj) return play.active
+    const door = openers.get(root)
+    if (door && (door.turns || !door.on || found.point.z >= root.position.z + door.front - 0.045)) return root
+    return
+  }
   if(openers.has(root))return root
  const boxId=boxes.findIndex(b=>b.root===root)
  if(boxId>=0)return boxes[boxId]

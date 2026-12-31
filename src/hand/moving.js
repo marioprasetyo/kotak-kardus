@@ -30,6 +30,14 @@ export function tickItems(dt, cameraMoved) {
   if (play.active) {
     const t = play.active,
       p = t.obj.position
+    if (motion.inHand) {
+      // Keep the object clear of the central drop area and the right-hand
+      // controls. Leaving it at pickup depth would bury it behind the furniture.
+      const a = reduced ? 1 : 1 - Math.exp(-13 * dt)
+      motion.pointerX += (innerWidth * .23 - motion.pointerX) * a
+      motion.pointerY += (innerHeight * .58 - motion.pointerY) * a
+      motion.goalDepth = Math.min(1.95, cam.position.y - .17, cam.position.z - .86)
+    }
     if (motion.following && cameraMoved) follow(motion.pointerX, motion.pointerY)
     if (motion.waits >= 0 && !isReady(motion.waits)) {
       if (performance.now() - motion.since > 130) needs(motion.waits).forEach((o) => openUp(o))

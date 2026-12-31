@@ -45,13 +45,14 @@ await Promise.all(Object.entries(kinds).filter(([n]) => !only || n === only).map
     ok('dragging holds Bunny', (await s()).selected === 0)
     if (process.env.DBG) await p.evaluate(() => { ev.length = 0 })
     const before = (await s()).turns[0]; await touch('touchStart', [x + 24, y + 26, 0], [x + 90, y + 60, 1]); await wait(60); await touch('touchEnd', [x + 90, y + 60, 1]); await wait(120)
-    q = await s(); if (process.env.DBG) log.push(JSON.stringify([before, q.turns[0], q.selected, await p.evaluate(() => ev)])); ok('second finger turns, does not drop', q.selected === 0 && q.turns[0] > before)
+    q = await s(); if (process.env.DBG) log.push(JSON.stringify([before, q.turns[0], q.selected, await p.evaluate(() => ev)])); ok('second touch neither rotates nor drops', q.selected === 0 && q.turns[0] === before)
     await touch('touchEnd'); await wait(600)
     q = await s(); ok('Bunny lands: ' + q.placed[0], q.placed[0] >= 0 && q.selected === undefined)
-    // One finger on the bare room must not move the camera. Two must, and pinching zooms.
+    // One finger moves the room. Two fingers and pinch remain optional.
     const seen = async () => JSON.stringify((await s()).screen[2])
     let was = await seen(); await swipe(width * .55, height * .12, width * .25, height * .12); await wait(500)
-    ok('one finger leaves the camera alone', was === await seen())
+    ok('one finger moves the camera', was !== await seen())
+    await p.locator('#home').tap(); await wait(550)
     const two = async (ax, ay, bx, by, cx, cy, dx, dy) => { await touch('touchStart', [ax, ay, 0], [bx, by, 1]); for (let i = 1; i <= 10; i++) { const f = i / 10; await touch('touchMove', [ax + (cx - ax) * f, ay + (cy - ay) * f, 0], [bx + (dx - bx) * f, by + (dy - by) * f, 1]); await p.waitForTimeout(16) } await touch('touchEnd'); await wait(550) }
     was = await seen(); await two(width * .6, height * .3, width * .7, height * .3, width * .4, height * .3, width * .5, height * .3)
     ok('two fingers look around', was !== await seen()); await snap('looked')
@@ -61,6 +62,24 @@ await Promise.all(Object.entries(kinds).filter(([n]) => !only || n === only).map
     if (process.env.DBG) await p.evaluate(() => { ev.length = 0 }); was = q = (await s()).screen; await two(width * .45, height * .3, width * .55, height * .3, width * .2, height * .3, width * .8, height * .3); q = (await s()).screen
     if (process.env.DBG) log.push(JSON.stringify([was[0], was[4], q[0], q[4], await p.evaluate(() => ev.filter(e => !e.startsWith('move')))])); ok('pinching zooms', Math.abs(q[0][0] - q[4][0]) > Math.abs(was[0][0] - was[4][0]) * 1.2)
     await p.locator('#home').tap(); await wait(400)
+    if (n === 'wide') {
+      const pick = async i => p.touchscreen.tap(...(await s()).screen[i])
+      if ((await s()).selected !== 1) await pick(1)
+      await swipe(width * .52, height * .34, width * .42, height * .34)
+      ok('swipe keeps the duck', (await s()).selected === 1)
+      await p.locator('#zoomIn').tap(); await wait(400)
+      const zoomed = await seen()
+      await p.locator('#zoomOut').tap(); await wait(400)
+      ok('zoom with buttons while carrying', zoomed !== await seen() && (await s()).selected === 1)
+      await p.locator('#view').tap()
+      await p.locator('#focusDrawers').tap(); await wait(800)
+      await p.touchscreen.tap(...await p.evaluate(() => roomPoint(1.3, .4, .724)))
+      await p.waitForFunction(() => roomStats().drawer > 1.15)
+      ok('drawer opens without dropping', (await s()).selected === 1)
+      await p.locator('#cancelCarry').tap()
+      ok('cancel returns the item', (await s()).selected === undefined)
+      await p.locator('#home').tap(); await wait(700)
+    }
     await p.locator('#time').tap(); await wait(1700); await snap('evening')
     await p.locator('#info').tap(); await wait(300); await snap('help'); await p.locator('#close').tap()
     await p.evaluate(() => new Promise(r => setTimeout(r, 1800)))

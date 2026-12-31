@@ -34,7 +34,7 @@ export function select(t, x, y) {
   t.savedTurn = t.turn
   play.hovered = null
   hover.hidden = true
-  Object.assign(motion, { following: false, pointerX: x, pointerY: y, zone: -1, on: null, refused: '', lift: 0, waits: -1 })
+  Object.assign(motion, { inHand: false, following: false, pointerX: x, pointerY: y, zone: -1, on: null, refused: '', lift: 0, waits: -1 })
   // Start exactly where the item is, then rise a little toward the hand.
   cast(x, y)
   beginCarry()
@@ -71,6 +71,7 @@ export function select(t, x, y) {
 
 // Aim the held item at what is under the pointer.
 export function follow(x, y) {
+  motion.inHand = false
   motion.pointerX = x
   motion.pointerY = y
   motion.following = true

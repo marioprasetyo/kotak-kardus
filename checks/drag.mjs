@@ -100,7 +100,9 @@ await Promise.all([
     // The doors open by themselves, and stay shut when you only pass by.
     await grab(5); await to(1.35, 1.7, 0.7); q = await s(); await snap('rail'); ok('left door opens by itself', q.door < -1.5); ok('it unfolds onto the rail', q.zone === 6)
     q = await drop(); ok('hangs', q.placed[5] === 6)
-    await grab(6); await to(1.3, 0.42, 0.72); q = await s(); ok('drawer opens by itself', q.drawer > 1.15); await snap('drawer'); q = await drop(); ok('lies in the drawer', q.placed[6] === 7); ok('and the drawer closes again', q.drawer < 0.72)
+    await grab(6); await to(1.3, 0.42, 0.72)
+    await p.waitForFunction(() => roomStats().drawer > 1.15, null, { timeout: 8000 })
+    q = await s(); ok('drawer opens by itself', q.drawer > 1.15); await snap('drawer'); q = await drop(); ok('lies in the drawer', q.placed[6] === 7); ok('and the drawer closes again', q.drawer < 0.72)
     await grab(13); await to(2.24, 0.7, 0.7); q = await s(); await snap('too-tall'); ok('fan is too tall for the basket: ' + q.refused, q.zone === -1 && /tall/.test(q.refused))
     q = await drop(); ok('and goes back', q.placed[13] === 5 && q.loose[13])
     await grab(0); await to(1.4, 0.42, 0.72); q = await s(); ok('Bunny is too big for the drawer: ' + q.refused, /drawer/.test(q.refused)); await p.keyboard.press('Escape'); await p.mouse.up(); await wait(2000)
