@@ -78,6 +78,11 @@ span {
   font-size: 11px;
   color: #a5573d;
 }
+#close + span {
+  text-transform: none;
+  letter-spacing: 0.07em;
+  font-size: 13px;
+}
 h1,
 h2 {
   font:

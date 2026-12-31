@@ -1,4 +1,6 @@
-# Kotak Kardus
+# LIA — Life in Albums
+
+Use **Life in Albums** for the game and **LIA** for the short title. Read [AGENTS.md](AGENTS.md) for naming and build details.
 
 A cosy unpacking game in the browser (three.js, objects made in Blender).
 
@@ -11,4 +13,4 @@ A cosy unpacking game in the browser (three.js, objects made in Blender).
 - `npm run quality` must end with `ALL OK` before you call something finished. `npm run quality quick` while you work. `npm run dev` starts the game.
 - [NOTES.md](NOTES.md) says what is in the game and what comes next.
 - The owner is a designer, new to game development: plain words, pictures, no jargon. Ask only about look, feel, story and money. When they say stop, stop at once.
-- The code is public at https://github.com/marioprasetyo/kotak-kardus, under a licence that forbids commercial use (`LICENSE`). So never commit a password, a key or a private detail, and nothing made by others that we may not share. A tag like `v1.2.0` puts the game online for everyone (Cloudflare), so never make one until the owner says so.
+- The code is public at https://github.com/marioprasetyo/kotak-kardus, under a licence that forbids commercial use (`LICENSE`). So never commit a password, a key or a private detail, and nothing made by others that we may not share. Push release branches to test on staging. Merging into main automatically updates production, so wait for owner approval before merging.

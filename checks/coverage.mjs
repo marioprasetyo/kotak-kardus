@@ -40,7 +40,7 @@ for (const r of again) results.push(show({ ...(await run(r.name, r.args, r.env))
 await server.close()
 
 const report = new CoverageReport({
-  name: 'Kotak Kardus', outputDir: out + 'lines', baseDir: home, logging: 'error', reports: ['html', 'json-summary', 'lcovonly'],
+  name: 'LIA — Life in Albums', outputDir: out + 'lines', baseDir: home, logging: 'error', reports: ['html', 'json-summary', 'lcovonly'],
   entryFilter: (e) => e.url.includes('/assets/') || e.url.startsWith(new URL('../src/', import.meta.url).href),
   sourceFilter: (path) => /(^|\/)src\//.test(path) && !path.includes('node_modules'),
   sourcePath: (path) => path.replace(/^.*?src\//, 'src/').replace(/\?.*$/, ''),

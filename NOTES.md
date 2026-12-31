@@ -1,4 +1,6 @@
-# Notes: where we are, and what comes next
+# LIA — Life in Albums · Project notes
+
+The official title is **Life in Albums**. Use **LIA** for the short title and `lifeinalbums.lol` for the game domain. Both builds and the character references use this name. Existing saves retain their original keys. See [AGENTS.md](AGENTS.md) for the naming guide and the story preview section below for the current build.
 
 Updated 29 December 2026. To continue, in the same session or a new one in this folder, type:
 
@@ -106,7 +108,7 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 
 - `main` is the golden branch: it always works. New work goes on a branch like `release/v1.2.0` and comes back through one pull request.
 - The test comes before the code. The tests must cover at least 95% of the game’s lines.
-- GitHub runs the tests for every pull request and writes the result under it. A tag like `v1.2.0` puts the game online with Cloudflare, once the two secrets are there.
+- GitHub runs the tests for every pull request and writes the result under it. A release branch updates staging. Merging that tested tree into main updates the public game.
 - The rules, step by step: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What comes next
@@ -132,3 +134,11 @@ The one big file of more than 2,000 lines is now many small ones, none longer th
 - Budgets: 10 MB download, 100 draw calls, 200,000 triangles, 60 FPS. Now: 9.05 MB, 62 draw calls and 189,297 triangles while nothing changes, and 192 and 567,835 in a picture that also redraws the shadows. **Nearly full, so the next group of items needs room made first** (the list is in the design system's speed page). An earlier note gave 194,000 as the most for any picture; that left out the shadows.
 - Finger check: `node checks/touch.mjs`. Close pictures of everything: `node checks/items.mjs label`. Both need the game running at http://127.0.0.1:5173 and save pictures in `/tmp` (or `OUT=folder`).
 - Never tested: a real phone or tablet, Safari, a weak laptop.
+
+## Live story · 31 December 2026
+
+The 54-item version is live at [lifeinalbums.lol](https://lifeinalbums.lol/). It has seven boxes, the opening film, sketchbook and Google or guest choice. Use `npm run dev:story` for local play. Only chapter 1 is open. The hosted database has both migrations, 30 chapters and private album storage. [Save setup and tests](supabase/README.md) cover the separate story build. The production login test stops at Google. Real account sign-in and cloud recovery on a second device still need a player test.
+
+The initial production launch used a direct upload. Automatic updates use GitHub Actions and the owner-approved merge process in CONTRIBUTING.md. Staging runs on life-in-albums-staging with local guest saves only. Production runs on life-in-albums with Google and guest options. The older default Wrangler file targets a different Worker.
+
+Use npm run build:story and node story/checks/assets.mjs before pushing. Check the staged game in a browser before promoting it. The production login test is node --env-file=.env.local story/checks/google.mjs.
