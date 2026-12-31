@@ -26,6 +26,14 @@ async function watch(page) {
     const used = await page.coverage.stopJSCoverage()
     writeFileSync(`${process.env.RECORD}/${process.pid}-${count++}.json`, JSON.stringify(used.filter((e) => e.url.includes('/assets/'))))
   }
+  // Chrome may discard the old document's script counters on reload. Save
+  // each visit while its JS context is still alive, then trace the next one.
+  // The report unions the executed lines across all visits.
+  before(page, 'reload', async () => {
+    await note()
+    await page.coverage.startJSCoverage({ resetOnNavigation: false })
+    noted = false
+  })
   before(page, 'close', note)
   return note
 }
