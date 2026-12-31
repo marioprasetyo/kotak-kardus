@@ -208,11 +208,19 @@ try {
   await preview.waitFor()
   assert.equal(await preview.getAttribute('aria-pressed'),'false')
   const client = await page.context().newCDPSession(page)
+  // Allow the dialog to settle before computing touch coordinates. Wait for
+  // the drag to be rendered before lifting and making a separate tap.
+  await preview.evaluate(el => Promise.all(el.closest('dialog').getAnimations().map(a => a.finished)))
   const area = await preview.boundingBox()
-  for (const [type, y] of [['touchStart',.24],['touchMove',.84],['touchEnd',0]]) {
+  const tiltLayer = await preview.locator('.tilt').elementHandle()
+  for (const [type, y] of [['touchStart',.24],['touchMove',.48],['touchMove',.84],['touchEnd',0]]) {
     const touchPoints = y ? [{x:area.x + area.width/2, y:area.y + area.height*y}] : []
     await client.send('Input.dispatchTouchEvent',{type,touchPoints})
+    if (y === .84) await page.waitForFunction(el => new DOMMatrix(getComputedStyle(el).transform).m23 > .08, tiltLayer)
   }
+  await page.waitForFunction(el => getComputedStyle(el).transform === 'none', tiltLayer)
+  // Keep this tap distinct from the preceding touch sequence on Linux Chrome.
+  await wait(400)
   assert.equal(await preview.getAttribute('aria-pressed'),'false','swiping to tilt keeps the same side')
   await page.tap('#previewPrint')
   await turned(preview)
