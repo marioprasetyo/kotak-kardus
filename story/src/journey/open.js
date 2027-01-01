@@ -1,3 +1,4 @@
+// Welcome, opening film and the transition between the sketchbook and the playable room.
 import { prepare, account, storyStore } from '../../supabase/client/account.js'
 import accountCSS from '../../supabase/client/style.css?inline'
 import { pages } from './pages.js'
@@ -170,11 +171,14 @@ async function film() {
   }
   requestAnimationFrame(tick)
 }
+const single = matchMedia('(orientation: portrait)')
 function keysForPage() {
+  el('#showMap').onclick = () => turnLeaf(true)
+  el('#showSketch').onclick = () => turnLeaf(false)
   el('#previous').onclick = () => flip(-1)
   el('#next').onclick = () => flip(1)
   const first = el('#today')
-  if (first) first.onclick = () => flip(-page)
+  if (first) first.onclick = () => flip(-page, true)
   else {
     el('#enterRoom').onclick = enter
     el('[data-play]').onclick = enter
@@ -188,36 +192,81 @@ function keysForPage() {
       notice = setTimeout(() => (text.hidden = true), 2300)
     }
 }
-async function flip(step) {
-  if (busy || page + step < 0 || page + step > 7) return
+// A portrait view shows one side at a time. Keep both pages in the same spread
+// so that rotating the phone never rebuilds a chapter or loses its place.
+function copyPage(section) {
+  const copy = section.cloneNode(true)
+  copy.inert = true
+  copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'))
+  return copy
+}
+
+function focusPage() {
   const spread = el('#spread')
+  if (single.matches && spread.classList.contains('showMap')) {
+    el(page < 7 ? '#next' : '#previous').focus({ preventScroll: true })
+  } else el(page ? '#today' : '#enterRoom').focus({ preventScroll: true })
+}
+
+async function turnLeaf(map) {
+  if (busy || !single.matches) return
+  const spread = el('#spread')
+  if (spread.classList.contains('showMap') === map) return
   busy = true
   el('#lockText').hidden = true
-  const forward = step > 0
-  const orig = spread.children[forward ? 1 : 0]
-  const previous = spread.children[forward ? 0 : 1]
-  page += step
-  spread.innerHTML = pages(page, status())
-  const dest = spread.children[forward ? 0 : 1]
-  if (!reduced && !matchMedia('(max-aspect-ratio: 4/5)').matches) {
-    const leaf = document.createElement('div')
-    leaf.className = 'turn ' + (forward ? '' : 'reverse')
-    leaf.inert = true
-    leaf.append(orig, dest.cloneNode(true))
-    leaf.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
-    // Keep the old left page underneath until the new sheet lands.
-    previous.inert = true
-    previous.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
-    dest.replaceWith(previous)
-    el('#book').append(leaf)
-    rustle(0.46)
-    await time(670)
-    leaf.remove()
-    previous.replaceWith(dest)
+  await turnSheet(map, () => spread.classList.toggle('showMap', map))
+  focusPage()
+  busy = false
+}
+
+// Only the temporary sheet moves. The destination is already underneath it,
+// including when the viewport changes while the animation is playing.
+async function turnSheet(forward, change) {
+  const spread = el('#spread')
+  if (reduced) return change()
+  const portrait = single.matches
+  const leaf = document.createElement('div')
+  leaf.className = 'turn ' + (portrait ? 'single ' : 'pair ') + (forward ? '' : 'reverse')
+  leaf.inert = true
+  const visible = () => spread.children[spread.classList.contains('showMap') ? 1 : 0]
+  if (portrait) {
+    if (forward) leaf.append(copyPage(visible()))
+    change()
+    if (!forward) leaf.append(copyPage(visible()))
+  } else {
+    const from = forward ? 1 : 0
+    const previous = copyPage(spread.children[1 - from])
+    leaf.append(copyPage(spread.children[from]))
+    previous.classList.add('under')
+    change()
+    leaf.append(copyPage(spread.children[1 - from]))
+    el('#book').append(previous)
   }
+  el('#book').append(leaf)
+  spread.inert = true
+  rustle(0.46)
+  // A rotation can cancel the turn. Release touch input as soon as the
+  // sheet is gone instead of waiting out a fixed delay.
+  await Promise.allSettled(leaf.getAnimations().map(animation => animation.finished))
+  leaf.remove()
+  el('.under')?.remove()
+  spread.inert = false
+}
+
+async function flip(step, today = false) {
+  if (busy || page + step < 0 || page + step > 7) return
+  busy = true
+  el('#lockText').hidden = true
+  const spread = el('#spread')
+  await turnSheet(step > 0, () => {
+    page += step
+    spread.classList.toggle('showMap', !today)
+    spread.innerHTML = pages(page, status())
+  })
   keysForPage()
   busy = false
-  el(step > 0 && page < 7 ? '#next' : page ? '#previous' : '#enterRoom').focus({ preventScroll: true })
+  if (single.matches) focusPage()
+  else el(step > 0 && page < 7 ? '#next' : page ? '#previous' : '#enterRoom').focus({ preventScroll: true })
 }
 function book(opened) {
   page = 0
@@ -252,14 +301,16 @@ function book(opened) {
     if (busy) return
     busy = true
     rustle(0.56)
-    rustle(0.39, 0.31)
-    rustle(0.35, 0.53)
-    const face = el('#spread .left').cloneNode(true)
-    face.inert = true
-    face.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
-    el('.fly.a').append(face)
+    if (!single.matches) {
+      rustle(0.39, 0.31)
+      rustle(0.35, 0.53)
+    }
+    el('.fly.a').append(copyPage(el('#spread .left')))
+    el('.board').inert = true
     body.className = 'opening'
-    await time(1390)
+    const sheets = [...body.querySelectorAll('.board, .fly, #spread')]
+    const moving = sheets.flatMap(sheet => sheet.getAnimations())
+    await Promise.allSettled(moving.map(animation => animation.finished))
     body.className = 'opened'
     body.querySelectorAll('.fly,.board').forEach((el) => el.remove())
     el('#spread').inert = false
@@ -324,12 +375,26 @@ window.addEventListener(
       else if (screen === 'desk') welcome()
     }
     if (screen === 'desk' && el('.opened')) {
-      if (e.key === 'ArrowRight') flip(1)
-      if (e.key === 'ArrowLeft') flip(-1)
+      const map = single.matches && el('#spread').classList.contains('showMap')
+      if (e.key === 'ArrowRight') {
+        if (single.matches && !map) turnLeaf(true)
+        else flip(1)
+      }
+      if (e.key === 'ArrowLeft') {
+        if (map) turnLeaf(false)
+        else flip(-1, single.matches)
+      }
     }
   },
   true,
 )
+single.addEventListener('change', () => {
+  if (screen !== 'desk') return
+  for (const sheet of root.querySelectorAll('.turn, .opening .board, .opening .fly, .opening #spread')) {
+    sheet.getAnimations().forEach(animation => animation.cancel())
+  }
+  if (!busy && el('.opened')) focusPage()
+})
 window.addEventListener('resize', () => {
   if (playback?.scene) {
     playback.scene.size()

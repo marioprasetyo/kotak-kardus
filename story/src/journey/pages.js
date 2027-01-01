@@ -131,7 +131,7 @@ export function pages(i, { done, started, photo }) {
       : '<button id="enterRoom" class="green">' +
         (done ? 'Visit room' : started ? 'Continue' : 'Enter room') +
         ' &nbsp; →</button>') +
-    '</section>'
+    '<button id="showMap" class="leafLink">Chapter map &nbsp; →</button></section>'
   const trail = i
     ? '<svg class="thread" viewBox="0 0 100 100"><path d="M' +
       points[i]
@@ -160,6 +160,6 @@ export function pages(i, { done, started, photo }) {
     number(b) +
     '</small><button id="next" aria-label="Later chapters" ' +
     (i === groups.length - 1 ? 'disabled' : '') +
-    '>→</button></div></section>'
+    '>→</button></div><button id="showSketch" class="leafLink">← &nbsp; Back to sketch</button></section>'
   return left + right
 }

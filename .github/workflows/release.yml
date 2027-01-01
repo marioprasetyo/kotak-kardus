@@ -62,7 +62,7 @@ jobs:
           fi
           npm run build:story
           node story/checks/assets.mjs
-      - name: Check the start screen on six screen sizes
+      - name: Check the start screen and mobile sketchbook
         run: |
           mkdir -p .story-preview/screens
           npm run preview:story &
@@ -70,6 +70,7 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:5193/ -o /dev/null
           node story/checks/title.mjs
+          node story/checks/sketchbook.mjs
           printf '{"tree":"%s","commit":"%s","tested":true}\n' "$TREE" "$GITHUB_SHA" > .story-preview/dist/lia-release.json
       - name: Publish the tested Worker version without touching DNS
         env:

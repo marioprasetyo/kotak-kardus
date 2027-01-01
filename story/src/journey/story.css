@@ -354,6 +354,11 @@ section {
   position: relative;
   width: 96%;
   aspect-ratio: 1;
+}
+.map:before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: url(/story/map.webp) center/contain no-repeat;
   background-blend-mode: multiply;
   mask-image:
@@ -655,80 +660,104 @@ main.leaving {
     margin-top: 3vh;
     gap: 8px;
   }
+}
+
+.desk button {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.leafLink { display: none }
+.under {
+  position: absolute;
+  top: 0;
+}
+.under.right { right: 0 }
+.turn { z-index: 3 }
+#lockText { pointer-events: none }
+
+/* One sheet, hinged on the left. The second page lives behind it. */
+@media (orientation: portrait) {
   #book {
-    width: min(86vw, 61vh);
-    aspect-ratio: 0.54;
-    transform: rotate(-0.3deg);
+    width: min(86vw, 57vh);
+    aspect-ratio: 0.71;
+    transform: rotate(-0.4deg);
   }
-  #book.closed {
-    transform: rotate(-3deg);
+  #book.closed { transform: rotate(-3deg) }
+  #spread:not(.showMap) .right,
+  #spread.showMap .left,
+  .seam, .fly, .under, .turn.pair {
+    display: none;
   }
-  #spread {
-    flex-direction: column;
+  .board, .turn.single, section {
+    left: 0;
+    width: 100%;
+    height: 100%;
+    top: 0;
+  }
+  .closed .board {
+    border-radius: 1cqw 2cqw 2cqw 1cqw;
+    box-shadow: 0 4px #fee6bb, 0 6px #bb955e, 0 9px #fff1cc, 0 12px #224d40, 0 21px 26px #35190785;
+  }
+  #book { transition-duration: .8s }
+  .opening .board { z-index: 3; animation-duration: .8s }
+  .opening #spread:before, .opened:has(.turn.single) #spread:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, #501f1273, transparent 95%);
+    animation: cast .62s ease-out both;
+  }
+  .turn.single {
+    transform-origin: left;
+    animation-name: turn;
+  }
+  .turn.single.reverse { animation-direction: reverse }
+
+  .turn.single:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #be945a, #fff2d0 9%, #fff6de);
+    border-radius: 2cqw 0 0 2cqw;
+    transform: rotateY(180deg) translateZ(1px);
+    backface-visibility: hidden;
+    z-index: 2;
   }
   section {
-    width: 100%;
-    height: 50%;
-    font-size: 3.6cqw;
+    background-image: linear-gradient(90deg, #74431e55, #eac08044 6%, transparent 15%, #dfb57619);
+    font-size: 4.2cqw;
+    border-radius: 1cqw 3cqw 3cqw 1cqw;
+    padding: 4cqw 3cqw 2cqw 5cqw;
   }
-  .left {
-    padding: 1.5cqw;
-  }
-  .left h1 {
-    font-size: 7cqw;
-  }
-  .left p {
-    font-size: 4.1cqw;
-  }
-  .print {
-    width: 60%;
-    margin: 2.4cqw 0;
-  }
-  .left button {
-    font-size: 4.1cqw;
-  }
-  .seam {
-    left: 0;
-    top: 50%;
-    width: 100%;
-    height: 1px;
-  }
-  .routeTitle {
-    font-size: 5.7cqw;
-  }
-  .map {
-    width: 67%;
-  }
-  .pager {
-    width: 94%;
-  }
-  .pager button {
+  .left h1 { font-size: 9cqw }
+  .left p { font-size: 5.1cqw }
+  .print { width: 90%; padding: 1.5cqw; margin: 3.2cqw auto }
+  .study { width: 77% }
+  .routeTitle { font-size: 7.3cqw; margin-top: 0 }
+  .map { width: 96%; flex-shrink: 0 }
+  .pager { width: 94%; padding: 0 }
+  .pin { font-size: 4cqw; padding: .4em .47em }
+
+  .foil { font-size: 4.4cqw; gap: 7cqw }
+  .foil h1 { font-size: 12cqw }
+  #backHome, .sound { top: max(8px, env(safe-area-inset-top)) }
+  .leafLink {
+    display: block;
+    color: var(--green);
     font-size: 4cqw;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0 1em;
   }
-  .board,
-  .fly {
-    left: 0;
-    width: 100%;
-  }
-  .board,
-  .fly {
-    height: 76%;
-    top: 12%;
-  }
-  .foil {
-    font-size: 4.4cqw;
-    gap: 7cqw;
-  }
-  .foil h1 {
-    font-size: 12cqw;
-  }
-  #backHome,
-  .sound {
-    top: 8px;
-  }
-  .study {
-    width: 58%;
-  }
+  #lockText { bottom: max(2%, env(safe-area-inset-bottom)); font-size: 14px }
+}
+@media (orientation: portrait) and (max-width: 350px) {
+  .map { width: 92% }
+  .pager small { font-size: 10px }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   #book {
@@ -751,12 +780,6 @@ main.leaving {
   }
   .left p {
     font-size: 2.55cqw;
-  }
-  .map {
-    width: 93%;
-  }
-  .pin {
-    font-size: 1.15em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -832,39 +855,19 @@ main.leaving {
   opacity: 0.18;
   background: repeating-linear-gradient(97deg, #97613110 0 1px, transparent 1px 3px);
 }
-@media (max-aspect-ratio: 4/5) {
-  .opening #spread {
-    animation: appear 0.6s 0.3s both;
-  }
-  .fly.a section {
-    display: none;
-  }
+@media (orientation: portrait) {
+  .opening #spread { animation: none }
 }
-@media (prefers-reduced-motion: reduce) {
-  .opening #spread {
-    animation: none;
-  }
-}
-.map.future {
-  background: url(/story/future.webp) center/contain no-repeat;
-}
-.map.future .pin {
-  background: #e5eddf;
-}
-@media (max-aspect-ratio: 4/5) {
-  .map {
-    width: 71%;
-  }
-  .pin {
-    font-size: 3.4cqw;
-    padding: 0.41em 0.48em;
-  }
-  .map .pin:nth-of-type(4) {
-    margin-left: -2%;
-  }
-}
+.map.future:before { background: url(/story/future.webp) center/contain no-repeat }
+.map.future .pin { background: #e5eddf }
 @media (max-height: 480px) and (orientation: landscape) {
-  .pin {
-    padding: 0.43em 0.5em;
-  }
+  .pin { font-size: max(12px, 1em); padding: 0 .32em }
+  .map { width: 88%; max-height: calc(100% - 76px); flex-shrink: 0 }
+  .pager { width: 94% }
+  .pager small { font-size: max(9px, .89em); letter-spacing: .08em }
+  .routeTitle { margin-top: 0 }
+  .left .green { font-size: max(12px, 1em); padding: .4em 1em }
+  .foil button { font-size: max(12px, 1em); padding: .4em .85em }
+  .map:not(.future) .pin:nth-of-type(4) { margin-left: -3% }
+  .map.future .pin:last-child { margin-left: -3% }
 }

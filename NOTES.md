@@ -142,3 +142,9 @@ The 54-item version is live at [lifeinalbums.lol](https://lifeinalbums.lol/). It
 The initial production launch used a direct upload. Automatic updates use GitHub Actions and the owner-approved merge process in CONTRIBUTING.md. Staging runs on life-in-albums-staging with local guest saves only. Production runs on life-in-albums with Google and guest options. The older default Wrangler file targets a different Worker.
 
 Use npm run build:story and node story/checks/assets.mjs before pushing. Check the staged game in a browser before promoting it. The production login test is node --env-file=.env.local story/checks/google.mjs.
+
+## Sketchbook · v1.3.1
+
+The story sketchbook keeps the cover and each sheet the same size. In portrait, Chapter map turns to the map and Back to sketch returns to the illustration. Landscape shows both pages. Rotating keeps the current chapter group, including mid-turn. Only My First Room is playable.
+
+Run node story/checks/sketchbook.mjs against the built story preview on port 5193. It checks eight screen sizes, touch targets, rotation, quick repeat input, keyboard controls, reduced motion and locked chapters. The release workflow runs it before publishing. The story journey check covers all 29 locked chapters and returning to a saved room. Physical iPhone, Android and tablet checks still need a device pass. Next, review help for small objects and the last unplaced item.
