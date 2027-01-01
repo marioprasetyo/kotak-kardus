@@ -244,7 +244,7 @@ canvas.onpointerup = (e) => {
       if (e.pointerType === 'touch' && target.flight) target.flight.touch = true
     }
   } else if (!moved) {
-    if(!target&&play.closeBox)roomView()
+    if (!target && (play.closeBox || play.found)) roomView()
     if (openers.has(target)) toggle(openers.get(target))
   }
 }

@@ -155,7 +155,7 @@ const inBox = (t) => t.boxId !== undefined && !['pouring', 'gone'].includes(boxe
 
 // Squash, growth under the pointer, and the glow. Returns true until everything is at rest.
 function shape(t, dt) {
-  const near = t === play.hovered && !play.active ? 1 : 0,
+  const near = (t === play.hovered || t === play.found) && !play.active ? 1 : 0,
     want = t === play.active || (play.active && t === motion.dress) ? 0.55 : near,
     wrong = t === play.active && motion.refused && motion.zone < 0 ? 1 : 0
   const still = Math.abs(t.give[0]) < 0.0008 && Math.abs(t.give[1]) < 0.02

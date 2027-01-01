@@ -5,6 +5,8 @@ export const play = {
   changed: false,
   // The item in your hand, the one under the mouse, and the press that is going on (hand/input.js says what is in it).
   active: null, hovered: null, drag: null,
+  // The loose item that the help window pointed out (camera/find.js). Any other view forgets it.
+  found: null,
   // Two fingers that move the camera, and a second finger while the first one carries something.
   steer: null, second: null,
   // The box that is being cut, opened or emptied, and the box or flat pack the camera is close to.

@@ -25,7 +25,7 @@ The code is in `src/`, one folder per subject. Every file starts with a line tha
 | Change how a material looks | `look/surface.js` | whole picture: `look/finish.js` |
 | Draw a pattern or a print | `look/art.js` | |
 | Add a sound | `sound/sounds.js` | the tune: `sound/music.js` |
-| Change words, hints, buttons, the last page | `screens/`, `index.html` | looks: `screens/style.css`. The one big button during a close-up (Cut tape, Tear open) is in `unpacking/opening.js` |
+| Change words, hints, buttons, the last page | `screens/`, `index.html` | looks: `screens/style.css`, the line of help: `screens/hint.css`. The one big button during a close-up (Cut tape, Tear open) is in `unpacking/opening.js` |
 | Forget something at "Repack all boxes" | `startOver()` in `start.js` | |
 
 A new mechanic with its own rules gets **its own file** in the folder of its subject, like `unpacking/packs.js` (tearing a pack) or `hand/covers.js` (putting on a cover).
@@ -88,10 +88,12 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `hand/quick.js` | One press puts it where it belongs |
 | `camera/` | `camera/camera.js` | Views, moving between them, looking around |
 | | `camera/closeup.js` | Closer to storage while carrying, and back |
+| | `camera/find.js` | "Find a loose item": comes close to one thing without a place |
 | `sound/` | `sound/speaker.js` | Starts sound, limiter, music switch |
 | | `sound/sounds.js` | Sounds of things |
 | | `sound/music.js` | The tune, as notes |
-| `screens/`: words and buttons | `screens/hint.js` | The line of help: `say()` |
+| `screens/`: words and buttons | `screens/hint.js` | The line of help: `say()`. `teach()` explains something until you have done it once |
+| | `screens/seat.js` | Whether that line sits high or low. Only the rule, tested without a browser |
 | | `screens/keepsake.js` | The print in the letter, the note on its back, and the optional frame |
 | | `room/journal.js` | Two local save copies and stale tab protection |
 | | `room/layout.js` | Capture, validate and restore the room |
@@ -101,6 +103,7 @@ A new mechanic with its own rules gets **its own file** in the folder of its sub
 | | `screens/actions.js` | Buttons for the thing in your hand |
 | | `screens/buttons.js` | Round buttons, settings |
 | | `screens/score.js` | Offer Finish decorating when every item has a place |
+| | `room/stray.js` | Which thing still waits for a place. Only the rule, tested without a browser |
 | | `room/rating.js` | Final placements, half-star thresholds and the chapter record |
 | | `screens/ending.js` | The last page |
 

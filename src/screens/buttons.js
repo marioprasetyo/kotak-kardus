@@ -4,6 +4,7 @@ import { play } from '../core/state.js'
 import { setEvening, isEvening } from '../look/lights.js'
 import { drop, abortGesture } from '../hand/hold.js'
 import { roomView, focus, aim, views } from '../camera/camera.js'
+import { canFind, find } from '../camera/find.js'
 import { clamp } from '../core/feel.js'
 import { startOver } from '../start.js'
 
@@ -69,7 +70,12 @@ $('#close').onclick = () => modal.close()
 $('#info').onclick = () => {
   if(play.opening)return
   drop(-1)
+  $('#findLoose').hidden = !canFind()
   modal.showModal()
+}
+$('#findLoose').onclick = () => {
+  modal.close()
+  find()
 }
 
 $('#again').onclick = startOver

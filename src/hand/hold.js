@@ -17,7 +17,7 @@ import { inRow, pulledOut, part, keepParted, letBack, stillParting } from './par
 import { aim, roomView } from '../camera/camera.js'
 import { beginCarry } from '../camera/closeup.js'
 import { sound } from '../sound/sounds.js'
-import { say, hush } from '../screens/hint.js'
+import { say, hush, learned } from '../screens/hint.js'
 import { offer } from '../screens/actions.js'
 
 const spot = new T.Vector3()
@@ -28,6 +28,7 @@ const toFront = (t) => pulledOut(t) / Math.max(0.3, -ray.ray.direction.z)
 
 export function select(t, x, y) {
   play.active = t
+  learned('pick')
   // Catching an item in the air is allowed.
   t.flight = null
   offer(t)
@@ -65,7 +66,7 @@ export function select(t, x, y) {
   redrawShadows()
   say(t.name + (t.goes ? ' · Drop it on the ' + t.goes.name.toLowerCase() : t.wall ? ' · Any wall' : t.hung ? ' · Rail, drawer or shelf' : ''), Infinity)
   t.shadow.position.copy(t.rest).y += shadowFloor
-  if (aim.view === 1) roomView()
+  if (aim.view === 1 || play.found) roomView()
   sound(true, t.speed, true)
 }
 

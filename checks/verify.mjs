@@ -61,6 +61,9 @@ try {
  await pick(1)
  await wait(210);await key('Escape');await wait(580)
  assert((await stats()).loose[1])
+ // The help window offers to find a loose item, but only once every box is empty.
+ const offered=async()=>{await action('info');await wait(150);return page.isVisible('#findLoose')}
+ assert(!await offered(),'no finder while boxes are closed');await action('close')
  if(bench){
    for(let i=0;i<6;i++){await key('c');await wait(770)}
    for(const [x,y] of [[917,261],[1110,264],[978,479],[1110,395],[512,392],[600,392]]){await click(x,y);await wait(765)}
@@ -88,6 +91,22 @@ try {
  assert(!await page.isVisible('#memory'))
  assert.equal((await stats()).stars,0)
  await snap('spilled')
+ const home=(await stats()).eye,far=async()=>Math.hypot(...(await stats()).eye.map((n,i)=>n-home[i]))
+ // A slow computer needs more time for the same move, so wait until the camera stands.
+ const stands=async()=>{for(let was='',now;;was=now){await wait(300);now=JSON.stringify((await stats()).eye);if(now===was)return}}
+ let before
+ for(let i=0;i<2;i++){
+   assert(await offered());await action('findLoose');await stands()
+   const q=await stats(),[x,y]=q.screen[q.found]
+   assert(q.loose[q.found]&&q.found!==before,'another loose item each time');before=q.found
+   assert(await far()>1,'the camera comes close')
+   assert(x>400&&x<960&&y>150&&y<620,'in the middle: '+[x,y])
+   assert.match(await page.locator('#hint').innerText(),/ · Not placed yet$/)
+ }
+ await snap('found')
+ await key('Escape');await stands()
+ assert(await far()<.02&&(await stats()).found===undefined,'and back to the room')
+ await noScore()
  const play=async list=>{
    for(let [id,to] of list){
     await pick(id);await wait(180)
