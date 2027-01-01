@@ -7,7 +7,7 @@ const errors = []
 try {
   for (const [width, height] of [[390,844],[360,800],[320,568],[768,1024],[667,375],[844,390],[568,320],[1366,768]]) {
     const portrait = height > width
-    const animate = width === 390 || width === 667
+    const animate = width === 390 || width === 667 || width === 320
     const p = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true,
       reducedMotion: animate ? 'no-preference' : 'reduce' })
     p.setDefaultTimeout(5000)
@@ -17,8 +17,9 @@ try {
     const size = selector => p.locator(selector).evaluate(e => [e.offsetWidth, e.offsetHeight])
     const fit = async () => {
       const bad = await p.locator('.desk button:visible').evaluateAll(buttons => buttons.filter(b => {
+        if (b.closest('[inert]')) return false
         const r = b.getBoundingClientRect()
-        return b.offsetWidth < 44 || b.offsetHeight < 44 || r.top < 0 || r.left < 0 ||
+        return r.width < 43.9 || r.height < 43.9 || r.top < 0 || r.left < 0 ||
           r.right > innerWidth || r.bottom > innerHeight
       }).map(b => [b.id || b.innerText, b.offsetWidth, b.offsetHeight]))
       assert.deepEqual(bad, [], 'Touch controls at ' + width)
@@ -30,6 +31,21 @@ try {
     await p.evaluate(() => document.fonts.ready)
     const cover = await size('.board')
     await fit()
+    if (portrait && animate) {
+      await p.locator('#book').evaluate(book => {
+        // Sample the moving cover itself, not just the stationary page below it.
+        window.clips = []
+        const sample = () => {
+          for (const part of book.querySelectorAll('.board, .fly')) {
+            const r = part.getBoundingClientRect()
+            if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1)
+              window.clips.push([Math.round(r.left), Math.round(r.right)])
+          }
+          if (!book.classList.contains('opened')) requestAnimationFrame(sample)
+        }
+        sample()
+      })
+    }
     await tap('openBook')
     if (animate) {
       await visible('#book.opening')
@@ -37,14 +53,40 @@ try {
     }
     await visible('#book.opened')
     assert.deepEqual(await size('#spread .left'), cover, 'Cover and sheet dimensions')
-    assert.equal(await p.locator('#spread .right').isVisible(), !portrait)
+    if (portrait && animate)
+      assert.equal(await p.evaluate(() => clips.length), 0, 'Cover left the screen while opening')
+    assert.equal(await p.locator('#spread .right').isVisible(), true)
+    const whole = async () => {
+      const rect = await p.locator('#spread').boundingBox()
+      assert(rect.x > 3 && rect.x + rect.width < width - 3, 'Both page edges are on screen')
+      assert(await p.locator('.seam').isVisible())
+    }
+    await whole()
     await fit()
+    const settled = () => p.locator('#book').evaluate(book =>
+      Promise.allSettled(book.getAnimations().map(a => a.finished)))
     if (portrait) {
-      await tap('showMap')
+      await p.locator('#spread .print img').tap()
+      await settled()
+      assert((await p.locator('#spread .left').boundingBox()).width > cover[0] * .95)
+      await tap('wholeBook')
+      await settled()
+      await whole()
+      // A tap leaves a touch screen "hovering". The chosen view must not stay lifted out of its bar.
+      const heights = await p.locator('.desk nav button').evaluateAll(async buttons => {
+        await Promise.allSettled(buttons.flatMap(b => b.getAnimations().map(a => a.finished)))
+        return buttons.map(b => Math.round(b.getBoundingClientRect().top))
+      })
+      assert.equal(new Set(heights).size, 1, 'The view buttons stay level after a tap: ' + heights)
+      if (width === 390) {
+        const map = await p.locator('#spread .right').boundingBox()
+        await p.touchscreen.tap(map.x + map.width / 2, map.y + map.height / 2)
+      } else await tap('showMap')
+      await settled()
       await visible('#spread .right')
       await p.locator('.turn').waitFor({ state: 'detached' })
       assert.deepEqual(await size('#spread .right'), cover)
-      assert.equal(await p.locator('#spread .left').isVisible(), false)
+      assert((await p.locator('#spread .right').boundingBox()).width > cover[0] * .95)
       await fit()
     }
     await tap('next')
@@ -61,18 +103,34 @@ try {
     await visible('#lockText')
     assert.match(await p.locator('#lockText').textContent(), /Chapter 05/)
     await tap('previous')
-    await p.locator('.turn').waitFor({ state: 'detached' })
-    if (portrait) await tap('showSketch')
+    await visible('#spread:not([inert])')
+    if (portrait) {
+      await tap('showSketch')
+      await settled()
+    }
     await visible('#enterRoom')
     await p.locator('.turn').waitFor({ state: 'detached' })
     assert.equal(await p.locator('#spread [data-play]').count(), 1)
     if (width === 390) {
+      const client = await p.context().newCDPSession(p)
+      const swipe = async (from, to) => {
+        for (const [type, x] of [['touchStart', from], ['touchMove', to], ['touchEnd', null]]) {
+          await client.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{x, y:410}] : [] })
+        }
+        await settled()
+      }
+      await swipe(280, 75)
+      await visible('#spread.showMap')
+      await swipe(75, 280)
+      await visible('#spread:not(.showMap)')
       await p.keyboard.press('ArrowRight')
       await p.keyboard.press('ArrowRight')
       await visible('#spread.showMap:not([inert])')
+      await settled()
       assert.equal(await p.locator('#spread [data-play]').count(), 1, 'A repeated key must not skip a spread')
       await p.keyboard.press('ArrowLeft')
       await visible('#spread:not(.showMap):not([inert])')
+      await settled()
       await tap('backHome')
       await tap('library')
       await tap('openBook')

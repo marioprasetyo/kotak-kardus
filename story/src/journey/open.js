@@ -2,6 +2,7 @@
 import { prepare, account, storyStore } from '../../supabase/client/account.js'
 import accountCSS from '../../supabase/client/style.css?inline'
 import { pages } from './pages.js'
+import { bookCamera, portrait, copyPage, turnSheet } from './book.js'
 import css from './story.css?inline'
 import { wakeSound, context, speaker, sleepSound } from '../sound/speaker.js'
 import { modal, finish, reduced, $ } from '../core/page.js'
@@ -171,10 +172,8 @@ async function film() {
   }
   requestAnimationFrame(tick)
 }
-const single = matchMedia('(orientation: portrait)')
+let camera
 function keysForPage() {
-  el('#showMap').onclick = () => turnLeaf(true)
-  el('#showSketch').onclick = () => turnLeaf(false)
   el('#previous').onclick = () => flip(-1)
   el('#next').onclick = () => flip(1)
   const first = el('#today')
@@ -192,80 +191,24 @@ function keysForPage() {
       notice = setTimeout(() => (text.hidden = true), 2300)
     }
 }
-// A portrait view shows one side at a time. Keep both pages in the same spread
-// so that rotating the phone never rebuilds a chapter or loses its place.
-function copyPage(section) {
-  const copy = section.cloneNode(true)
-  copy.inert = true
-  copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'))
-  return copy
-}
-
-function focusPage() {
-  const spread = el('#spread')
-  if (single.matches && spread.classList.contains('showMap')) {
-    el(page < 7 ? '#next' : '#previous').focus({ preventScroll: true })
-  } else el(page ? '#today' : '#enterRoom').focus({ preventScroll: true })
-}
-
-async function turnLeaf(map) {
-  if (busy || !single.matches) return
-  const spread = el('#spread')
-  if (spread.classList.contains('showMap') === map) return
-  busy = true
-  el('#lockText').hidden = true
-  await turnSheet(map, () => spread.classList.toggle('showMap', map))
-  focusPage()
-  busy = false
-}
-
-// Only the temporary sheet moves. The destination is already underneath it,
-// including when the viewport changes while the animation is playing.
-async function turnSheet(forward, change) {
-  const spread = el('#spread')
-  if (reduced) return change()
-  const portrait = single.matches
-  const leaf = document.createElement('div')
-  leaf.className = 'turn ' + (portrait ? 'single ' : 'pair ') + (forward ? '' : 'reverse')
-  leaf.inert = true
-  const visible = () => spread.children[spread.classList.contains('showMap') ? 1 : 0]
-  if (portrait) {
-    if (forward) leaf.append(copyPage(visible()))
-    change()
-    if (!forward) leaf.append(copyPage(visible()))
-  } else {
-    const from = forward ? 1 : 0
-    const previous = copyPage(spread.children[1 - from])
-    leaf.append(copyPage(spread.children[from]))
-    previous.classList.add('under')
-    change()
-    leaf.append(copyPage(spread.children[1 - from]))
-    el('#book').append(previous)
-  }
-  el('#book').append(leaf)
-  spread.inert = true
-  rustle(0.46)
-  // A rotation can cancel the turn. Release touch input as soon as the
-  // sheet is gone instead of waiting out a fixed delay.
-  await Promise.allSettled(leaf.getAnimations().map(animation => animation.finished))
-  leaf.remove()
-  el('.under')?.remove()
-  spread.inert = false
-}
-
 async function flip(step, today = false) {
   if (busy || page + step < 0 || page + step > 7) return
   busy = true
   el('#lockText').hidden = true
   const spread = el('#spread')
-  await turnSheet(step > 0, () => {
+  const target = today ? 'sketch' : 'map'
+  spread.inert = true
+  if (portrait.matches) await camera.show('whole')
+  if (!reduced) rustle(0.46)
+  await turnSheet(el('#book'), step > 0, reduced, () => {
     page += step
-    spread.classList.toggle('showMap', !today)
     spread.innerHTML = pages(page, status())
   })
   keysForPage()
+  await camera.show(target)
+  spread.inert = false
   busy = false
-  if (single.matches) focusPage()
+  if (portrait.matches) camera.focus()
   else el(step > 0 && page < 7 ? '#next' : page ? '#previous' : '#enterRoom').focus({ preventScroll: true })
 }
 function book(opened) {
@@ -280,14 +223,17 @@ function book(opened) {
     'desk',
     '<button class="small" id="backHome" aria-label="Title screen">←</button>' +
       panel +
+      '<nav aria-label="Sketchbook view"><button id="showSketch">Sketch</button>' +
+      '<button id="wholeBook">Full book</button><button id="showMap">Map</button></nav>' +
       '<output id="lockText" hidden role="status"></output>',
   )
   el('#backHome').onclick = () => {
     if (!busy) welcome()
   }
   keysForPage()
-  if (opened) return
   const body = el('#book')
+  camera = bookCamera(body, () => busy)
+  if (opened) return
   el('#spread').inert = true
   body.insertAdjacentHTML(
     'beforeend',
@@ -300,11 +246,10 @@ function book(opened) {
   el('#openBook').onclick = async () => {
     if (busy) return
     busy = true
-    rustle(0.56)
-    if (!single.matches) {
-      rustle(0.39, 0.31)
-      rustle(0.35, 0.53)
-    }
+    const delay = portrait.matches && !reduced ? 0.36 : 0
+    rustle(0.56, delay)
+    rustle(0.39, delay + 0.31)
+    rustle(0.35, delay + 0.53)
     el('.fly.a').append(copyPage(el('#spread .left')))
     el('.board').inert = true
     body.className = 'opening'
@@ -314,7 +259,7 @@ function book(opened) {
     body.className = 'opened'
     body.querySelectorAll('.fly,.board').forEach((el) => el.remove())
     el('#spread').inert = false
-    el('#enterRoom').focus({ preventScroll: true })
+    camera.focus()
     busy = false
   }
 }
@@ -372,28 +317,26 @@ window.addEventListener(
     if (e.key.toLowerCase() === 'm') el('.sound').click()
     if (e.key === 'Escape') {
       if (screen === 'movie') el('#skipStory').click()
-      else if (screen === 'desk') welcome()
+      else if (screen === 'desk') {
+        if (portrait.matches && camera.zoomed()) camera.show('whole')
+        else welcome()
+      }
     }
     if (screen === 'desk' && el('.opened')) {
-      const map = single.matches && el('#spread').classList.contains('showMap')
-      if (e.key === 'ArrowRight') {
-        if (single.matches && !map) turnLeaf(true)
-        else flip(1)
-      }
-      if (e.key === 'ArrowLeft') {
-        if (map) turnLeaf(false)
-        else flip(-1, single.matches)
-      }
+      if (portrait.matches && camera.key(e.key)) return
+      if (e.key === 'ArrowRight') flip(1)
+      if (e.key === 'ArrowLeft') flip(-1, portrait.matches)
     }
   },
   true,
 )
-single.addEventListener('change', () => {
+portrait.addEventListener('change', () => {
   if (screen !== 'desk') return
   for (const sheet of root.querySelectorAll('.turn, .opening .board, .opening .fly, .opening #spread')) {
     sheet.getAnimations().forEach(animation => animation.cancel())
   }
-  if (!busy && el('.opened')) focusPage()
+  camera.sync()
+  if (!busy && el('.opened')) camera.focus()
 })
 window.addEventListener('resize', () => {
   if (playback?.scene) {

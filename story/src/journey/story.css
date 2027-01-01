@@ -55,9 +55,12 @@ button {
     transform 0.2s,
     filter 0.2s;
 }
-button:hover:not(:disabled) {
-  transform: translateY(-2px) rotate(-1deg);
-  filter: brightness(1.06);
+/* Only for a mouse: after a tap, a phone keeps the last button "hovered" and lifted. */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    transform: translateY(-2px) rotate(-1deg);
+    filter: brightness(1.06);
+  }
 }
 button:active:not(:disabled) {
   transform: translateY(2px);
@@ -667,7 +670,6 @@ main.leaving {
   min-height: 44px;
   touch-action: manipulation;
 }
-.leafLink { display: none }
 .under {
   position: absolute;
   top: 0;
@@ -676,88 +678,66 @@ main.leaving {
 .turn { z-index: 3 }
 #lockText { pointer-events: none }
 
-/* One sheet, hinged on the left. The second page lives behind it. */
+/* Two real facing pages. Pull back before the cover passes the spine. */
+.desk nav { display: none }
 @media (orientation: portrait) {
+  .desk { grid-template-columns: minmax(0, 1fr) }
   #book {
-    width: min(86vw, 57vh);
-    aspect-ratio: 0.71;
-    transform: rotate(-0.4deg);
+    width: min(164vw, 104vh);
+    aspect-ratio: 1.42;
+    transform: translateX(0) scale(.54) rotate(-.4deg);
+    transition-duration: .45s;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  #book.closed { transform: rotate(-3deg) }
-  #spread:not(.showMap) .right,
-  #spread.showMap .left,
-  .seam, .fly, .under, .turn.pair {
-    display: none;
-  }
-  .board, .turn.single, section {
-    left: 0;
-    width: 100%;
-    height: 100%;
-    top: 0;
-  }
-  .closed .board {
-    border-radius: 1cqw 2cqw 2cqw 1cqw;
-    box-shadow: 0 4px #fee6bb, 0 6px #bb955e, 0 9px #fff1cc, 0 12px #224d40, 0 21px 26px #35190785;
-  }
-  #book { transition-duration: .8s }
-  .opening .board { z-index: 3; animation-duration: .8s }
-  .opening #spread:before, .opened:has(.turn.single) #spread:before {
-    content: '';
+  #book.closed { transform: translateX(-25%) scale(1) rotate(-3deg) }
+  #book.opened[data-view="sketch"] { transform: translateX(22%) scale(1) rotate(-.4deg) }
+  #book.opened[data-view="map"] { transform: translateX(-22%) scale(1) rotate(-.4deg) }
+  .opening .board { animation-delay: .36s }
+  .opening .b { animation-delay: .51s }
+  .opening .a { animation-delay: .65s }
+  #book.opening #spread { animation-delay: .36s }
+  .desk #book button { touch-action: pan-y }
+  #spread section[inert] { pointer-events: none }
+  .desk .opened + nav {
+    display: flex;
     position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(90deg, #501f1273, transparent 95%);
-    animation: cast .62s ease-out both;
+    z-index: 5;
+    top: calc(50% + min(31.2vw, 19.8vh) + 28px);
+    padding: 4px;
+    border-radius: 32px;
+    background: #fff6df;
+    box-shadow: 0 3px #b38a61, 0 7px 18px #3e1d0f45;
+    transition: transform .45s var(--ease);
   }
-  .turn.single {
-    transform-origin: left;
-    animation-name: turn;
+  .desk .opened:not([data-view="whole"]) + nav {
+    transform: translateY(calc(min(26.55vw, 16.82vh) - 4px));
   }
-  .turn.single.reverse { animation-direction: reverse }
-
-  .turn.single:before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, #be945a, #fff2d0 9%, #fff6de);
-    border-radius: 2cqw 0 0 2cqw;
-    transform: rotateY(180deg) translateZ(1px);
-    backface-visibility: hidden;
-    z-index: 2;
-  }
-  section {
-    background-image: linear-gradient(90deg, #74431e55, #eac08044 6%, transparent 15%, #dfb57619);
-    font-size: 4.2cqw;
-    border-radius: 1cqw 3cqw 3cqw 1cqw;
-    padding: 4cqw 3cqw 2cqw 5cqw;
-  }
-  .left h1 { font-size: 9cqw }
-  .left p { font-size: 5.1cqw }
-  .print { width: 90%; padding: 1.5cqw; margin: 3.2cqw auto }
-  .study { width: 77% }
-  .routeTitle { font-size: 7.3cqw; margin-top: 0 }
-  .map { width: 96%; flex-shrink: 0 }
-  .pager { width: 94%; padding: 0 }
-  .pin { font-size: 4cqw; padding: .4em .47em }
-
-  .foil { font-size: 4.4cqw; gap: 7cqw }
-  .foil h1 { font-size: 12cqw }
-  #backHome, .sound { top: max(8px, env(safe-area-inset-top)) }
-  .leafLink {
-    display: block;
-    color: var(--green);
-    font-size: 4cqw;
+  .desk nav button {
+    padding: 0 1.1em;
+    font-size: clamp(13px, 3.7vw, 17px);
     background: transparent;
-    border: 0;
+    color: var(--green);
     box-shadow: none;
-    padding: 0 1em;
+    border: 0;
   }
+  .desk nav [aria-pressed="true"] { background: var(--green); color: var(--cream) }
+  #book .left .green { min-height: 84px; font-size: max(21px, 2.7cqw); padding: .5em 1.12em }
+  #book[data-view="sketch"] .left .green { min-height: 46px; font-size: max(16px, 2.5cqw) }
+  section, .foil { font-size: 2.1cqw }
+  .left h1 { font-size: 4.65cqw }
+  .left p { font-size: 2.77cqw }
+  .print { width: 86% }
+  .study { width: 79% }
+  .routeTitle { font-size: 3.9cqw }
+  .map { width: 91% }
+  .pager { width: 92% }
+  .pin { font-size: 2.08cqw }
+  .foil { gap: 3.5cqw }
+  .foil h1 { font-size: 6cqw }
+  #backHome, .sound { top: max(8px, env(safe-area-inset-top)) }
   #lockText { bottom: max(2%, env(safe-area-inset-bottom)); font-size: 14px }
-}
-@media (orientation: portrait) and (max-width: 350px) {
-  .map { width: 92% }
-  .pager small { font-size: 10px }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   #book {
@@ -854,9 +834,6 @@ main.leaving {
   border-radius: inherit;
   opacity: 0.18;
   background: repeating-linear-gradient(97deg, #97613110 0 1px, transparent 1px 3px);
-}
-@media (orientation: portrait) {
-  .opening #spread { animation: none }
 }
 .map.future:before { background: url(/story/future.webp) center/contain no-repeat }
 .map.future .pin { background: #e5eddf }
