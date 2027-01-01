@@ -1,6 +1,8 @@
+// Welcome, opening film and the transition between the sketchbook and the playable room.
 import { prepare, account, storyStore } from '../../supabase/client/account.js'
 import accountCSS from '../../supabase/client/style.css?inline'
 import { pages } from './pages.js'
+import { bookCamera, portrait, copyPage, turnSheet } from './book.js'
 import css from './story.css?inline'
 import { wakeSound, context, speaker, sleepSound } from '../sound/speaker.js'
 import { modal, finish, reduced, $ } from '../core/page.js'
@@ -170,11 +172,12 @@ async function film() {
   }
   requestAnimationFrame(tick)
 }
+let camera
 function keysForPage() {
   el('#previous').onclick = () => flip(-1)
   el('#next').onclick = () => flip(1)
   const first = el('#today')
-  if (first) first.onclick = () => flip(-page)
+  if (first) first.onclick = () => flip(-page, true)
   else {
     el('#enterRoom').onclick = enter
     el('[data-play]').onclick = enter
@@ -188,36 +191,25 @@ function keysForPage() {
       notice = setTimeout(() => (text.hidden = true), 2300)
     }
 }
-async function flip(step) {
+async function flip(step, today = false) {
   if (busy || page + step < 0 || page + step > 7) return
-  const spread = el('#spread')
   busy = true
   el('#lockText').hidden = true
-  const forward = step > 0
-  const orig = spread.children[forward ? 1 : 0]
-  const previous = spread.children[forward ? 0 : 1]
-  page += step
-  spread.innerHTML = pages(page, status())
-  const dest = spread.children[forward ? 0 : 1]
-  if (!reduced && !matchMedia('(max-aspect-ratio: 4/5)').matches) {
-    const leaf = document.createElement('div')
-    leaf.className = 'turn ' + (forward ? '' : 'reverse')
-    leaf.inert = true
-    leaf.append(orig, dest.cloneNode(true))
-    leaf.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
-    // Keep the old left page underneath until the new sheet lands.
-    previous.inert = true
-    previous.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
-    dest.replaceWith(previous)
-    el('#book').append(leaf)
-    rustle(0.46)
-    await time(670)
-    leaf.remove()
-    previous.replaceWith(dest)
-  }
+  const spread = el('#spread')
+  const target = today ? 'sketch' : 'map'
+  spread.inert = true
+  if (portrait.matches) await camera.show('whole')
+  if (!reduced) rustle(0.46)
+  await turnSheet(el('#book'), step > 0, reduced, () => {
+    page += step
+    spread.innerHTML = pages(page, status())
+  })
   keysForPage()
+  await camera.show(target)
+  spread.inert = false
   busy = false
-  el(step > 0 && page < 7 ? '#next' : page ? '#previous' : '#enterRoom').focus({ preventScroll: true })
+  if (portrait.matches) camera.focus()
+  else el(step > 0 && page < 7 ? '#next' : page ? '#previous' : '#enterRoom').focus({ preventScroll: true })
 }
 function book(opened) {
   page = 0
@@ -231,14 +223,17 @@ function book(opened) {
     'desk',
     '<button class="small" id="backHome" aria-label="Title screen">←</button>' +
       panel +
+      '<nav aria-label="Sketchbook view"><button id="showSketch">Sketch</button>' +
+      '<button id="wholeBook">Full book</button><button id="showMap">Map</button></nav>' +
       '<output id="lockText" hidden role="status"></output>',
   )
   el('#backHome').onclick = () => {
     if (!busy) welcome()
   }
   keysForPage()
-  if (opened) return
   const body = el('#book')
+  camera = bookCamera(body, () => busy)
+  if (opened) return
   el('#spread').inert = true
   body.insertAdjacentHTML(
     'beforeend',
@@ -251,19 +246,20 @@ function book(opened) {
   el('#openBook').onclick = async () => {
     if (busy) return
     busy = true
-    rustle(0.56)
-    rustle(0.39, 0.31)
-    rustle(0.35, 0.53)
-    const face = el('#spread .left').cloneNode(true)
-    face.inert = true
-    face.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
-    el('.fly.a').append(face)
+    const delay = portrait.matches && !reduced ? 0.36 : 0
+    rustle(0.56, delay)
+    rustle(0.39, delay + 0.31)
+    rustle(0.35, delay + 0.53)
+    el('.fly.a').append(copyPage(el('#spread .left')))
+    el('.board').inert = true
     body.className = 'opening'
-    await time(1390)
+    const sheets = [...body.querySelectorAll('.board, .fly, #spread')]
+    const moving = sheets.flatMap(sheet => sheet.getAnimations())
+    await Promise.allSettled(moving.map(animation => animation.finished))
     body.className = 'opened'
     body.querySelectorAll('.fly,.board').forEach((el) => el.remove())
     el('#spread').inert = false
-    el('#enterRoom').focus({ preventScroll: true })
+    camera.focus()
     busy = false
   }
 }
@@ -321,15 +317,27 @@ window.addEventListener(
     if (e.key.toLowerCase() === 'm') el('.sound').click()
     if (e.key === 'Escape') {
       if (screen === 'movie') el('#skipStory').click()
-      else if (screen === 'desk') welcome()
+      else if (screen === 'desk') {
+        if (portrait.matches && camera.zoomed()) camera.show('whole')
+        else welcome()
+      }
     }
     if (screen === 'desk' && el('.opened')) {
+      if (portrait.matches && camera.key(e.key)) return
       if (e.key === 'ArrowRight') flip(1)
-      if (e.key === 'ArrowLeft') flip(-1)
+      if (e.key === 'ArrowLeft') flip(-1, portrait.matches)
     }
   },
   true,
 )
+portrait.addEventListener('change', () => {
+  if (screen !== 'desk') return
+  for (const sheet of root.querySelectorAll('.turn, .opening .board, .opening .fly, .opening #spread')) {
+    sheet.getAnimations().forEach(animation => animation.cancel())
+  }
+  camera.sync()
+  if (!busy && el('.opened')) camera.focus()
+})
 window.addEventListener('resize', () => {
   if (playback?.scene) {
     playback.scene.size()

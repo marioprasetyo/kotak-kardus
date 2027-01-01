@@ -55,9 +55,12 @@ button {
     transform 0.2s,
     filter 0.2s;
 }
-button:hover:not(:disabled) {
-  transform: translateY(-2px) rotate(-1deg);
-  filter: brightness(1.06);
+/* Only for a mouse: after a tap, a phone keeps the last button "hovered" and lifted. */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    transform: translateY(-2px) rotate(-1deg);
+    filter: brightness(1.06);
+  }
 }
 button:active:not(:disabled) {
   transform: translateY(2px);
@@ -354,6 +357,11 @@ section {
   position: relative;
   width: 96%;
   aspect-ratio: 1;
+}
+.map:before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: url(/story/map.webp) center/contain no-repeat;
   background-blend-mode: multiply;
   mask-image:
@@ -655,80 +663,81 @@ main.leaving {
     margin-top: 3vh;
     gap: 8px;
   }
+}
+
+.desk button {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.under {
+  position: absolute;
+  top: 0;
+}
+.under.right { right: 0 }
+.turn { z-index: 3 }
+#lockText { pointer-events: none }
+
+/* Two real facing pages. Pull back before the cover passes the spine. */
+.desk nav { display: none }
+@media (orientation: portrait) {
+  .desk { grid-template-columns: minmax(0, 1fr) }
   #book {
-    width: min(86vw, 61vh);
-    aspect-ratio: 0.54;
-    transform: rotate(-0.3deg);
+    width: min(164vw, 104vh);
+    aspect-ratio: 1.42;
+    transform: translateX(0) scale(.54) rotate(-.4deg);
+    transition-duration: .45s;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  #book.closed {
-    transform: rotate(-3deg);
+  #book.closed { transform: translateX(-25%) scale(1) rotate(-3deg) }
+  #book.opened[data-view="sketch"] { transform: translateX(22%) scale(1) rotate(-.4deg) }
+  #book.opened[data-view="map"] { transform: translateX(-22%) scale(1) rotate(-.4deg) }
+  .opening .board { animation-delay: .36s }
+  .opening .b { animation-delay: .51s }
+  .opening .a { animation-delay: .65s }
+  #book.opening #spread { animation-delay: .36s }
+  .desk #book button { touch-action: pan-y }
+  #spread section[inert] { pointer-events: none }
+  .desk .opened + nav {
+    display: flex;
+    position: absolute;
+    z-index: 5;
+    top: calc(50% + min(31.2vw, 19.8vh) + 28px);
+    padding: 4px;
+    border-radius: 32px;
+    background: #fff6df;
+    box-shadow: 0 3px #b38a61, 0 7px 18px #3e1d0f45;
+    transition: transform .45s var(--ease);
   }
-  #spread {
-    flex-direction: column;
+  .desk .opened:not([data-view="whole"]) + nav {
+    transform: translateY(calc(min(26.55vw, 16.82vh) - 4px));
   }
-  section {
-    width: 100%;
-    height: 50%;
-    font-size: 3.6cqw;
+  .desk nav button {
+    padding: 0 1.1em;
+    font-size: clamp(13px, 3.7vw, 17px);
+    background: transparent;
+    color: var(--green);
+    box-shadow: none;
+    border: 0;
   }
-  .left {
-    padding: 1.5cqw;
-  }
-  .left h1 {
-    font-size: 7cqw;
-  }
-  .left p {
-    font-size: 4.1cqw;
-  }
-  .print {
-    width: 60%;
-    margin: 2.4cqw 0;
-  }
-  .left button {
-    font-size: 4.1cqw;
-  }
-  .seam {
-    left: 0;
-    top: 50%;
-    width: 100%;
-    height: 1px;
-  }
-  .routeTitle {
-    font-size: 5.7cqw;
-  }
-  .map {
-    width: 67%;
-  }
-  .pager {
-    width: 94%;
-  }
-  .pager button {
-    font-size: 4cqw;
-  }
-  .board,
-  .fly {
-    left: 0;
-    width: 100%;
-  }
-  .board,
-  .fly {
-    height: 76%;
-    top: 12%;
-  }
-  .foil {
-    font-size: 4.4cqw;
-    gap: 7cqw;
-  }
-  .foil h1 {
-    font-size: 12cqw;
-  }
-  #backHome,
-  .sound {
-    top: 8px;
-  }
-  .study {
-    width: 58%;
-  }
+  .desk nav [aria-pressed="true"] { background: var(--green); color: var(--cream) }
+  #book .left .green { min-height: 84px; font-size: max(21px, 2.7cqw); padding: .5em 1.12em }
+  #book[data-view="sketch"] .left .green { min-height: 46px; font-size: max(16px, 2.5cqw) }
+  section, .foil { font-size: 2.1cqw }
+  .left h1 { font-size: 4.65cqw }
+  .left p { font-size: 2.77cqw }
+  .print { width: 86% }
+  .study { width: 79% }
+  .routeTitle { font-size: 3.9cqw }
+  .map { width: 91% }
+  .pager { width: 92% }
+  .pin { font-size: 2.08cqw }
+  .foil { gap: 3.5cqw }
+  .foil h1 { font-size: 6cqw }
+  #backHome, .sound { top: max(8px, env(safe-area-inset-top)) }
+  #lockText { bottom: max(2%, env(safe-area-inset-bottom)); font-size: 14px }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   #book {
@@ -751,12 +760,6 @@ main.leaving {
   }
   .left p {
     font-size: 2.55cqw;
-  }
-  .map {
-    width: 93%;
-  }
-  .pin {
-    font-size: 1.15em;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -832,39 +835,16 @@ main.leaving {
   opacity: 0.18;
   background: repeating-linear-gradient(97deg, #97613110 0 1px, transparent 1px 3px);
 }
-@media (max-aspect-ratio: 4/5) {
-  .opening #spread {
-    animation: appear 0.6s 0.3s both;
-  }
-  .fly.a section {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .opening #spread {
-    animation: none;
-  }
-}
-.map.future {
-  background: url(/story/future.webp) center/contain no-repeat;
-}
-.map.future .pin {
-  background: #e5eddf;
-}
-@media (max-aspect-ratio: 4/5) {
-  .map {
-    width: 71%;
-  }
-  .pin {
-    font-size: 3.4cqw;
-    padding: 0.41em 0.48em;
-  }
-  .map .pin:nth-of-type(4) {
-    margin-left: -2%;
-  }
-}
+.map.future:before { background: url(/story/future.webp) center/contain no-repeat }
+.map.future .pin { background: #e5eddf }
 @media (max-height: 480px) and (orientation: landscape) {
-  .pin {
-    padding: 0.43em 0.5em;
-  }
+  .pin { font-size: max(12px, 1em); padding: 0 .32em }
+  .map { width: 88%; max-height: calc(100% - 76px); flex-shrink: 0 }
+  .pager { width: 94% }
+  .pager small { font-size: max(9px, .89em); letter-spacing: .08em }
+  .routeTitle { margin-top: 0 }
+  .left .green { font-size: max(12px, 1em); padding: .4em 1em }
+  .foil button { font-size: max(12px, 1em); padding: .4em .85em }
+  .map:not(.future) .pin:nth-of-type(4) { margin-left: -3% }
+  .map.future .pin:last-child { margin-left: -3% }
 }

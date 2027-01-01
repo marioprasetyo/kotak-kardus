@@ -31,6 +31,7 @@ try {
     await p.click('#openBook')
     await visible('#enterRoom')
     await snap('journey')
+    if (width < height) await p.click('#showMap')
     let count = 0
     for (let i = 0; i < 8; i++) {
       const locked = p.locator('#spread [aria-disabled=true]')
@@ -42,6 +43,7 @@ try {
       if (i < 7) await p.click('#next')
     }
     assert.equal(count, 29)
+    if (width < height) await p.click('#showSketch')
     await p.click('#today')
     if (width === 1366) {
       await p.click('#enterRoom')
