@@ -1,0 +1,44 @@
+/* The line of help sits between the title and the round buttons. Nothing you can pick up is there, and it never
+   covers a button. When the thing in your hand comes behind it, it moves to the bottom (hint.js). */
+#hint {
+  flex:0 1 auto;
+  margin:4px auto 0;
+  padding:9px 18px;
+  border-radius:28px;
+  background:#4e3229df;
+  color:#fff9e9;
+  text-align:center;
+  text-wrap:balance;
+  transition:opacity .25s;
+  pointer-events:none;
+}
+header { gap:6px }
+header > :is(.paper,nav) { flex:none }
+#hint.low {
+  position:fixed;
+  top:auto;
+  bottom:var(--low);
+  left:50%;
+  margin:0;
+  width:max-content;
+  max-width:calc(100vw - 230px);
+  transform:translateX(-50%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #hint.moves.high { animation:sitHigh .25s }
+  #hint.moves.low { animation:sitLow .25s }
+  @keyframes sitHigh { from { opacity:0 } }
+  @keyframes sitLow { from { opacity:0 } }
+}
+/* A large screen has the buttons for the thing in your hand between the title and the round buttons. */
+@media (min-width:951px) and (min-height:561px) {
+  #hint.carrying.high { position:fixed; top:calc(var(--top) + 56px); left:50%; margin:0; width:max-content; transform:translateX(-50%) }
+}
+@media (max-width:700px), (max-height:560px) {
+  #hint { padding:7px 10px }
+}
+/* A narrow upright window has its round buttons at the bottom. */
+@media (max-width:700px) and (orientation:portrait) {
+  #hint.high { position:fixed; top:calc(var(--top) + 66px); left:50%; margin:0; width:max-content; max-width:84vw; transform:translateX(-50%) }
+  #hint.low { bottom:calc(var(--low) + 168px); max-width:84vw }
+}

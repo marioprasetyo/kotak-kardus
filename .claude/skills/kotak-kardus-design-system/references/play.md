@@ -54,6 +54,7 @@ Reuse these before inventing one. Each works by drag, tap, keyboard or button, a
 | Put a cover on | Drop it on its pillow, bolster or bed. Things on the bed hop up while the cover slides under | `hand/covers.js` |
 | Lamp | Tap it for evening; its light goes where it stands | `look/lights.js` |
 | Save and continue | Resume automatically after a reload. Undo or redo up to 40 moves per visit with the arrows or Ctrl/Command Z and Shift Z | `screens/continue.js`, `room/layout.js`, `room/journal.js` |
+| Find a loose item | In the help window, only once every box is empty and something is still loose. The camera comes close to one thing: an untouched one, then a closed pack, then a cover that is not on. It hops and glows, the hint names it. Asking again shows the next. Taking it, Esc or a tap beside it goes back to the room. No count, and the player decides where it goes | `camera/find.js`, `room/stray.js` |
 | Finish | Once everything is placed, choose Finish decorating. Only then show stars, a photo and an optional hint. Keep decorating or repack. | `room/rating.js`, `screens/score.js`, `screens/ending.js` |
 
 A new mechanic must: copy a real action, be findable without reading, show a hint of at most seven words, have a button for people who cannot swipe, never lose an item, reset with "Repack all boxes", and get its own check in `checks/`.
@@ -77,7 +78,7 @@ The screen shows the room. Everything else is paper at the edges.
 | --- | --- |
 | Text | Nunito 800; titles Fraunces 600; the letter Kalam |
 | Ink / paper | `#573a31` on `#fff9e9`; small labels `#a5573d` |
-| Hint | one line, `#fff9e9` on `#4e3229`, bottom centre, gone after about 3.5 s |
+| Hint | one line, `#fff9e9` on `#4e3229`, at the top between the title and the round buttons, where nothing lies that you can pick up. Gone after about 3.5 s, or as soon as you did what it says. It moves to the bottom only while the thing in your hand is behind it. What you have done once is not explained again (`teach()`) |
 | Main action | green `#427d6d` in cards, `#376e60` over the room, cream or white text |
 | Card | radius 18 px, border `#77463055`, a 3 px solid lower edge plus a soft shadow |
 | Buttons | round, 44 px, line icons 2.1 px with round ends. At least 44 px on touch |

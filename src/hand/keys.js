@@ -14,7 +14,7 @@ window.onkeydown = (e) => {
   if(play.active?.hung&&e.key.toLowerCase()==='h')quickHang()
   if(KINDS[play.active?.kind]?.foldKey&&e.key.toLowerCase()==='f')quickStore(DRAWER)
   if (e.key === 'Escape') {
-    if(play.closeBox||play.closePack)roomView()
+    if (play.closeBox || play.closePack || play.found) roomView()
     abortGesture()
   }
   if (e.key.toLowerCase() === 'c') $('#view').click()

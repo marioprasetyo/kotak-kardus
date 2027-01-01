@@ -11,7 +11,7 @@ import { span, findSpot } from '../hand/place.js'
 import { castShadows, hop } from '../hand/resting.js'
 import { lookFrom, roomView } from '../camera/camera.js'
 import { rip, whoosh } from '../sound/sounds.js'
-import { say, hush } from '../screens/hint.js'
+import { say, hush, learned } from '../screens/hint.js'
 import { progress } from '../screens/score.js'
 
 const spot = new T.Vector3(),
@@ -65,6 +65,7 @@ function burst(t) {
   t.turn = Math.round(t.turn / (Math.PI / 4)) * (Math.PI / 4)
   const free = roomToGrow(t)
   play.tearing = 0
+  learned('pack')
   cutBtn.hidden = true
   play.drag = null
   // A pillow that is still growing throws no shadow yet: an outdated one would ripple over it.

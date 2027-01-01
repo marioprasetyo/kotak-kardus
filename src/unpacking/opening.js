@@ -13,7 +13,7 @@ import { settle, touchDown } from '../hand/resting.js'
 import { drop } from '../hand/hold.js'
 import { lookFrom, roomView, slideTo } from '../camera/camera.js'
 import { sound } from '../sound/sounds.js'
-import { say, hush } from '../screens/hint.js'
+import { teach, learned, hush } from '../screens/hint.js'
 import { progress } from '../screens/score.js'
 
 export function inspectBox(b){
@@ -21,12 +21,13 @@ export function inspectBox(b){
  lookFrom(b.root.localToWorld(new T.Vector3(0,1.243,.274)),new T.Vector3(b.x,b.y+.197,b.z))
  cutBtn.querySelector('span').textContent='Cut tape'
  cutBtn.hidden=b.state!=='sealed'
- say('Swipe across the tape',6000)
+ teach('tape','Swipe across the tape',6000)
 }
 
 export function cutTape(b){
  if(b.state!=='sealed')return
  b.state='unsealing'
+ learned('tape')
  play.opening=b
  cutBtn.hidden=true;hush();hover.hidden=true
  sound(true,34,true)
@@ -62,7 +63,8 @@ export function tickBoxes(dt){
    if(b.state==='gone'){
      play.opening=null
      progress()
-     say(b.y>.1?'Tap a flat pack to tear it open':'Pick up an item from the floor',3700)
+     if(b.y>.1)teach('pack','Tap a flat pack to tear it open',3700)
+     else teach('pick','Pick up an item from the floor',3700)
      redrawShadows()
    }
    return

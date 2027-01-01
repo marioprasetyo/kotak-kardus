@@ -33,6 +33,7 @@ const base = new T.Euler(0, 0, 0, 'YXZ'),
 
 export function focus(i) {
   leaveCloseUp()
+  play.found = null
   play.closeBox=play.closePack=null;cutBtn.hidden=true
   if (i!==0&&!play.active) hush()
   aim.view = i
@@ -55,6 +56,7 @@ export function lookFrom(from, target) {
   desiredPos.copy(from)
   base.setFromRotationMatrix(new T.Matrix4().lookAt(from, target, cam.up))
   aim.view = -1
+  play.found = null
   leaveCloseUp()
   aim.yaw = aim.pitch = aim.pan = 0
   aim.fov = 48

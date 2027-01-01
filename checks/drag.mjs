@@ -14,11 +14,14 @@ const run = async (name, fn) => {
   const move = async (x, y, steps = 14) => { await p.mouse.move(x, y, { steps }) }
   const grab = async (id) => { const [x, y] = (await s()).screen[id]; await p.mouse.move(x, y); await p.mouse.down(); await wait(60); return [x, y] }
   const put = async (id, x, y) => { await grab(id); await move(x, y); await wait(350); await p.mouse.up(); await wait(650); return s() }
+  // After a drop the camera glides back. On a busy computer that takes longer than any fixed wait, and a point that
+  // is worked out on the way lies somewhere else a moment later. So aim only once it is back and stands still.
+  const back = async () => { for (let was = '', now; ; was = now) { const q = await s(); now = q.close + q.eye; if (!q.close && now === was) return; await wait(120) } }
   const snap = (m) => p.screenshot({ path: `${out}/drag-${m}.png` })
   // Where a point in the room is on the screen.
   try {
     await p.goto(url); await p.waitForFunction(() => window.roomStats?.().samples.length > 5); await wait(500)
-    await fn({ p, s, wait, move, grab, put, ok, snap, log })
+    await fn({ p, s, wait, move, grab, put, ok, snap, back, log })
   } catch (e) { ok('STOPPED ' + e.message.split('\n')[0], false); await snap(name + '-stopped') }
   console.log('== ' + name + '\n' + log.join('\n')); await p.close()
 }
@@ -92,10 +95,10 @@ await Promise.all([
     q = await put(1, fx, fy); ok(`duck on the free floor at ${Math.round(fx)},${Math.round(fy)}: ` + q.on[1] + ' ' + q.positions[1].map((n) => n.toFixed(2)), q.on[1] === -1 && [3, 5].includes(q.placed[1]))
   }),
   run('storage', async (k) => {
-    const { p, s, wait, move, grab, put, ok, snap } = k
+    const { p, s, wait, move, grab, back, ok, snap } = k
     await unpack(k, [0, 1, 3]); let q = await s()
     const at = (...a) => p.evaluate((a) => roomPoint(...a), a), to = async (...a) => { await move(...await at(...a)); await wait(1300) }
-    const drop = async () => { await p.mouse.up(); await wait(2000); return s() }
+    const drop = async () => { await p.mouse.up(); await wait(2000); await back(); return s() }
     ok('heights ' + q.tall.map((n) => n.toFixed(2)), true)
     // The doors open by themselves, and stay shut when you only pass by.
     await grab(5); await to(1.35, 1.7, 0.7); q = await s(); await snap('rail'); ok('left door opens by itself', q.door < -1.5); ok('it unfolds onto the rail', q.zone === 6)
@@ -105,7 +108,7 @@ await Promise.all([
     q = await s(); ok('drawer opens by itself', q.drawer > 1.15); await snap('drawer'); q = await drop(); ok('lies in the drawer', q.placed[6] === 7); ok('and the drawer closes again', q.drawer < 0.72)
     await grab(13); await to(2.24, 0.7, 0.7); q = await s(); await snap('too-tall'); ok('fan is too tall for the basket: ' + q.refused, q.zone === -1 && /tall/.test(q.refused))
     q = await drop(); ok('and goes back', q.placed[13] === 5 && q.loose[13])
-    await grab(0); await to(1.4, 0.42, 0.72); q = await s(); ok('Bunny is too big for the drawer: ' + q.refused, /drawer/.test(q.refused)); await p.keyboard.press('Escape'); await p.mouse.up(); await wait(2000)
+    await grab(0); await to(1.4, 0.42, 0.72); q = await s(); ok('Bunny is too big for the drawer: ' + q.refused, /drawer/.test(q.refused)); await p.keyboard.press('Escape'); await drop()
     await grab(16); await to(2.25, 1.55, 0.6); await snap('shelf'); q = await drop(); ok('pencils on a shelf: ' + q.placed[16], [8, 9, 10].includes(q.placed[16]))
   }),
   // Every drawer, the basket and the bookcase, and piles inside them.
