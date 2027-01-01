@@ -17,7 +17,7 @@ export const play = {
 // far along that line it is, and `off` is how much a surface or a neighbour nudges it aside.
 export const motion = {
   pointerX: 0, pointerY: 0, following: false, zone: -1, on: null, refused: '',
-  lift: 0, raise: [0, 0], depth: [2, 0], goalDepth: 2, goalOff: new T.Vector3(),
+  inHand: false, lift: 0, raise: [0, 0], depth: [2, 0], goalDepth: 2, goalOff: new T.Vector3(),
   off: [[0, 0], [0, 0], [0, 0]], tilt: [[0, 0], [0, 0]], yaw: [0, 0], goalYaw: 0, last: new T.Vector3(),
   waits: -1, since: 0, place: '', near: '',
   // What a cover would go over if you let go now.

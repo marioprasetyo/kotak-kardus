@@ -43,21 +43,11 @@ Code that decides something is easiest to test apart from the screen, like `hand
 
 GitHub's computers have no graphics card, so there the players play without a picture. Look, light and speed are only checked by `npm run quality`, on a computer with a screen. Run it before you open the pull request.
 
-**Every version tag** ([release.yml](.github/workflows/release.yml)): the same tests, then it builds the game and puts it online as a Cloudflare Worker. **From then on anyone can play it**, so only the owner decides when:
+## Staging and production
 
-```bash
-git switch main && git pull
-git tag v1.2.0
-git push origin v1.2.0
-```
+1. Push the version branch with `git push -u origin HEAD`. Each push to `release/*` runs the [Release workflow](.github/workflows/release.yml) and updates [staging](https://staging.lifeinalbums.lol/). Staging is public and asks search engines to skip it. It uses guest saves only. Never put private data in the build.
+2. Open one pull request to main. Check the Release run and play the staged room. Wait for the required tests and the owner's approval. Update the branch with main and stage again if the source changed.
+3. Merge to main to publish [Life in Albums](https://lifeinalbums.lol/). The production job checks that the Git tree matches a successful staging deployment, rebuilds with the production login settings and verifies the published files over HTTPS. A changed tree or unsuccessful staging run stops promotion. Tags do not deploy.
+4. For recovery, choose a known good version of the affected Worker in Cloudflare under Deployments and roll back. Fix the source on a new release branch before the next promotion.
 
-The tag has to be the version in `package.json`, and already in `main`. To go back to an older version, open the Worker `kotak-kardus` in Cloudflare and choose Rollback under Deployments.
-
-It needs two secrets, once, in the repository on GitHub under Settings, Secrets and variables, Actions:
-
-| Name | What it is |
-| --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | The number of your Cloudflare account |
-| `CLOUDFLARE_API_TOKEN` | A key that may only change Workers: in Cloudflare, Account API tokens, Create Token, "Edit Cloudflare Workers" |
-
-They never go in a file or in a message.
+The two GitHub environments are staging (release branches) and production (main). Each has its own CLOUDFLARE_API_TOKEN limited to a single Worker, plus CLOUDFLARE_ACCOUNT_ID. Only production has VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY. Google secrets remain in Supabase. Workers versions are uploaded without changing DNS. Use the story and staging Wrangler configurations for their respective Workers. The default Wrangler file belongs to the historical room.

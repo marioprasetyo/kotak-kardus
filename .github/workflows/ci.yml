@@ -1,5 +1,5 @@
 # Every pull request: is the code in order, do all tests pass, and how much of the game do they cover?
-# The report is written under the pull request. release.yml runs this too, before it publishes.
+# The report is written under the pull request. Main requires this check before merging.
 name: CI
 
 on:

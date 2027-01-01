@@ -1,4 +1,5 @@
 @import "@fontsource/kalam/latin-400.css";
+@import "./touch.css";
 @import '@fontsource/nunito/latin-800.css';
 @import '@fontsource/fraunces/latin-600.css';
 :root {
@@ -77,6 +78,11 @@ span {
   letter-spacing: 1.55px;
   font-size: 11px;
   color: #a5573d;
+}
+#close + span {
+  text-transform: none;
+  letter-spacing: 0.07em;
+  font-size: 13px;
 }
 h1,
 h2 {

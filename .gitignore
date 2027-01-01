@@ -4,3 +4,10 @@ dist
 .DS_Store
 __pycache__
 coverage
+
+.env
+.env.local
+.env.*.local
+.story-preview/
+
+.wrangler/

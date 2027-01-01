@@ -11,11 +11,11 @@ Motion uses two springs from `core/feel.js`: `glide` (arrives without overshoot)
 | Floats above where it will land | 7 cm; pictures 7 cm in front of the wall |
 | By finger | 58 px above the fingertip |
 | Lean while moving | `sway` 13, at most .3 rad sideways and .2 forward, heavier things slower |
-| Turning | 45 degree steps: wheel, E / Q, right-click, Turn button, second-finger tap |
+| Turning | 45 degree steps: wheel, E / Q, right-click, Turn button |
 | Landing mark | the contact shadow glides to the exact place |
 | Tap to pick up, tap to place | works everywhere dragging works |
 
-Finger tolerance: a press moves after 9 px (mouse 5), and a tap also finds things 11 and 21 px beside it.
+Finger tolerance: a press moves after 9 px (mouse 5), and a tap on empty space also finds things 11 and 21 px beside it. Swipes use the exact starting point. While carrying by tap, door and drawer fronts toggle storage. Tap inside to place. Cancel returns the item. The camera button opens six views on touch. Dragging at a side edge for .28 s scrolls the view unless reduced motion is on.
 
 ## Letting go
 
@@ -30,8 +30,8 @@ Finger tolerance: a press moves after 9 px (mouse 5), and a tap also finds thing
 | --- | --- |
 | Views | six in `views`, 43 to 50 degree lens; C steps through, R goes home |
 | Closer while carrying to storage | starts after .26 s over it (.9 s if you started there, .45 s for a book from a row), one move of .85 s, then **zero** movement until the drop, back .75 s after it landed (2.6 s when you moved a book within the bookcase, so you can take the next one) |
-| Looking around | drag the room by mouse, two fingers on touch; at most .57 rad sideways |
-| Zoom | lens 21 to 62 degrees |
+| Looking around | drag the room with one finger or mouse, even while carrying by tap on touch. Maximum .57 rad sideways |
+| Zoom | lens 21 to 62 degrees, + and − on touch or optional pinch |
 | Squarer screens | see more from top to bottom, so nothing at the sides is lost |
 
 The point under the pointer stays under it during the move. New storage furniture gets two things in `camera/closeup.js`: an entry in `PLACES` (the corners that must stay in view) and a line in `furniture()` (the area you point at).

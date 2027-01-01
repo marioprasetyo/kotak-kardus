@@ -1,14 +1,16 @@
-# Kotak Kardus
+# LIA — Life in Albums
 
 A cosy unpacking game in the browser. Yogyakarta, 1995: your first own room, a few cardboard boxes, and all the time in the world to make it a home.
 
 ![The finished room](.claude/skills/kotak-kardus-design-system/references/pictures/room-finished.jpg)
 
-*Kotak kardus* is Indonesian for cardboard box. Cut the tape, take things out one by one and give each a place. No timer, no wrong answers. It plays on computers, tablets and phones held sideways.
+Cut the tape, take things out one by one and give each a place. No timer, no wrong answers. It plays on computers, tablets and phones held sideways.
 
-**This is the foundation:** one finished room, on the way to a full story from the first screen to the ending.
+[Play **Life in Albums**](https://lifeinalbums.lol/). The first chapter is **My First Room**. Guest progress stays in the browser you play in.
 
-## Start it
+The live story includes the opening film, sketchbook and 54 belongings. After installing dependencies, run `npm run dev:story` and open http://127.0.0.1:5192/. See [the save guide](supabase/README.md) for account setup.
+
+## Start the original room
 
 You need [Node.js](https://nodejs.org).
 

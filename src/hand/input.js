@@ -20,6 +20,7 @@ import { unhush, hush, say } from '../screens/hint.js'
 // A held item floats this many pixels above the fingertip, where you can see it.
 const FINGER = 58
 const fingers = new Map()
+let taught = false
 
 function pair() {
   const [a, b] = fingers.values()
@@ -42,7 +43,7 @@ export const letGo = () => {
 addEventListener('blur', letGo)
 canvas.oncontextmenu = (e) => {
   e.preventDefault()
-  rotateToy()
+  if (e.pointerType !== 'touch') rotateToy()
 }
 canvas.onpointerdown = (e) => {
   wakeSound()
@@ -52,22 +53,25 @@ canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId)
   if (fingers.size > 1) {
     if (fingers.size > 2) return
-    // While one finger carries something, a second one taps to turn it or slides to look around.
+    // A second finger can steer during a direct drag. Only Turn rotates a touch selection.
     const carrying = play.active && play.drag?.target?.obj && !play.drag.prior && (play.drag.moved || performance.now() - play.drag.since > 180)
     if (carrying) {
       play.second = { ...steerFrom({ x, y }), id: e.pointerId, moved: false }
       return
     }
     // An item picked up with a tap stays in hand while you look around.
-    if (play.active && play.drag?.prior && !play.drag.moved) play.drag = null
+    if (play.active && play.drag?.prior) play.drag = null
     else abortGesture()
     play.steer = steerFrom(pair())
     play.active ? unhush() : hush()
     return
   }
   hover.hidden = true
-  let target = play.active || (e.pointerType === 'touch' ? touchHit(x, y) : hit(x, y))
-  play.drag = { x, y, yaw: aim.yaw, pitch: aim.pitch, pan: aim.pan, target, moved: false, prior: !!play.active, id: e.pointerId, since: performance.now() }
+  const touch = e.pointerType === 'touch'
+  // Lock a drag to the thing actually touched. Give near misses a second
+  // chance on tap release only, so crowded floors can still be swiped.
+  const target = touch && play.active ? hit(x, y, true) : play.active || hit(x, y)
+  play.drag = { x, y, yaw: aim.yaw, pitch: aim.pitch, pan: aim.pan, target, touch, moved: false, prior: !!play.active, id: e.pointerId, since: performance.now() }
   // Close to a pack every swipe tears it, wherever it starts.
   if (play.closePack) {
     play.drag.torn = play.closePack.torn
@@ -152,16 +156,28 @@ canvas.onpointermove = (e) => {
     motion.lift = e.pointerType === 'touch' ? FINGER : 0
     follow(x, y)
   } else {
-    // One finger is for things. Moving the camera takes two, so it never slips by accident.
-    if (e.pointerType === 'touch') return say('Use two fingers to look around', 2200)
     lookBy(play.drag, dx, dy)
-    hush()
+    if (!play.active) hush()
   }
 }
+// A tap leaves the item in the player's hand. While looking around it has
+// no landing target and must not trigger an automatic drawer or close-up.
+function carryTouch() {
+  motion.inHand = true
+  motion.following = false
+  motion.lift = 0
+  motion.waits = -1
+  motion.goalOff.set(0, 0, 0)
+  play.active.shadow.visible = false
+  if (!taught) {
+    taught = true
+    say('Swipe to look. Tap to place.', 4500)
+  }
+}
+
 canvas.onpointerup = (e) => {
   fingers.delete(e.pointerId)
   if (play.second?.id === e.pointerId) {
-    if (!play.second.moved) rotateToy()
     play.second = null
     return
   }
@@ -171,11 +187,35 @@ canvas.onpointerup = (e) => {
   }
   canvas.style.cursor = 'grab'
   if (!play.drag || e.pointerId !== play.drag.id) return
-  const { target, moved, prior, tap, box } = play.drag
+  const { target, moved, prior, tap, box, touch, x, y } = play.drag
   play.drag = null
   if (play.closePack) {
     if (!moved && !target) roomView()
     return
+  }
+  if (touch && prior) {
+    if (moved && target !== play.active) return
+    if (!moved && openers.has(target)) return toggle(openers.get(target))
+    if (!moved) motion.lift = 0
+    follow(e.clientX, e.clientY)
+    if (motion.zone < 0) {
+      carryTouch()
+      say(motion.refused || 'Try another spot')
+      return
+    }
+    const item = play.active
+    drop(motion.zone)
+    if (item.flight) item.flight.touch = true
+    return
+  }
+  if (touch && !target && !moved && !box) {
+    const near = touchHit(x, y)
+    if (near?.obj) {
+      if (near === lamp && isHome(lamp)) return setEvening(!isEvening)
+      if (canTear(near)) return roomToGrow(near) ? inspectPack(near) : say('Make some room around it first')
+      select(near, x, y)
+      return carryTouch()
+    }
   }
   if (box && moved) {
     if (box.state !== 'sealed') return
@@ -193,6 +233,7 @@ canvas.onpointerup = (e) => {
   if (target?.root) {
     if (!moved) handleBox(target)
   } else if (target?.obj) {
+    if (touch && !moved && !prior && !box) return carryTouch()
     if (box) {
       grip.copy(tap)
       select(target, e.clientX, e.clientY)

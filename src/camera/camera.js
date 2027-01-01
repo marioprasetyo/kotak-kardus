@@ -1,6 +1,6 @@
 // Where the camera is and where it is going. It moves once, smoothly, and then holds still.
 import * as T from 'three'
-import { cutBtn } from '../core/page.js'
+import { cutBtn, reduced } from '../core/page.js'
 import { play, motion } from '../core/state.js'
 import { ease } from '../core/feel.js'
 import { cam } from '../core/stage.js'
@@ -79,12 +79,21 @@ export function leaveCloseUp() {
 
 // Moves the camera a little further. Returns true while it moves.
 export function tickCamera(dt, a) {
+  // Pause at a side edge to look farther while dragging on a landscape phone.
+  const drag = play.drag
+  if (drag?.touch && drag.moved && drag.target === play.active && play.active && !upright() && !closeUp.on && !reduced) {
+    const margin = Math.min(46, innerWidth * 0.06)
+    const x = motion.pointerX
+    const push = x < margin ? 1 - x / margin : x > innerWidth - margin ? (innerWidth - x) / margin - 1 : 0
+    drag.edgeTime = push ? (drag.edgeTime || 0) + dt : 0
+    if (drag.edgeTime > 0.28) aim.yaw = T.MathUtils.clamp(aim.yaw + push * dt * 0.55, -0.57, 0.57)
+  }
   destQ.setFromEuler(euler.set(base.x + aim.pitch, base.y + aim.yaw, 0))
   // Squarer screens, like most tablets, see more from top to bottom, so the bed and the last box still fit
   // from side to side. Pinching still zooms from there.
   const fov = Math.min(76, aim.fov * Math.max(1, Math.min(1.565, 1.62 / cam.aspect)))
   // Carrying something to the edge of an upright screen slides the room along.
-  if (play.active && play.drag?.moved && upright() && !closeUp.on) {
+  if (play.active && play.drag?.moved && play.drag.target === play.active && upright() && !reduced && !closeUp.on) {
     const edge = motion.pointerX / innerWidth
     const push = edge < 0.16 ? edge / 0.16 - 1 : edge > 0.84 ? (edge - 0.84) / 0.16 : 0
     if (push) slideTo(views[0][0] + aim.pan + push * dt * 2.1)

@@ -1,0 +1,50 @@
+/* Keep the middle of the room clear. The camera menu replaces the item tools until a view is chosen. */
+#zoomTools, #cameraViews, #actions #cancelCarry { display:none }
+@media (pointer: coarse) {
+  #zoomTools, #cameraViews:not([hidden]) {
+    position:fixed;
+    display:grid;
+    border-radius:20px;
+    background:var(--bg);
+    border:1.5px solid #77463055;
+    box-shadow:0 3px 0 #86493655,0 5px 16px #61371e24;
+  }
+  #zoomTools { left:var(--side); top:50%; transform:translateY(-50%) }
+  #zoomTools button, #cameraViews button {
+    background:transparent;
+    width:48px;
+    height:48px;
+    border:0;
+    border-radius:18px;
+    box-shadow:none;
+  }
+  #zoomTools button:active, #cameraViews button:active { background:#f2dec1 }
+  #zoomOut { position:relative }
+  #zoomOut::before { content:""; position:absolute; top:0; left:10px; right:10px; border-top:1px solid #77463044 }
+  #cameraViews:not([hidden]) {
+    z-index:2;
+    top:calc(var(--top) + 55px);
+    right:var(--side);
+    grid-template-columns:repeat(2,1fr);
+    padding:5px;
+    gap:2px;
+  }
+  #cameraViews button { width:115px }
+  #cameraViews button[aria-pressed=true], #view[aria-expanded=true] { background:#376e60; color:#fff9e9 }
+  #actions #cancelCarry { display:flex; background:var(--bg); color:var(--ink) }
+  body:has(#cameraViews:not([hidden])) #actions,
+  body:has(#cut:not([hidden])) #zoomTools { display:none }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height:560px) {
+  #actions #cancelCarry { position:fixed; left:var(--side); bottom:calc(var(--low) + 54px); padding:0 12px }
+  #actions #cancelCarry svg { display:none }
+  #actions:not([hidden]) { gap:5px; right:var(--side); bottom:calc(var(--low) + 52px) }
+  #actions:not([hidden]) button { height:46px; padding:0 12px; font-size:14px }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height:420px) {
+  #actions #cancelCarry { bottom:var(--low) }
+  body:has(#actions:not([hidden])) #history { visibility:hidden }
+}
+@media (pointer: coarse) and (orientation: portrait) and (max-width:700px) {
+  #cameraViews:not([hidden]) { top:auto; bottom:calc(var(--low) + 56px) }
+}
