@@ -7,6 +7,7 @@ import { play } from '../core/state.js'
 import { canvas } from '../core/stage.js'
 import { matched } from '../items/kinds.js'
 import { assess, rate, record } from '../room/rating.js'
+import { BED, STOOL } from '../room/zones.js'
 import { belongings, boxes, items } from '../world.js'
 import { roomView } from '../camera/camera.js'
 import { hush } from './hint.js'
@@ -31,8 +32,15 @@ function stars(target, value, label = '') {
   }
 }
 
+function firstNight() {
+  const bunny = belongings.find(t => t.name === 'Bunny')
+  if (bunny?.slot === STOOL) return 'I kept my promise. Bunny got the window seat.'
+  if (bunny?.slot === BED) return 'I saved him a corner. He took the whole pillow.'
+  return 'Our first night here. I told Bunny all my plans.'
+}
+
 const memories = {
-  Bunny: 'Bunny always slept beside me.',
+  Bunny: 'Bunny likes a window seat or a soft pillow.',
   Duck: 'My duck used to swim across the rug.',
   Diary: 'I wrote in my diary at the desk.',
   'Toy bus': 'My bus needs a road across the floor.',
@@ -87,10 +95,7 @@ export function showMemory() {
   photo.width = Math.round(canvas.width * scale)
   photo.height = Math.round(canvas.height * scale)
   photo.getContext('2d').drawImage(canvas, 0, 0, photo.width, photo.height)
-  $('#memoryText').textContent =
-    belongings[0].slot === 0
-      ? 'Mom said the bed was big enough for two. I left the whole pillow for Bunny.'
-      : 'I could hear the fan ticking and the mango seller calling from the lane. My first evening in a room of my own.'
+  $('#memoryText').textContent = firstNight()
   hush()
   hover.hidden = true
   offerPrint()
