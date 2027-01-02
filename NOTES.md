@@ -156,3 +156,9 @@ The line of help used to lie over the small things at the front of the carpet, a
 Once every box is empty, the help window offers **Find a loose item**. The camera comes close to one thing that has no place yet: something untouched, then a pack that is still closed, then a cover that is not on. It hops, glows and is named. Asking again shows another one. There is no count, and the player decides where it goes. Shoes put on the floor on purpose are left alone.
 
 Run node story/checks/help.mjs against the built story preview on port 5193 (a minute and a half, five screens, all 54 things once). Give it a name of a screen, like phone, to check only that one. The older room checks the same in `checks/verify.mjs`.
+
+## Bunny’s promise · v1.5.0
+
+At the end of My First Room, Lia remembers her promise from the film if Bunny is on the stool by the window. On the bed she remembers Mom’s letter about sharing her pillow. Anywhere else, she tells Bunny her plans. View result uses Bunny’s current place. The album keeps its own photo and words, including older notes, until the player chooses Replace album photo. The stool and bed still earn the same point.
+
+Run node story/checks/endbook.mjs against npm run dev:story on port 5192, alone. It checks all three endings, the back of the saved print, an older caption, replacing the photo and returning after a reload. Next comes a private study for Chapter 02. Keep it locked in the game. Real phones, Safari and restoring an album on another device still need a player test.
